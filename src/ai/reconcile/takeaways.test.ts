@@ -80,6 +80,51 @@ describe("U8 — through the update", () => {
     const r = await updateTo(a, DOC.replace("during business hours.", "during business hours, and for its alerts."), reworded.runtime);
     expect(takeawaysOf(r.changeSet!.contentSource!.plan).get(OWNERS_KEY(a.previous.plan))?.takeaway).toBe("Payments own the gateway.");
   }, 30_000);
+
+  /** As a real model answers an update (the U8 live run): the re-plan reply has no takeaway — the update prompt doesn't ask for one. */
+  function updateWithoutTakeaway() {
+    const base = model();
+    return (req: AIRequest) => {
+      if (req.task === "generate_section_analysis") {
+        const retries = /\bthree\b/.test(req.prompt) ? "3" : "5";
+        return response(JSON.stringify({ takeaway: `Retries are capped at ${retries}; timeouts at ten seconds.` }));
+      }
+      const r = base(req);
+      if (req.task !== "generate_visual_plan" || !req.prompt.includes("Current representation")) return r;
+      const data = JSON.parse(r.text) as { metadata?: Record<string, unknown> };
+      delete data.metadata?.takeaway;
+      return response(JSON.stringify(data));
+    };
+  }
+
+  it("the re-plan reply brings no takeaway and the old one is stale: one small call asks for it, and that one is stored", async () => {
+    const { a } = await first();
+    const run = runtimeWith(updateWithoutTakeaway());
+    const r = await updateTo(a, DOC.replace("five times", "three times"), run.runtime);
+    const calls = run.spy.mock.calls.map((c) => c[0] as AIRequest);
+    expect(calls.filter((c) => c.task === "generate_visual_plan" && c.prompt.includes("Current representation"))).toHaveLength(1);
+    const asked = calls.filter((c) => c.task === "generate_section_analysis");
+    expect(asked).toHaveLength(1);
+    expect(asked[0]!.prompt).toContain("Retries happen three times");
+    expect(takeawaysOf(r.changeSet!.contentSource!.plan).get(LIMITS_KEY(a.previous.plan))?.takeaway).toBe("Retries are capped at 3; timeouts at ten seconds.");
+  }, 30_000);
+
+  it("no takeaway in the reply but nothing stale: no call, the takeaway stays", async () => {
+    const { a } = await first();
+    const run = runtimeWith(updateWithoutTakeaway());
+    const r = await updateTo(a, DOC.replace("during business hours.", "during business hours, and for its alerts."), run.runtime);
+    expect(run.spy.mock.calls.filter((c) => (c[0] as AIRequest).task === "generate_section_analysis")).toHaveLength(0);
+    expect(takeawaysOf(r.changeSet!.contentSource!.plan).get(OWNERS_KEY(a.previous.plan))?.takeaway).toBe("Payments own the gateway.");
+  }, 30_000);
+
+  it("the small call fails: the update goes on, the takeaway stays as it was", async () => {
+    const { a } = await first();
+    const base = updateWithoutTakeaway();
+    const run = runtimeWith((req) => (req.task === "generate_section_analysis" ? response("not json") : base(req)));
+    const r = await updateTo(a, DOC.replace("five times", "three times"), run.runtime);
+    expect(r.changeSet).toBeTruthy();
+    expect(takeawaysOf(r.changeSet!.contentSource!.plan).get(LIMITS_KEY(a.previous.plan))?.takeaway).toBe("Gateway enforces limits: 5 retries, 10-second timeout.");
+  }, 30_000);
 });
 
 // ── On the canvas ───────────────────────────────────────────────────────────────────────────────────────────────────

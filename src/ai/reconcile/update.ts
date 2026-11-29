@@ -42,8 +42,7 @@ import type { OverflowDetail } from "@/ai/visual-plan/repair";
 import { arrangementFor, groupByUnit, OUTLINE_UNIT, ungroup, UNIT_SECTION_SUFFIX, withoutUnitSections, wrapSections } from "@/ai/visual-plan/groups";
 import { frameName, sectionKind } from "@/ai/visual-plan/sectionKinds";
 import { generateSection, isHeadingOnly, regroupSections, sectionsOfPlan, sectionText, visualizeOutlined } from "@/ai/visualize/outlined";
-import { takeawayOf } from "@/ai/fidelity/analysisCheck";
-import { nextTakeaway } from "./takeaways";
+import { sectionTakeaway } from "./takeaways";
 import { SECTION_KEY_JOINER, unitsOfSectionKey, type OutlineSection } from "@/ai/visualize/outline";
 import type { VisualNode, VisualPlan, VisualTemplate } from "@/ai/visual-plan/types";
 import type { GenerateVisualPlanInput } from "@/ai/visualize/tasks";
@@ -849,13 +848,14 @@ async function updateOutlined(
       else if (editedProvenance) provenance = editedProvenance;
       // Node ids as `assemble` merged them (`mergeUnitPlans`: `<prefix>u<i>_<id>`, the changed title first).
       editedSectionsKnowledge = editedKnowledge.flatMap((k, i) => (k ? [{ ...prefixKnowledge(k, `${prefix}u${i + (titleChanged ? 1 : 0)}_`), key: k.key, label: k.label }] : []));
-      // U8: the reply's fresh takeaway replaces the section's only when the old one states something the section no longer says.
-      changedSections.forEach((s, i) => {
+      // U8: a section's takeaway follows it when the old one states something the section no longer says (`takeaways.ts`): the
+      // reply's own, else (an update's prompt doesn't ask for one) one small call for it.
+      for (const [i, s] of changedSections.entries()) {
         const group = previousGrouped.nodes.find((n) => n.type === "group" && n.stableKey === `${s.key}${UNIT_SECTION_SUFFIX}`);
         const previous = group?.type === "group" ? group.content.takeaway : undefined;
-        const next = nextTakeaway(previous, takeawayOf(replies[i]?.data), beforeText(s), sectionText(s, units));
+        const next = await sectionTakeaway(runtime, s, previous, replies[i]?.data, beforeText(s), sectionText(s, units), { signal, distil: !!sourceUnits });
         if (next && next !== previous) takeaways.set(s.key, next);
-      });
+      }
     }
     // The new parts' own sections (G2.3), without that run's document-level nodes (the notes keep their own subtitle).
     let addedSections: OutlineSection[] = [];

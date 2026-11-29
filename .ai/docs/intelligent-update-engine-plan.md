@@ -4632,3 +4632,26 @@ Visualize outlines two sections with takeaways; "Update from new content" five �
 and the zoomed-out summary; accepted, the same line says "3 retries", the old text is gone, the Limits overview card zoomed out
 reads it, Owners unchanged. With `impactReview` and `topicMerge` local specs on the same server: 7/7. Not yet checked with a
 real model (one live run would confirm a real reply's takeaway is used).
+
+**Live check (2026-11-29, owner-approved, AICredits `openai/gpt-oss-120b`, decision model `google/gemini-2.5-flash-lite`; new
+`e2e/ai/sectionTakeaway.spec.ts` against a worktree of `065a8fc` on :3107).** The notes outlined by the model (`tier: "ai"`,
+`sectioned`), then "Update from new content" five → three, then "Merge into existing notes" three → four.
+- **First run failed — a real gap.** The Limits takeaway "Gateway caps retries at five and timeouts at ten seconds." stayed
+  after the update. Cause: an update re-plans a section with its *update* prompt (`analysed` is false with a current
+  representation), which never asks for a takeaway, so the reply had none and the previous one was kept — the case §19.8
+  listed as not covered, and the usual one with a real model. The staleness rule itself was right (checked offline on the
+  run's texts: stale). **Fixed:** `sectionTakeaway` (`takeaways.ts`) — the reply's own takeaway when it has one; when the
+  previous one is stale and the reply has none, the analysis check's small call (`generate_section_analysis`, "a
+  takeaway") asks for it from the section's new text. A failed call keeps the previous one; nothing stale, no call. That
+  call is the only model call U8 adds. `takeaways.test.ts` +3 (9): the call made once with the new text and its takeaway
+  stored (fails on the previous `update.ts`, checked); no call when nothing is stale; a failed call keeps the takeaway.
+  HEAD plus the fix: `src/ai/{reconcile,ingest,merge,changes,visualize}` 945 passed (6 expected failures), `tsc`, `eslint`.
+- **Second run passed (2/2 with the preflight), both steps stale:** update — "Gateway limits: 5 retries and 10‑second
+  timeouts" → "Gateway limits: 3 retries, 10‑second timeout to shield providers from traffic bursts." (calls:
+  `generate_visual_plan`, `generate_section_analysis`); merge — → "Gateway limits retries to four and 10‑second timeouts to
+  shield providers from traffic bursts." (`assign_to_topics`, `match_statements`, `generate_visual_plan`,
+  `generate_section_analysis`). Each time the line under the title and the zoomed-out overview said the same new takeaway,
+  the old one was shown nowhere, and the Owners takeaway was left as it was.
+- **Seen, not U8:** in the update the distil notes' re-plan rewrote the prose card ("removes 'Retries are limited to five
+  attempts…'; adds 'Retries happen three times…'") and removed one object ("−1 removed") for a one-number change; the merge
+  edited in place with none removed. A re-plan dropping a node on a small edit is the update path's own behaviour.
