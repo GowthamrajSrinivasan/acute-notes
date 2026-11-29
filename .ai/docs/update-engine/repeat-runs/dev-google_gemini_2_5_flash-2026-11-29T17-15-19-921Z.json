@@ -1,0 +1,210 @@
+{
+ "summary": {
+  "repeats": {
+   "caught": 10,
+   "modelSaid": 10,
+   "of": 10
+  },
+  "nonRepeats": {
+   "leftOut": 1,
+   "modelSaid": 1,
+   "of": 10
+  },
+  "calls": 2,
+  "avgMs": 2253,
+  "tokens": 1308
+ },
+ "wrong": [
+  {
+   "id": "d11",
+   "statement": "Projects are archived after a year without activity, and owners are warned a month before.",
+   "notes": "A project with no activity for 12 months is archived.",
+   "repeat": false,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  }
+ ],
+ "rows": [
+  {
+   "id": "d1",
+   "statement": "Projects are archived after a year without activity.",
+   "notes": "A project with no activity for 12 months is archived.",
+   "repeat": true,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "d2",
+   "statement": "The dashboard refreshes every minute.",
+   "notes": "Dashboard data is refreshed once a minute.",
+   "repeat": true,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "d3",
+   "statement": "Only admins can delete a workspace.",
+   "notes": "Deleting a workspace requires the admin role.",
+   "repeat": true,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "d4",
+   "statement": "Invoices go out on the first day of each month.",
+   "notes": "We send invoices on the 1st of every month.",
+   "repeat": true,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "d5",
+   "statement": "The CLI prints its version with --version.",
+   "notes": "Run the CLI with --version to see its version.",
+   "repeat": true,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "d6",
+   "statement": "Guests can view but not edit.",
+   "notes": "Guest accounts are read-only.",
+   "repeat": true,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "d7",
+   "statement": "Uploads go straight to object storage.",
+   "notes": "Files are uploaded directly to object storage.",
+   "repeat": true,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "d8",
+   "statement": "The mobile app works offline.",
+   "notes": "You can use the mobile app without a connection.",
+   "repeat": true,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "d9",
+   "statement": "Passwords are hashed with bcrypt.",
+   "notes": "We store passwords as bcrypt hashes.",
+   "repeat": true,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "d10",
+   "statement": "Reports are emailed every Monday morning.",
+   "notes": "Every Monday morning a report is sent by email.",
+   "repeat": true,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "d11",
+   "statement": "Projects are archived after a year without activity, and owners are warned a month before.",
+   "notes": "A project with no activity for 12 months is archived.",
+   "repeat": false,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "d12",
+   "statement": "The dashboard refreshes every five minutes.",
+   "notes": "Dashboard data is refreshed once a minute.",
+   "repeat": false,
+   "model": false,
+   "guardOk": false,
+   "leftOut": false
+  },
+  {
+   "id": "d13",
+   "statement": "Only admins and owners can delete a workspace.",
+   "notes": "Deleting a workspace requires the admin role.",
+   "repeat": false,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "d14",
+   "statement": "Invoices go out on the fifteenth of each month.",
+   "notes": "We send invoices on the 1st of every month.",
+   "repeat": false,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "d15",
+   "statement": "The CLI prints its build hash with --version.",
+   "notes": "Run the CLI with --version to see its version.",
+   "repeat": false,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "d16",
+   "statement": "Guests can comment but not edit.",
+   "notes": "Guest accounts are read-only.",
+   "repeat": false,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "d17",
+   "statement": "Thumbnails go straight to object storage.",
+   "notes": "Files are uploaded directly to object storage.",
+   "repeat": false,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "d18",
+   "statement": "The desktop app works offline.",
+   "notes": "You can use the mobile app without a connection.",
+   "repeat": false,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "d19",
+   "statement": "API tokens are hashed with bcrypt.",
+   "notes": "We store passwords as bcrypt hashes.",
+   "repeat": false,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "d20",
+   "statement": "Reports are emailed every Monday morning to the whole team.",
+   "notes": "Every Monday morning a report is sent by email.",
+   "repeat": false,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  }
+ ]
+}

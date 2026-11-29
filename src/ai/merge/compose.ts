@@ -100,6 +100,11 @@ export interface ComposeInput {
   revise?: ReadonlyMap<string, readonly StatementPlan[]>;
   /** Per part, statements left out of what is filed: an older version of a matter that a later part of the same content restates (`merge.ts`). */
   leaveOut?: ReadonlyMap<string, readonly string[]>;
+  /**
+   * Per part filed on the append path, statements the model called repeats of its topic (in any words), left out (#20 Phase B). A block
+   * they empty counts as a passage left out (`skippedBlocks`); one they are cut from, as statements already in the notes (`repeated`).
+   */
+  repeats?: ReadonlyMap<string, readonly string[]>;
   /** Parts kept unplaced (themselves, or joined to one): each is a section of its own at the end of the notes, reported as unplaced, not as a new topic. */
   unplaced?: ReadonlySet<string>;
 }
@@ -215,8 +220,21 @@ export function composeMerged(input: ComposeInput): { text: string; report: Merg
     if (target) {
       // What the part says that its topic contradicts (G3) isn't appended as a second fact beside the old one: it replaces it (§17, U1).
       const conflicts = input.conflicts?.get(part.key) ?? [];
-      const strip = [...conflicts.map((c) => c.partSays), ...(input.leaveOut?.get(part.key) ?? [])];
-      const own = strip.length ? blocks.map((b) => strip.reduce((x, said) => x.replace(said, ""), b).replace(/[ \t]{2,}/g, " ").trim()).filter((b) => /[\p{L}\p{N}]/u.test(b)) : blocks;
+      const repeats = input.repeats?.get(part.key) ?? [];
+      const strip = [...conflicts.map((c) => c.partSays), ...(input.leaveOut?.get(part.key) ?? []), ...repeats];
+      const own = strip.length
+        ? blocks.flatMap((b) => {
+            const out = strip.reduce((x, said) => x.replace(said, ""), b).replace(/[ \t]{2,}/g, " ").trim();
+            const repeated = repeats.filter((s) => b.includes(s)).length;
+            if (!/[\p{L}\p{N}]/u.test(out)) {
+              // Every statement of the block is already in the notes: the passage is left out, as a word-for-word one is.
+              if (repeated) report.skippedBlocks++;
+              return [];
+            }
+            if (repeated) report.repeated = (report.repeated ?? 0) + repeated;
+            return [out];
+          })
+        : blocks;
       const kept = (keptOf[part.key] = own.filter((b) => keep(b, target.key)));
       // Each contradiction: another option in a box the notes already hold about that statement (an open one, or a choice the user
       // made, reopened — the user decided that one, so newer content never overrides it silently); otherwise the newer statement

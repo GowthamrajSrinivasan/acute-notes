@@ -1,0 +1,168 @@
+{
+ "summary": {
+  "repeats": {
+   "kept": 4,
+   "of": 6
+  },
+  "addsLost": {
+   "asRepeats": 0,
+   "right": 3,
+   "of": 5
+  },
+  "replacesLost": {
+   "asRepeats": 0,
+   "right": 5,
+   "of": 5
+  },
+  "calls": 2,
+  "avgMs": 1721
+ },
+ "wrong": [
+  {
+   "id": "d1",
+   "topic": "Projects are archived after a year without activity, and their owners are emailed first.",
+   "statement": "Inactive projects are archived after twelve months.",
+   "expected": "repeats",
+   "answered": "replaces"
+  },
+  {
+   "id": "d3",
+   "topic": "Only admins can delete a workspace.",
+   "statement": "Deleting a workspace takes the admin role.",
+   "expected": "repeats",
+   "answered": "adds"
+  },
+  {
+   "id": "d7",
+   "topic": "Projects are archived after a year without activity.",
+   "statement": "Archived projects can be restored within 30 days.",
+   "expected": "adds",
+   "answered": "new"
+  },
+  {
+   "id": "d8",
+   "topic": "The dashboard refreshes every minute.",
+   "statement": "On mobile, the dashboard refreshes only when opened.",
+   "expected": "adds",
+   "answered": "replaces"
+  }
+ ],
+ "rows": [
+  {
+   "id": "d1",
+   "topic": "Projects are archived after a year without activity, and their owners are emailed first.",
+   "statement": "Inactive projects are archived after twelve months.",
+   "expected": "repeats",
+   "answered": "replaces"
+  },
+  {
+   "id": "d2",
+   "topic": "The dashboard refreshes every minute and shows the last 24 hours.",
+   "statement": "Dashboard data is updated once a minute.",
+   "expected": "repeats",
+   "answered": "repeats"
+  },
+  {
+   "id": "d3",
+   "topic": "Only admins can delete a workspace.",
+   "statement": "Deleting a workspace takes the admin role.",
+   "expected": "repeats",
+   "answered": "adds"
+  },
+  {
+   "id": "d4",
+   "topic": "Invoices go out on the first of each month by email.",
+   "statement": "We email invoices at the start of every month.",
+   "expected": "repeats",
+   "answered": "repeats"
+  },
+  {
+   "id": "d5",
+   "topic": "Guests can view boards but not edit them.",
+   "statement": "Guest users have read-only access to boards.",
+   "expected": "repeats",
+   "answered": "repeats"
+  },
+  {
+   "id": "d6",
+   "topic": "Passwords are hashed with bcrypt before they are stored.",
+   "statement": "We keep passwords as bcrypt hashes.",
+   "expected": "repeats",
+   "answered": "repeats"
+  },
+  {
+   "id": "d7",
+   "topic": "Projects are archived after a year without activity.",
+   "statement": "Archived projects can be restored within 30 days.",
+   "expected": "adds",
+   "answered": "new"
+  },
+  {
+   "id": "d8",
+   "topic": "The dashboard refreshes every minute.",
+   "statement": "On mobile, the dashboard refreshes only when opened.",
+   "expected": "adds",
+   "answered": "replaces"
+  },
+  {
+   "id": "d9",
+   "topic": "Only admins can delete a workspace.",
+   "statement": "Deleting a workspace also removes its integrations.",
+   "expected": "adds",
+   "answered": "adds"
+  },
+  {
+   "id": "d10",
+   "topic": "Invoices go out on the first of each month.",
+   "statement": "Invoices include a PDF and a CSV export.",
+   "expected": "adds",
+   "answered": "adds"
+  },
+  {
+   "id": "d11",
+   "topic": "Guests can view boards but not edit them.",
+   "statement": "Guests can view boards but not edit them, and they cannot export.",
+   "expected": "adds",
+   "answered": "adds"
+  },
+  {
+   "id": "d12",
+   "topic": "Projects are archived after a year without activity.",
+   "statement": "Projects are archived after six months without activity.",
+   "expected": "replaces",
+   "answered": "replaces"
+  },
+  {
+   "id": "d13",
+   "topic": "The dashboard refreshes every minute.",
+   "statement": "The dashboard refreshes every five minutes.",
+   "expected": "replaces",
+   "answered": "replaces"
+  },
+  {
+   "id": "d14",
+   "topic": "Only admins can delete a workspace.",
+   "statement": "Admins and owners can delete a workspace.",
+   "expected": "replaces",
+   "answered": "replaces"
+  },
+  {
+   "id": "d15",
+   "topic": "Passwords are hashed with bcrypt before they are stored.",
+   "statement": "Passwords are hashed with Argon2 before they are stored.",
+   "expected": "replaces",
+   "answered": "replaces"
+  },
+  {
+   "id": "d16",
+   "topic": "Invoices go out on the first of each month.",
+   "statement": "Invoices go out on the fifteenth of each month.",
+   "expected": "replaces",
+   "answered": "replaces"
+  }
+ ],
+ "raw": [
+  "```json\n{\"matches\":[{\"statement\":\"i1.n.s0\",\"target\":\"i1.t.s0\",\"action\":\"repeats\"},{\"statement\":\"i2.n.s0\",\"target\":\"i2.t.s0\",\"action\":\"repeats\"},{\"statement\":\"i3.n.s0\",\"target\":\"i3.t.s0\",\"action\":\"replaces\"},{\"statement\":\"i4.n.s0\",\"target\":\"i4.t.s0\",\"action\":\"repeats\"},{\"statement\":\"i5.n.s0\",\"target\":\"i5.t.s0\",\"action\":\"repeats\"},{\"statement\":\"i6.n.s0\",\"target\":\"i6.t.s0\",\"action\":\"repeats\"},{\"statement\":\"i7.n.s0\",\"target\":\"none\",\"action\":\"new\"},{\"statement\":\"i8.n.s0\",\"target\":\"i8.t.s0\",\"action\":\"replaces\"},{\"statement\":\"i9.n.s0\",\"target\":\"i9.t.s0\",\"action\":\"adds\"},{\"statement\":\"i10.n.s0\",\"target\":\"i10.t.s0\",\"action\":\"adds\"}]}\n```",
+  "```json\n{\"matches\":[{\"statement\":\"i1.n.s0\",\"target\":\"i1.t.s0\",\"action\":\"adds\"},{\"statement\":\"i2.n.s0\",\"target\":\"i2.t.s0\",\"action\":\"replaces\"},{\"statement\":\"i3.n.s0\",\"target\":\"i3.t.s0\",\"action\":\"replaces\"},{\"statement\":\"i4.n.s0\",\"target\":\"i4.t.s0\",\"action\":\"replaces\"},{\"statement\":\"i5.n.s0\",\"target\":\"i5.t.s0\",\"action\":\"replaces\"},{\"statement\":\"i6.n.s0\",\"target\":\"i6.t.s0\",\"action\":\"replaces\"}]}\n```"
+ ]
+}

@@ -23,7 +23,7 @@
 import { z } from "zod";
 import type { DecisionAnswer, DecisionRequest, DecisionTask } from "@/ai/decisions/types";
 import { AIError } from "@/ai/errors";
-import { significant } from "@/ai/fidelity/information";
+import { keyTerms, significant } from "@/ai/fidelity/information";
 import { quantitiesOf, sameQuantity } from "@/ai/fidelity/quantities";
 import { wordOverlap } from "@/ai/fidelity/sourceUnits";
 import { classifyClaimChange } from "@/ai/reconcile/intent";
@@ -84,11 +84,13 @@ export const matchStatementsTask: TaskDefinition<MatchInput, unknown> = {
       .join("\n\n");
     const prompt =
       `A user's notes are being updated with newer content about the same subject. For each statement of the newer content, find the statement of the notes it is about, and say what it does to it:\n\n` +
-      `- "repeats": it says the same as that statement, in any words. Nothing changes.\n` +
+      `- "repeats": it says what that statement says — all of it or only a part of it — in any words, and nothing that statement doesn't. Nothing changes.\n` +
       `- "replaces": it is about the same specific matter (the same setting, value, schedule, limit, rule or yes/no) and says something different. The newer statement wins.\n` +
-      `- "adds": it adds to that statement without changing it — an exception, a condition, an example or a detail.\n` +
+      `- "adds": it says something that statement doesn't, without changing it — an exception, a condition, an example or a detail it lacks.\n` +
       `- "new": the notes say nothing about its matter. Use target "none".\n\n` +
-      `Pick the target only from the same item's notes, by its id. Every statement of the newer content gets exactly one answer.\n\n` +
+      `Pick the target only from the same item's notes, by its id. Every statement of the newer content gets exactly one answer.\n` +
+      // gemini-2.5-flash answered each item in a JSON block of its own; only the first is read (#20 Phase B measurement, 2026-11-29).
+      `Reply with ONE JSON object for all items: every statement of every item goes in its single "matches" list.\n\n` +
       `Reply with JSON only, exactly this shape:\n{"matches":[{"statement":"i1.n.s0","target":"i1.t.s0","action":"repeats"},{"statement":"i1.n.s1","target":"i1.t.s3","action":"replaces"},{"statement":"i1.n.s2","target":"none","action":"new"}]}\n\n` +
       blocks;
     return {
@@ -127,7 +129,7 @@ export const matchStatementsDecision: DecisionTask<MatchInput, unknown> = {
             actionQuestion(s),
             {
               type: "choice" as const,
-              instructions: `Newer statement: “${excerpt(s.text, 300)}”. Compared with the statement of the notes it is about, does it repeat it (same meaning), replace it (same matter, something different: the newer one wins), add to it (an exception, condition or detail), or is it new (the notes say nothing about it)?`,
+              instructions: `Newer statement: “${excerpt(s.text, 300)}”. Compared with the statement of the notes it is about, does it repeat it (it says all or part of what it says, in any words, and nothing more), replace it (same matter, something different: the newer one wins), add to it (an exception, condition or detail it lacks), or is it new (the notes say nothing about it)?`,
               choices: ACTIONS.map((a) => ({ value: a })),
             },
           ],
@@ -154,13 +156,30 @@ export const matchStatementsDecision: DecisionTask<MatchInput, unknown> = {
   },
 };
 
-/** A "repeats" is trusted only when the newer statement brings no number or negation its target lacks. */
+/**
+ * A "repeats" is trusted only when the newer statement brings nothing its target lacks: no negation (CONTRADICTS), no number,
+ * and — when the wording rules read the pair as SUPERSEDES — no name or identifier. The wording rules read most rewordings as
+ * SUPERSEDES ("Every night at 1 a.m. the access tokens are rotated" for "Access tokens are rotated every night at 1 a.m."), and a
+ * real change without a number brings a name ("stored in Firestore" for "stored in IndexedDB", "in Munich" for "in Berlin"):
+ * so a rewording the model called a repeat stays a repeat (#20 Phase B), and a renamed thing stays a change. Before, every
+ * SUPERSEDES was distrusted, so a rewording replaced the notes' own sentence, or was added beside it when fewer words matched.
+ */
 function reallyRepeats(target: string, statement: string): boolean {
   const verdict = classifyClaimChange(target, statement);
   if (verdict.intent === "DUPLICATE") return true;
-  if (verdict.intent === "CONTRADICTS" || verdict.intent === "SUPERSEDES") return false;
+  if (verdict.intent === "CONTRADICTS") return false;
   const had = quantitiesOf(target);
-  return quantitiesOf(statement).every((q) => had.some((h) => sameQuantity(q, h)));
+  if (!quantitiesOf(statement).every((q) => had.some((h) => sameQuantity(q, h)))) return false;
+  return verdict.intent !== "SUPERSEDES" || namesHeld(target, statement);
+}
+
+/** Every key term (numbers, versions, identifiers) and every name (a capitalised word inside a sentence) of `statement` is in `target`. */
+export function namesHeld(target: string, statement: string): boolean {
+  const lower = target.toLowerCase();
+  const had = new Set(target.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
+  if (!keyTerms(statement).every((t) => lower.includes(t.toLowerCase()))) return false;
+  const names = [...statement.matchAll(/(?<![.!?:]\s|^)\b(\p{Lu}[\p{L}\p{N}]*)/gu)].map((m) => m[1]!.toLowerCase());
+  return names.every((n) => had.has(n));
 }
 
 /** Checks one answer against the texts (see module doc): a doubtful answer keeps the statement, never drops it. */

@@ -1,0 +1,1187 @@
+[
+ {
+  "id": "D001",
+  "ms": 1501,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Missing account deletion link (v4.1)"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 1,
+   "column": null,
+   "section": "s2",
+   "evidence": "Missing account deletion link (v4.1)"
+  }
+ },
+ {
+  "id": "D002",
+  "ms": 1628,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Update privacy nutrition label"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 1,
+   "column": null,
+   "section": "s2",
+   "evidence": "Update privacy nutrition label"
+  }
+ },
+ {
+  "id": "D003",
+  "ms": 1413,
+  "answer": {
+   "action": "append",
+   "card": "c3",
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "Bigger font on summary screen"
+  },
+  "raw": {
+   "card": "c3",
+   "action": "append",
+   "item": 0,
+   "section": "s4",
+   "evidence": "Bigger font on summary screen"
+  }
+ },
+ {
+  "id": "D004",
+  "ms": 1365,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s1",
+   "item": 1,
+   "column": null,
+   "evidence": "Code freeze is 20 February."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 1,
+   "column": null,
+   "section": "s1",
+   "evidence": "Code freeze is 20 February."
+  }
+ },
+ {
+  "id": "D005",
+  "ms": 1405,
+  "answer": {
+   "action": "table_row",
+   "card": "c3",
+   "section": "s1",
+   "item": null,
+   "column": null,
+   "evidence": "iOS 4.2.0 (311) In QA"
+  },
+  "raw": {
+   "card": "c3",
+   "action": "table_row",
+   "item": null,
+   "column": null,
+   "section": "s1",
+   "evidence": "iOS 4.2.0 (311) In QA"
+  }
+ },
+ {
+  "id": "D006",
+  "ms": 1369,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 0,
+   "column": null,
+   "evidence": "Beta feedback goes to the #beta-lumen Slack channel."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "section": "s4",
+   "evidence": "Beta feedback goes to the #beta-lumen Slack channel."
+  }
+ },
+ {
+  "id": "D007",
+  "ms": 1925,
+  "answer": {
+   "action": "after_item",
+   "card": "c3",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "Set Slack alert for new fatal issues"
+  },
+  "raw": {
+   "card": "c3",
+   "action": "after_item",
+   "item": 1,
+   "section": "s3",
+   "evidence": "Set Slack alert for new fatal issues"
+  }
+ },
+ {
+  "id": "D008",
+  "ms": 1688,
+  "answer": {
+   "action": "table_row",
+   "card": "c1",
+   "section": "s1",
+   "item": null,
+   "column": null,
+   "evidence": "Platform | Build | Status"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "table_row",
+   "item": null,
+   "column": null,
+   "section": "s1",
+   "evidence": "Platform | Build | Status"
+  }
+ },
+ {
+  "id": "D009",
+  "ms": 1429,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "OOM on photo upload 188 Aiko"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 1,
+   "column": 1,
+   "section": "s3",
+   "evidence": "OOM on photo upload 188 Aiko"
+  }
+ },
+ {
+  "id": "D010",
+  "ms": 1394,
+  "answer": {
+   "action": "after_item",
+   "card": "c3",
+   "section": "s4",
+   "item": 2,
+   "column": null,
+   "evidence": "Firebase App Distribution for QA vendor"
+  },
+  "raw": {
+   "card": "c3",
+   "action": "after_item",
+   "item": 2,
+   "column": null,
+   "section": "s4",
+   "evidence": "Firebase App Distribution for QA vendor"
+  }
+ },
+ {
+  "id": "D011",
+  "ms": 1523,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s1",
+   "item": 1,
+   "column": null,
+   "evidence": "Android 4.2.0 (5120) In QA"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 1,
+   "column": 2,
+   "section": "s1",
+   "evidence": "Android 4.2.0 (5120) In QA"
+  }
+ },
+ {
+  "id": "D012",
+  "ms": 1383,
+  "answer": {
+   "action": "append",
+   "card": "c2",
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "Weekly crash digest email listing affected users per owner."
+  },
+  "raw": {
+   "card": "c2",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": "s3",
+   "evidence": "Weekly crash digest email listing affected users per owner."
+  }
+ },
+ {
+  "id": "D013",
+  "ms": 1345,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s1",
+   "item": 2,
+   "column": null,
+   "evidence": "Integrations 4 Mon-Fri 9-17 UTC"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 2,
+   "column": 1,
+   "section": "s1",
+   "evidence": "Integrations 4 Mon-Fri 9-17 UTC"
+  }
+ },
+ {
+  "id": "D014",
+  "ms": 1501,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "Calendar sync troubleshooting"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 1,
+   "column": null,
+   "section": "s3",
+   "evidence": "Calendar sync troubleshooting"
+  }
+ },
+ {
+  "id": "D015",
+  "ms": 1413,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s5",
+   "item": 0,
+   "column": null,
+   "evidence": "Sent 24 hours after ticket is solved"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": "s5",
+   "evidence": "Sent 24 hours after ticket is solved"
+  }
+ },
+ {
+  "id": "D016",
+  "ms": 1377,
+  "answer": {
+   "action": "cell",
+   "card": "c3",
+   "section": "s1",
+   "item": 1,
+   "column": "Hours",
+   "evidence": "Mon-Fri 7-19 UTC"
+  },
+  "raw": {
+   "card": "c3",
+   "action": "cell",
+   "item": 1,
+   "column": "Hours",
+   "section": "s1",
+   "evidence": "Mon-Fri 7-19 UTC"
+  }
+ },
+ {
+  "id": "D017",
+  "ms": 1684,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 2,
+   "column": null,
+   "evidence": "Free 24 hours No target"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 2,
+   "column": null,
+   "section": "s2",
+   "evidence": "Free 24 hours No target"
+  }
+ },
+ {
+  "id": "D018",
+  "ms": 1388,
+  "answer": {
+   "action": "append",
+   "card": "c3",
+   "section": "s1",
+   "item": null,
+   "column": null,
+   "evidence": "Weekend coverage is handled from Manila."
+  },
+  "raw": {
+   "card": "c3",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": "s1",
+   "evidence": "Weekend coverage is handled from Manila."
+  }
+ },
+ {
+  "id": "D019",
+  "ms": 1400,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Pro 4 hours 3 days"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 1,
+   "column": "First response",
+   "section": "s2",
+   "evidence": "Pro 4 hours 3 days"
+  }
+ },
+ {
+  "id": "D020",
+  "ms": 1564,
+  "answer": {
+   "action": "cell",
+   "card": "c2",
+   "section": "s2",
+   "item": 0,
+   "column": "First response",
+   "evidence": "Enterprise 1 hour 1 day"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "cell",
+   "item": 0,
+   "column": "First response",
+   "section": "s2",
+   "evidence": "Enterprise 1 hour 1 day"
+  }
+ },
+ {
+  "id": "D021",
+  "ms": 1361,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s5",
+   "item": 2,
+   "column": null,
+   "evidence": "September 90% 655"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 2,
+   "column": null,
+   "section": "s5",
+   "evidence": "September 90% 655"
+  }
+ },
+ {
+  "id": "D022",
+  "ms": 1661,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 0,
+   "column": null,
+   "evidence": "Escalate when a fix needs code changes or affects more than 20 accounts."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": "s4",
+   "evidence": "Escalate when a fix needs code changes or affects more than 20 accounts."
+  }
+ },
+ {
+  "id": "D023",
+  "ms": 1428,
+  "answer": {
+   "action": "append",
+   "card": "c1",
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "Macros are owned by the knowledge team."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": "s3",
+   "evidence": "Macros are owned by the knowledge team."
+  }
+ },
+ {
+  "id": "D024",
+  "ms": 1405,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "Translate top 10 macros into German"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": "s3",
+   "evidence": "Translate top 10 macros into German"
+  }
+ },
+ {
+  "id": "D025",
+  "ms": 1401,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 0,
+   "column": null,
+   "evidence": "Re-assess Intercom after their acquisition"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "section": "s4",
+   "evidence": "Re-assess Intercom after their acquisition"
+  }
+ },
+ {
+  "id": "D026",
+  "ms": 1684,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s1",
+   "item": 0,
+   "column": null,
+   "evidence": "SOC 2 Type II audit window runs 1 January to 30 June."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": "s1",
+   "evidence": "SOC 2 Type II audit window runs 1 January to 30 June."
+  }
+ },
+ {
+  "id": "D027",
+  "ms": 1793,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 3,
+   "column": null,
+   "evidence": "Remote work and devices"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 3,
+   "column": null,
+   "section": "s2",
+   "evidence": "Remote work and devices"
+  }
+ },
+ {
+  "id": "D028",
+  "ms": 1675,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "GitHub 142 11"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 1,
+   "column": 2,
+   "section": "s3",
+   "evidence": "GitHub 142 11"
+  }
+ },
+ {
+  "id": "D029",
+  "ms": 1387,
+  "answer": {
+   "action": "after_item",
+   "card": "c2",
+   "section": "s2",
+   "item": 0,
+   "column": null,
+   "evidence": "Acceptable use"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "after_item",
+   "item": 0,
+   "section": "s2",
+   "evidence": "Acceptable use"
+  }
+ },
+ {
+  "id": "D030",
+  "ms": 1532,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Data retention: 7 years for contracts"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 1,
+   "column": null,
+   "section": "s2",
+   "evidence": "Data retention: 7 years for contracts"
+  }
+ },
+ {
+  "id": "D031",
+  "ms": 1689,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 2,
+   "column": null,
+   "evidence": "Password and MFA"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 2,
+   "column": null,
+   "section": "s2",
+   "evidence": "Password and MFA"
+  }
+ },
+ {
+  "id": "D032",
+  "ms": 1400,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "Admin roles need two approvers"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": "s3",
+   "evidence": "Admin roles need two approvers"
+  }
+ },
+ {
+  "id": "D033",
+  "ms": 1655,
+  "answer": {
+   "action": "append",
+   "card": "c1",
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "c1 (a table card in section s4 “Vendor assessments”)"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": "s4",
+   "evidence": "c1 (a table card in section s4 “Vendor assessments”)"
+  }
+ },
+ {
+  "id": "D034",
+  "ms": 1377,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 2,
+   "column": null,
+   "evidence": "Password and MFA"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 2,
+   "column": null,
+   "section": "s2",
+   "evidence": "Password and MFA"
+  }
+ },
+ {
+  "id": "D035",
+  "ms": 1402,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "GitHub 142 11"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "section": null,
+   "evidence": "GitHub 142 11"
+  }
+ },
+ {
+  "id": "D036",
+  "ms": 1480,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 0,
+   "column": null,
+   "evidence": "Access reviews run quarterly for production, GitHub and Google Workspace."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "column": null,
+   "section": "s3",
+   "evidence": "Access reviews run quarterly for production, GitHub and Google Workspace."
+  }
+ },
+ {
+  "id": "D037",
+  "ms": 1394,
+  "answer": {
+   "action": "append",
+   "card": "c2",
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "c2 (a table card in section s2 “Channels”)"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": "s2",
+   "evidence": "c2 (a table card in section s2 “Channels”)"
+  }
+ },
+ {
+  "id": "D038",
+  "ms": 1524,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 0,
+   "column": null,
+   "evidence": "Influencer posts are on hold until legal approves disclosure wording."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": "s2",
+   "evidence": "Influencer posts are on hold until legal approves disclosure wording."
+  }
+ },
+ {
+  "id": "D039",
+  "ms": 1419,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Email to 42,000 trial users"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "section": "s2",
+   "evidence": "Email to 42,000 trial users"
+  }
+ },
+ {
+  "id": "D040",
+  "ms": 1498,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 3,
+   "column": null,
+   "evidence": "Launch day: 14 May"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 3,
+   "column": null,
+   "section": "s4",
+   "evidence": "Launch day: 14 May"
+  }
+ },
+ {
+  "id": "D041",
+  "ms": 1388,
+  "answer": {
+   "action": "table_row",
+   "card": "c2",
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "Channel | Owner | Goal"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "table_row",
+   "item": null,
+   "column": null,
+   "section": "s2",
+   "evidence": "Channel | Owner | Goal"
+  }
+ },
+ {
+  "id": "D042",
+  "ms": 1418,
+  "answer": {
+   "action": "after_item",
+   "card": "c3",
+   "section": "s4",
+   "item": 2,
+   "column": null,
+   "evidence": "Schedule social posts in Buffer"
+  },
+  "raw": {
+   "card": "c3",
+   "action": "after_item",
+   "item": 2,
+   "column": null,
+   "section": "s4",
+   "evidence": "Schedule social posts in Buffer"
+  }
+ },
+ {
+  "id": "D043",
+  "ms": 1381,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 0,
+   "column": null,
+   "evidence": "Brief sales team on 3.0 pricing"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "section": "s4",
+   "evidence": "Brief sales team on 3.0 pricing"
+  }
+ },
+ {
+  "id": "D044",
+  "ms": 1401,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s3",
+   "item": 2,
+   "column": null,
+   "evidence": "Swag for webinar $3,500 Pending"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 2,
+   "column": "Status",
+   "section": "s3",
+   "evidence": "Swag for webinar $3,500 Pending"
+  }
+ },
+ {
+  "id": "D045",
+  "ms": 1343,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 0,
+   "column": null,
+   "evidence": "Influencer posts are on hold until legal approves disclosure wording."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "section": "s2",
+   "evidence": "Influencer posts are on hold until legal approves disclosure wording."
+  }
+ },
+ {
+  "id": "D046",
+  "ms": 1409,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 0,
+   "column": null,
+   "evidence": "Total launch budget is $67,500."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": "s3",
+   "evidence": "Total launch budget is $67,500."
+  }
+ },
+ {
+  "id": "D047",
+  "ms": 1384,
+  "answer": {
+   "action": "after_item",
+   "card": "c3",
+   "section": "s1",
+   "item": 2,
+   "column": null,
+   "evidence": "Free for teams under 5"
+  },
+  "raw": {
+   "card": "c3",
+   "action": "after_item",
+   "item": 2,
+   "section": "s1",
+   "evidence": "Free for teams under 5"
+  }
+ },
+ {
+  "id": "D048",
+  "ms": 1550,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 1,
+   "column": null,
+   "evidence": "Record demo video"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "section": "s4",
+   "evidence": "Record demo video"
+  }
+ },
+ {
+  "id": "D049",
+  "ms": 1396,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s1",
+   "item": 0,
+   "column": null,
+   "evidence": "Search $42,000 $45,300"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "section": "s1",
+   "evidence": "Search $42,000 $45,300"
+  }
+ },
+ {
+  "id": "D050",
+  "ms": 1428,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "Carbon footprint"
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s3",
+   "evidence": "Carbon footprint"
+  }
+ },
+ {
+  "id": "D051",
+  "ms": 1650,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 0,
+   "column": null,
+   "evidence": "Target coverage is 70% of steady compute."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": "s2",
+   "evidence": "Target coverage is 70% of steady compute."
+  }
+ },
+ {
+  "id": "D052",
+  "ms": 1382,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 0,
+   "column": null,
+   "evidence": "Untagged spend was 14% in October."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "column": null,
+   "section": "s3",
+   "evidence": "Untagged spend was 14% in October."
+  }
+ },
+ {
+  "id": "D053",
+  "ms": 1655,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 1,
+   "column": null,
+   "evidence": "Anomaly detection uses AWS Cost Anomaly Detection."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "evidence": "Anomaly detection uses AWS Cost Anomaly Detection."
+  }
+ },
+ {
+  "id": "D054",
+  "ms": 1396,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s1",
+   "item": 1,
+   "column": null,
+   "evidence": "Unused budget does not roll over"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 1,
+   "column": null,
+   "section": "s1",
+   "evidence": "Unused budget does not roll over"
+  }
+ },
+ {
+  "id": "D055",
+  "ms": 1643,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 0,
+   "column": null,
+   "evidence": "Daily spend 25% above 7-day average"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "section": "s4",
+   "evidence": "Daily spend 25% above 7-day average"
+  }
+ },
+ {
+  "id": "D056",
+  "ms": 1572,
+  "answer": {
+   "action": "after_item",
+   "card": "c2",
+   "section": "s4",
+   "item": 2,
+   "column": null,
+   "evidence": "Forecast to exceed monthly budget"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "after_item",
+   "item": 2,
+   "column": null,
+   "section": "s4",
+   "evidence": "Forecast to exceed monthly budget"
+  }
+ },
+ {
+  "id": "D057",
+  "ms": 1645,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 0,
+   "column": null,
+   "evidence": "Untagged spend was 14% in October."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "column": null,
+   "section": "s3",
+   "evidence": "Untagged spend was 14% in October."
+  }
+ },
+ {
+  "id": "D058",
+  "ms": 1375,
+  "answer": {
+   "action": "append",
+   "card": "c2",
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "Anomaly detection uses AWS Cost Anomaly Detection."
+  },
+  "raw": {
+   "card": "c2",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": "s4",
+   "evidence": "Anomaly detection uses AWS Cost Anomaly Detection."
+  }
+ },
+ {
+  "id": "D059",
+  "ms": 1422,
+  "answer": {
+   "action": "append",
+   "card": "c1",
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "GCP committed use 1 year 45%"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": "s2",
+   "evidence": "GCP committed use 1 year 45%"
+  }
+ },
+ {
+  "id": "D060",
+  "ms": 1392,
+  "answer": {
+   "action": "after_item",
+   "card": "c2",
+   "section": "s3",
+   "item": 2,
+   "column": null,
+   "evidence": "Add tag check to Terraform CI"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "after_item",
+   "item": 2,
+   "column": null,
+   "section": "s3",
+   "evidence": "Add tag check to Terraform CI"
+  }
+ }
+]

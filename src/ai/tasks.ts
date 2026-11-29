@@ -42,6 +42,10 @@ export type AITask =
   | "judge_consistency"
   // Update engine #20 Phase A: whether each "Update this too" offer's card states the same fact the update changed (drops those that don't).
   | "relate_offers"
+  // Update engine #20 Phase B2: whether a merged statement repeats, in other words, a statement under another topic of the notes.
+  | "find_repeats"
+  // Update engine #20 Phase C: where new content goes among the descent's top cards, and the edit it is ("Place content").
+  | "relate_placement"
   | "suggest"
   | "chat"
   // Acute Lens Phase 5 (plan §6): explain a node, map a question onto node keys, generate the next level.

@@ -1,0 +1,282 @@
+{
+ "summary": {
+  "repeats": {
+   "caught": 7,
+   "modelSaid": 8,
+   "of": 12
+  },
+  "nonRepeats": {
+   "leftOut": 0,
+   "modelSaid": 0,
+   "of": 12
+  },
+  "calls": 3,
+  "avgMs": 2078,
+  "tokens": 2014
+ },
+ "wrong": [
+  {
+   "id": "r2",
+   "statement": "API keys never reach our servers.",
+   "notes": "Keys are stored encrypted in the browser and are never sent to our servers.",
+   "repeat": true,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "r3",
+   "statement": "The release is planned for March.",
+   "notes": "Version 2 ships in March.",
+   "repeat": true,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "r4",
+   "statement": "Support answers within one business day.",
+   "notes": "Pro subscribers get support replies within one business day.",
+   "repeat": true,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "r6",
+   "statement": "Write tools are off unless an admin turns them on.",
+   "notes": "Write tools are disabled by default.",
+   "repeat": true,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "r11",
+   "statement": "Exports leave the API keys out.",
+   "notes": "Exports do not include keys.",
+   "repeat": true,
+   "model": true,
+   "guardOk": false,
+   "leftOut": false
+  }
+ ],
+ "rows": [
+  {
+   "id": "r1",
+   "statement": "Each workspace lives in the browser's IndexedDB.",
+   "notes": "Every workspace is stored in IndexedDB on the user's device.",
+   "repeat": true,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "r2",
+   "statement": "API keys never reach our servers.",
+   "notes": "Keys are stored encrypted in the browser and are never sent to our servers.",
+   "repeat": true,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "r3",
+   "statement": "The release is planned for March.",
+   "notes": "Version 2 ships in March.",
+   "repeat": true,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "r4",
+   "statement": "Support answers within one business day.",
+   "notes": "Pro subscribers get support replies within one business day.",
+   "repeat": true,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "r5",
+   "statement": "Nightly backups are kept for a week.",
+   "notes": "Backups run every night and are kept for 7 days.",
+   "repeat": true,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "r6",
+   "statement": "Write tools are off unless an admin turns them on.",
+   "notes": "Write tools are disabled by default.",
+   "repeat": true,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "r7",
+   "statement": "The team works on the canvas editor first.",
+   "notes": "The team is focused on the canvas editor first.",
+   "repeat": true,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "r8",
+   "statement": "Sessions end after half an hour of inactivity.",
+   "notes": "Idle sessions expire after 30 minutes.",
+   "repeat": true,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "r9",
+   "statement": "Tool calls are written to the audit log.",
+   "notes": "The server logs every tool call to the audit log.",
+   "repeat": true,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "r10",
+   "statement": "Attachments are saved as blobs beside their documents.",
+   "notes": "Images and attachments are kept as blobs next to the documents that use them.",
+   "repeat": true,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "r11",
+   "statement": "Exports leave the API keys out.",
+   "notes": "Exports do not include keys.",
+   "repeat": true,
+   "model": true,
+   "guardOk": false,
+   "leftOut": false
+  },
+  {
+   "id": "r12",
+   "statement": "Each client may hold five sessions at once.",
+   "notes": "Each client may open at most 5 concurrent sessions.",
+   "repeat": true,
+   "model": true,
+   "guardOk": true,
+   "leftOut": true
+  },
+  {
+   "id": "r13",
+   "statement": "Keys are stored encrypted and rotated every 30 days.",
+   "notes": "Keys are stored encrypted in the browser.",
+   "repeat": false,
+   "model": false,
+   "guardOk": false,
+   "leftOut": false
+  },
+  {
+   "id": "r14",
+   "statement": "Version 2 ships in April.",
+   "notes": "Version 2 ships in March.",
+   "repeat": false,
+   "model": false,
+   "guardOk": false,
+   "leftOut": false
+  },
+  {
+   "id": "r15",
+   "statement": "Support answers within one business day for every plan.",
+   "notes": "Pro subscribers get support replies within one business day.",
+   "repeat": false,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "r16",
+   "statement": "Backups are kept for 30 days.",
+   "notes": "Backups run every night and are kept for 7 days.",
+   "repeat": false,
+   "model": false,
+   "guardOk": false,
+   "leftOut": false
+  },
+  {
+   "id": "r17",
+   "statement": "Read tools are disabled by default.",
+   "notes": "Write tools are disabled by default.",
+   "repeat": false,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "r18",
+   "statement": "The team is focused on the mobile app first.",
+   "notes": "The team is focused on the canvas editor first.",
+   "repeat": false,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "r19",
+   "statement": "Idle sessions expire after 30 minutes, and admins can change that.",
+   "notes": "Idle sessions expire after 30 minutes.",
+   "repeat": false,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "r20",
+   "statement": "The server logs every tool call and its arguments to the audit log.",
+   "notes": "The server logs every tool call to the audit log.",
+   "repeat": false,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "r21",
+   "statement": "Images are compressed before they are stored.",
+   "notes": "Images and attachments are kept as blobs next to the documents that use them.",
+   "repeat": false,
+   "model": false,
+   "guardOk": true,
+   "leftOut": false
+  },
+  {
+   "id": "r22",
+   "statement": "Exports include the canvas layout.",
+   "notes": "Exports do not include keys.",
+   "repeat": false,
+   "model": false,
+   "guardOk": false,
+   "leftOut": false
+  },
+  {
+   "id": "r23",
+   "statement": "Each client may open at most 8 concurrent sessions.",
+   "notes": "Each client may open at most 5 concurrent sessions.",
+   "repeat": false,
+   "model": false,
+   "guardOk": false,
+   "leftOut": false
+  },
+  {
+   "id": "r24",
+   "statement": "Every workspace is stored in IndexedDB and synced to Firestore.",
+   "notes": "Every workspace is stored in IndexedDB on the user's device.",
+   "repeat": false,
+   "model": false,
+   "guardOk": false,
+   "leftOut": false
+  }
+ ]
+}

@@ -1,0 +1,225 @@
+{
+ "summary": {
+  "repeats": {
+   "kept": 11,
+   "of": 12
+  },
+  "addsLost": {
+   "asRepeats": 0,
+   "right": 3,
+   "of": 6
+  },
+  "replacesLost": {
+   "asRepeats": 0,
+   "right": 6,
+   "of": 6
+  },
+  "calls": 3,
+  "avgMs": 1746
+ },
+ "wrong": [
+  {
+   "id": "h11",
+   "topic": "Uploads are limited to 10 MB per file, and larger files are rejected.",
+   "statement": "Files above 10 MB can't be uploaded.",
+   "expected": "repeats",
+   "answered": "replaces"
+  },
+  {
+   "id": "h13",
+   "topic": "Every workspace is stored in IndexedDB on the user's device.",
+   "statement": "Workspaces can be exported as a single file.",
+   "expected": "adds",
+   "answered": "new"
+  },
+  {
+   "id": "h15",
+   "topic": "The server logs every tool call to the audit log.",
+   "statement": "Audit log entries are kept for 90 days.",
+   "expected": "adds",
+   "answered": "new"
+  },
+  {
+   "id": "h17",
+   "topic": "Support replies within one business day.",
+   "statement": "Urgent tickets get a reply within an hour.",
+   "expected": "adds",
+   "answered": "new"
+  }
+ ],
+ "rows": [
+  {
+   "id": "h1",
+   "topic": "Every workspace is stored in IndexedDB on the user's device.",
+   "statement": "Each workspace lives in IndexedDB on the user's own device.",
+   "expected": "repeats",
+   "answered": "repeats"
+  },
+  {
+   "id": "h2",
+   "topic": "Write tools are disabled by default.",
+   "statement": "By default, write tools are turned off.",
+   "expected": "repeats",
+   "answered": "repeats"
+  },
+  {
+   "id": "h3",
+   "topic": "The server logs every tool call to the audit log.",
+   "statement": "Tool calls are recorded in the audit log.",
+   "expected": "repeats",
+   "answered": "repeats"
+  },
+  {
+   "id": "h4",
+   "topic": "Backups run every night and are kept for 7 days.",
+   "statement": "Each night a backup is taken and kept for a week.",
+   "expected": "repeats",
+   "answered": "repeats"
+  },
+  {
+   "id": "h5",
+   "topic": "Support replies within one business day.",
+   "statement": "You hear back from support within a business day.",
+   "expected": "repeats",
+   "answered": "repeats"
+  },
+  {
+   "id": "h6",
+   "topic": "Version 2 ships in March.",
+   "statement": "March is when version 2 ships.",
+   "expected": "repeats",
+   "answered": "repeats"
+  },
+  {
+   "id": "h7",
+   "topic": "Images and attachments are kept as blobs next to the documents that use them, and nothing is synced in the first version.",
+   "statement": "Images and attachments are saved as blobs beside the documents that use them.",
+   "expected": "repeats",
+   "answered": "repeats"
+  },
+  {
+   "id": "h8",
+   "topic": "Keys are stored encrypted in the browser and are never sent to our servers.",
+   "statement": "API keys never reach our servers.",
+   "expected": "repeats",
+   "answered": "repeats"
+  },
+  {
+   "id": "h9",
+   "topic": "The team of four is focused on the canvas editor first, and the mobile app starts after launch.",
+   "statement": "The canvas editor comes first for the team.",
+   "expected": "repeats",
+   "answered": "repeats"
+  },
+  {
+   "id": "h10",
+   "topic": "Sessions expire after 30 minutes of inactivity and the user is signed out.",
+   "statement": "An idle session ends after half an hour.",
+   "expected": "repeats",
+   "answered": "repeats"
+  },
+  {
+   "id": "h11",
+   "topic": "Uploads are limited to 10 MB per file, and larger files are rejected.",
+   "statement": "Files above 10 MB can't be uploaded.",
+   "expected": "repeats",
+   "answered": "replaces"
+  },
+  {
+   "id": "h12",
+   "topic": "The standup is every weekday at 9:30 in the main room.",
+   "statement": "We have standup at 9:30 on weekdays.",
+   "expected": "repeats",
+   "answered": "repeats"
+  },
+  {
+   "id": "h13",
+   "topic": "Every workspace is stored in IndexedDB on the user's device.",
+   "statement": "Workspaces can be exported as a single file.",
+   "expected": "adds",
+   "answered": "new"
+  },
+  {
+   "id": "h14",
+   "topic": "Write tools are disabled by default.",
+   "statement": "Write tools can be enabled per workspace by an admin.",
+   "expected": "adds",
+   "answered": "adds"
+  },
+  {
+   "id": "h15",
+   "topic": "The server logs every tool call to the audit log.",
+   "statement": "Audit log entries are kept for 90 days.",
+   "expected": "adds",
+   "answered": "new"
+  },
+  {
+   "id": "h16",
+   "topic": "Backups run every night and are kept for 7 days.",
+   "statement": "Backups run every night and are kept for 7 days, and they are encrypted.",
+   "expected": "adds",
+   "answered": "adds"
+  },
+  {
+   "id": "h17",
+   "topic": "Support replies within one business day.",
+   "statement": "Urgent tickets get a reply within an hour.",
+   "expected": "adds",
+   "answered": "new"
+  },
+  {
+   "id": "h18",
+   "topic": "Version 2 ships in March.",
+   "statement": "Version 2 ships in March with a new onboarding flow.",
+   "expected": "adds",
+   "answered": "adds"
+  },
+  {
+   "id": "h19",
+   "topic": "Every workspace is stored in IndexedDB on the user's device.",
+   "statement": "Every workspace is stored in Firestore on our servers.",
+   "expected": "replaces",
+   "answered": "replaces"
+  },
+  {
+   "id": "h20",
+   "topic": "Write tools are disabled by default.",
+   "statement": "Write tools are enabled by default.",
+   "expected": "replaces",
+   "answered": "replaces"
+  },
+  {
+   "id": "h21",
+   "topic": "Backups run every night and are kept for 7 days.",
+   "statement": "Backups run every night and are kept for 30 days.",
+   "expected": "replaces",
+   "answered": "replaces"
+  },
+  {
+   "id": "h22",
+   "topic": "Support replies within one business day.",
+   "statement": "Support replies within four hours.",
+   "expected": "replaces",
+   "answered": "replaces"
+  },
+  {
+   "id": "h23",
+   "topic": "Version 2 ships in March.",
+   "statement": "Version 2 ships in May.",
+   "expected": "replaces",
+   "answered": "replaces"
+  },
+  {
+   "id": "h24",
+   "topic": "Uploads are limited to 10 MB per file, and larger files are rejected.",
+   "statement": "Uploads are limited to 25 MB per file.",
+   "expected": "replaces",
+   "answered": "replaces"
+  }
+ ],
+ "raw": [
+  "```json\n{\"matches\":[{\"statement\":\"i1.n.s0\",\"target\":\"i1.t.s0\",\"action\":\"repeats\"},{\"statement\":\"i2.n.s0\",\"target\":\"i2.t.s0\",\"action\":\"repeats\"},{\"statement\":\"i3.n.s0\",\"target\":\"i3.t.s0\",\"action\":\"repeats\"},{\"statement\":\"i4.n.s0\",\"target\":\"i4.t.s0\",\"action\":\"repeats\"},{\"statement\":\"i5.n.s0\",\"target\":\"i5.t.s0\",\"action\":\"repeats\"},{\"statement\":\"i6.n.s0\",\"target\":\"i6.t.s0\",\"action\":\"repeats\"},{\"statement\":\"i7.n.s0\",\"target\":\"i7.t.s0\",\"action\":\"repeats\"},{\"statement\":\"i8.n.s0\",\"target\":\"i8.t.s0\",\"action\":\"repeats\"},{\"statement\":\"i9.n.s0\",\"target\":\"i9.t.s0\",\"action\":\"repeats\"},{\"statement\":\"i10.n.s0\",\"target\":\"i10.t.s0\",\"action\":\"repeats\"}]}\n```",
+  "```json\n{\n  \"matches\": [\n    {\n      \"statement\": \"i1.n.s0\",\n      \"target\": \"i1.t.s0\",\n      \"action\": \"repeats\"\n    },\n    {\n      \"statement\": \"i2.n.s0\",\n      \"target\": \"i2.t.s0\",\n      \"action\": \"repeats\"\n    },\n    {\n      \"statement\": \"i3.n.s0\",\n      \"target\": \"none\",\n      \"action\": \"new\"\n    },\n    {\n      \"statement\": \"i4.n.s0\",\n      \"target\": \"i4.t.s0\",\n      \"action\": \"adds\"\n    },\n    {\n      \"statement\": \"i5.n.s0\",\n      \"target\": \"none\",\n      \"action\": \"new\"\n    },\n    {\n      \"statement\": \"i6.n.s0\",\n      \"target\": \"i6.t.s0\",\n      \"action\": \"adds\"\n    },\n    {\n      \"statement\": \"i7.n.s0\",\n      \"target\": \"i7.t.s0\",\n      \"action\": \"new\"\n    },\n    {\n      \"statement\": \"i8.n.s0\",\n      \"target\": \"i8.t.s0\",\n      \"action\": \"adds\"\n    },\n    {\n      \"statement\": \"i9.n.s0\",\n      \"target\": \"i9.t.s0\",\n      \"action\": \"replaces\"\n    },\n    {\n      \"statement\": \"i10.n.s0\",\n      \"target\": \"i10.t.s0\",\n      \"action\": \"replaces\"\n    }\n  ]\n}\n```",
+  "```json\n{\"matches\":[{\"statement\":\"i1.n.s0\",\"target\":\"i1.t.s0\",\"action\":\"replaces\"},{\"statement\":\"i2.n.s0\",\"target\":\"i2.t.s0\",\"action\":\"replaces\"},{\"statement\":\"i3.n.s0\",\"target\":\"i3.t.s0\",\"action\":\"replaces\"},{\"statement\":\"i4.n.s0\",\"target\":\"i4.t.s0\",\"action\":\"replaces\"}]}\n```"
+ ]
+}

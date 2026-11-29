@@ -1,0 +1,106 @@
+{
+ "split": "dev",
+ "cases": 60,
+ "descent": {
+  "placed": {
+   "n": 19,
+   "d": 60
+  },
+  "found3": {
+   "n": 38,
+   "d": 47
+  },
+  "card": {
+   "n": 24,
+   "d": 47
+  },
+  "actionRight": {
+   "n": 23,
+   "d": 60
+  },
+  "item": {
+   "n": 10,
+   "d": 18
+  },
+  "nowhere": {
+   "n": 6,
+   "d": 6
+  },
+  "duplicate": {
+   "n": 0,
+   "d": 7
+  },
+  "trapped": {
+   "n": 10,
+   "d": 20
+  }
+ },
+ "google/gemini-2.5-flash": {
+  "placed": {
+   "n": 27,
+   "d": 60
+  },
+  "found3": {
+   "n": 38,
+   "d": 47
+  },
+  "card": {
+   "n": 35,
+   "d": 47
+  },
+  "actionRight": {
+   "n": 33,
+   "d": 60
+  },
+  "item": {
+   "n": 26,
+   "d": 28
+  },
+  "nowhere": {
+   "n": 1,
+   "d": 6
+  },
+  "duplicate": {
+   "n": 0,
+   "d": 7
+  },
+  "trapped": {
+   "n": 6,
+   "d": 20
+  }
+ },
+ "google/gemini-2.5-flash-lite": {
+  "placed": {
+   "n": 12,
+   "d": 60
+  },
+  "found3": {
+   "n": 38,
+   "d": 47
+  },
+  "card": {
+   "n": 34,
+   "d": 47
+  },
+  "actionRight": {
+   "n": 16,
+   "d": 60
+  },
+  "item": {
+   "n": 21,
+   "d": 26
+  },
+  "nowhere": {
+   "n": 0,
+   "d": 6
+  },
+  "duplicate": {
+   "n": 0,
+   "d": 7
+  },
+  "trapped": {
+   "n": 10,
+   "d": 20
+  }
+ }
+}

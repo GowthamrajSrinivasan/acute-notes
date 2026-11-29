@@ -30,8 +30,10 @@ import type { AIRuntime } from "@/ai/runtime";
 import { assignLocally, assignToTopicsDecision, topicLabel, UNSURE, validateAssignment, type AssignInput, type Assignment, type Conflict, type Topic } from "./assign";
 import { parentOf, settleUnsure, type SettledHow } from "./unsure";
 import { composeMerged, partBlocks, type MergeReport } from "./compose";
+import { candidatesFor, crossTopicNotice, findCrossTopicRepeats, type RepeatCheck } from "./crossTopicRepeats";
 import { subsectionParts } from "./refine";
 import { matchStatements, relatesTo, type MatchInput, type StatementPlan } from "./statementMatch";
+import { statementsOf } from "./statements";
 import { parseTable } from "./tableMerge";
 import { SECTION_KEY_JOINER } from "@/ai/visualize/outline";
 
@@ -290,6 +292,8 @@ export async function mergeIntoSource(input: MergeInput, given: AIRuntime, optio
   let revise: Map<string, StatementPlan[]> | undefined;
   // What a part says that a later part of the same content restates the other way is left out, not applied (see `restatedLater`).
   const leaveOut = new Map<string, string[]>();
+  /** Per part on the append path, statements the model called repeats, left out by `composeMerged` (#20 Phase B). */
+  const repeatsOut = new Map<string, string[]>();
   const partByKey = new Map(parts.map((p) => [p.key, p] as const));
   for (const [key, list] of conflicts) {
     const part = partByKey.get(key);
@@ -303,14 +307,16 @@ export async function mergeIntoSource(input: MergeInput, given: AIRuntime, optio
   }
   {
     const unitByKey = new Map(units.map((u) => [u.key, u] as const));
+    // A part's own statements: its blocks, without its tables and without the bold lines its inner headings became (labels, not statements).
+    const statementText = (p: (typeof parts)[number]) => partBlocks(input.text, incomingParsed, p).filter((b) => !/^\*\*[^*\n]+\*\*$/.test(b.trim()) && !parseTable(b)).join("\n\n");
+    let plansOf = new Map<string, StatementPlan[]>();
     const items: MatchInput["items"] = parts.flatMap((p) => {
       const topic = assignment.get(p.key);
       const unit = topic && !attach.has(p.key) && !unplaced.has(p.key) ? unitByKey.get(topic) : undefined;
       // Statement-shaped parts only (paragraphs and lists, and tables beside them): code and quotes are never cut into statements, so such
       // a part is filed whole. A table is never cut either: its rows are merged into the topic's table by `compose.ts` (U2).
       if (!unit || !statementShaped(incomingParsed, p)) return [];
-      // The part's own statements: its blocks, without its tables and without the bold lines its inner headings became (labels, not statements).
-      const text = partBlocks(input.text, incomingParsed, p).filter((b) => !/^\*\*[^*\n]+\*\*$/.test(b.trim()) && !parseTable(b)).join("\n\n");
+      const text = statementText(p);
       const topicText = input.previous.text.slice(unit.span.start, unit.span.end);
       // Free gate: a part none of whose statements is about one of the topic's is new content, filed as before (no model call) —
       // unless the assignment said it contradicts its topic: then it is matched, so the newer statement replaces the old one.
@@ -319,6 +325,7 @@ export async function mergeIntoSource(input: MergeInput, given: AIRuntime, optio
     if (items.length) {
       options.onProgress?.({ stage: "analyzing", label: "Finding which notes the new content updates…" });
       const matched = await matchStatements(input.source.tier === "ai" && !input.economy ? runtime : null, { items }, signal);
+      plansOf = matched.plans;
       if (matched.failed) notices.push("AI couldn't match the new statements to your notes, so they were matched by wording instead.");
       // Only a part that revises or adds to statements already there is edited in place; one that only brings new statements (and
       // repeats) keeps the append path, whose plan call sees just the new paragraphs — the cheaper call, and the same cards as before.
@@ -331,12 +338,48 @@ export async function mergeIntoSource(input: MergeInput, given: AIRuntime, optio
         matched.plans.set(key, quoted.map((p) => (stale.includes(p) ? { ...p, action: "repeats" as const } : p)));
       }
       revise = new Map([...matched.plans].filter(([, plans]) => plans.some((p) => p.action === "replaces" || p.action === "adds")));
+      // A part on the append path (no revision or addition) still leaves out what the model called a repeat (#20 Phase B): before,
+      // only the word-for-word filter kept a repeat out there, so a reworded one was filed beside the statement it repeats.
+      for (const [key, plans] of matched.plans) {
+        if (revise.has(key)) continue;
+        const repeats = plans.filter((p) => p.action === "repeats").map((p) => p.statement);
+        if (repeats.length) repeatsOut.set(key, repeats);
+      }
       if (!revise.size) revise = undefined;
+    }
+    // #20 Phase B2 (`crossTopicRepeats.ts`): a statement about to be filed as new that a statement under ANOTHER topic already says in
+    // other words is left out — one small call, under the B1 guard, for notes made with AI (not economy imports, which promise no AI).
+    if (input.source.tier === "ai" && !input.economy) {
+      const topics = units.map((u) => ({ key: u.key, statements: statementsOf(input.previous.text.slice(u.span.start, u.span.end), "t").map((s) => s.text) }));
+      const checks: RepeatCheck[] = parts.flatMap((p) => {
+        const topic = assignment.get(p.key);
+        if (!topic || !unitByKey.has(topic) || attach.has(p.key) || unplaced.has(p.key) || !statementShaped(incomingParsed, p)) return [];
+        const plans = plansOf.get(p.key);
+        const fresh = plans ? plans.filter((pl) => pl.action === "new").map((pl) => pl.statement) : statementsOf(statementText(p), "n").map((s) => s.text);
+        const left = new Set(repeatsOut.get(p.key) ?? []);
+        const others = topics.filter((t) => t.key !== topic).flatMap((t) => t.statements);
+        return fresh.filter((s) => !left.has(s)).map((statement) => ({ key: p.key, statement, candidates: candidatesFor(statement, others) }));
+      });
+      if (checks.some((c) => c.candidates.length)) {
+        options.onProgress?.({ stage: "analyzing", label: "Checking what your notes already say…" });
+        const found = await findCrossTopicRepeats(runtime, checks, { signal });
+        let count = 0;
+        for (const [key, rs] of found.repeats) {
+          const out = new Set(rs.map((r) => r.statement));
+          count += out.size;
+          const plans = revise?.get(key);
+          // Edited in place: the statement is simply not filed. On the append path: cut from what is filed (and counted there).
+          if (plans) revise!.set(key, plans.filter((pl) => !(pl.action === "new" && out.has(pl.statement))));
+          else repeatsOut.set(key, [...(repeatsOut.get(key) ?? []), ...out]);
+        }
+        const notice = crossTopicNotice(count);
+        if (notice) notices.push(notice);
+      }
     }
   }
 
   const from = input.from ?? { label: contentLabel(input.text), date: new Date().toISOString().slice(0, 10) };
-  const composed = composeMerged({ text: input.previous.text, parsed, units, incoming: input.text, incomingParsed, parts, assignment, conflicts, from, attach, unplaced, ...(revise ? { revise } : {}), ...(leaveOut.size ? { leaveOut } : {}) });
+  const composed = composeMerged({ text: input.previous.text, parsed, units, incoming: input.text, incomingParsed, parts, assignment, conflicts, from, attach, unplaced, ...(revise ? { revise } : {}), ...(leaveOut.size ? { leaveOut } : {}), ...(repeatsOut.size ? { repeats: repeatsOut } : {}) });
   // The parts left out up front count as skipped, with all their blocks.
   const repeatedBlocks = allParts.filter((p) => repeated.has(p.key)).reduce((n, p) => n + partBlocks(input.text, incomingParsed, p).length, 0);
   const report: MergeReport = {

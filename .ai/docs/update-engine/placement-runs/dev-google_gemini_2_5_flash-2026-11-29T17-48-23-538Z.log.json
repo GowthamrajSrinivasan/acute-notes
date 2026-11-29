@@ -1,0 +1,1202 @@
+[
+ {
+  "id": "D001",
+  "ms": 1925,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Missing account deletion link (v4.1)"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Missing account deletion link (v4.1)"
+  }
+ },
+ {
+  "id": "D002",
+  "ms": 1671,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Update privacy nutrition label"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Update privacy nutrition label"
+  }
+ },
+ {
+  "id": "D003",
+  "ms": 1488,
+  "answer": {
+   "action": "after_item",
+   "card": "c3",
+   "section": "s4",
+   "item": 0,
+   "column": null,
+   "evidence": "Bigger font on summary screen"
+  },
+  "raw": {
+   "card": "c3",
+   "action": "after_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Bigger font on summary screen"
+  }
+ },
+ {
+  "id": "D004",
+  "ms": 1474,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s1",
+   "item": 1,
+   "column": null,
+   "evidence": "Code freeze is 20 February."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Code freeze is 20 February."
+  }
+ },
+ {
+  "id": "D005",
+  "ms": 1631,
+  "answer": {
+   "action": "table_row",
+   "card": "c3",
+   "section": "s1",
+   "item": null,
+   "column": null,
+   "evidence": "Wear OS 1.8.1 (77) Blocked"
+  },
+  "raw": {
+   "card": "c3",
+   "action": "table_row",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Wear OS 1.8.1 (77) Blocked"
+  }
+ },
+ {
+  "id": "D006",
+  "ms": 1496,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 0,
+   "column": null,
+   "evidence": "Beta feedback goes to the #beta-lumen Slack channel."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Beta feedback goes to the #beta-lumen Slack channel."
+  }
+ },
+ {
+  "id": "D007",
+  "ms": 1481,
+  "answer": {
+   "action": "after_item",
+   "card": "c3",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "Set Slack alert for new fatal issues"
+  },
+  "raw": {
+   "card": "c3",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Set Slack alert for new fatal issues"
+  }
+ },
+ {
+  "id": "D008",
+  "ms": 1579,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "This new content describes a 'stability goal' and how it's measured, which directly relates to 'Crash reporting' (s3)."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s3",
+   "evidence": "This new content describes a 'stability goal' and how it's measured, which directly relates to 'Crash reporting' (s3)."
+  }
+ },
+ {
+  "id": "D009",
+  "ms": 1514,
+  "answer": {
+   "action": "cell",
+   "card": "c1",
+   "section": "s3",
+   "item": 1,
+   "column": "Users affected",
+   "evidence": "OOM on photo upload 188 Aiko"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "cell",
+   "item": 1,
+   "column": "Users affected",
+   "section": null,
+   "evidence": "OOM on photo upload 188 Aiko"
+  }
+ },
+ {
+  "id": "D010",
+  "ms": 1533,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s1",
+   "item": 0,
+   "column": null,
+   "evidence": "Workout streaks widget"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Workout streaks widget"
+  }
+ },
+ {
+  "id": "D011",
+  "ms": 1446,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s1",
+   "item": 1,
+   "column": null,
+   "evidence": "Apple Health sync fix"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Apple Health sync fix"
+  }
+ },
+ {
+  "id": "D012",
+  "ms": 1506,
+  "answer": {
+   "action": "append",
+   "card": "c1",
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": ""
+  },
+  "raw": {
+   "card": "c1",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": null
+  }
+ },
+ {
+  "id": "D013",
+  "ms": 1573,
+  "answer": {
+   "action": "cell",
+   "card": "c1",
+   "section": "s1",
+   "item": 2,
+   "column": "Agents",
+   "evidence": "Integrations 4 Mon-Fri 9-17 UTC"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "cell",
+   "item": 2,
+   "column": "Agents",
+   "section": null,
+   "evidence": "Integrations 4 Mon-Fri 9-17 UTC"
+  }
+ },
+ {
+  "id": "D014",
+  "ms": 1507,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "Calendar sync troubleshooting"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Calendar sync troubleshooting"
+  }
+ },
+ {
+  "id": "D015",
+  "ms": 1527,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s5",
+   "item": 0,
+   "column": null,
+   "evidence": "Sent 24 hours after ticket is solved"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Sent 24 hours after ticket is solved"
+  }
+ },
+ {
+  "id": "D016",
+  "ms": 1536,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s1",
+   "item": 2,
+   "column": null,
+   "evidence": "Weekend coverage is handled from Manila."
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 2,
+   "column": null,
+   "section": null,
+   "evidence": "Weekend coverage is handled from Manila."
+  }
+ },
+ {
+  "id": "D017",
+  "ms": 1672,
+  "answer": {
+   "action": "after_item",
+   "card": "c2",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Breaches are reviewed every Monday by Dmitri."
+  },
+  "raw": {
+   "card": "c2",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Breaches are reviewed every Monday by Dmitri."
+  }
+ },
+ {
+  "id": "D018",
+  "ms": 1676,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s1",
+   "item": null,
+   "column": null,
+   "evidence": "The new content is about help center articles, which relate to customer support and could fit within the 'Queues and routing' section, but no existing card explicitly addresses help center content."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s1",
+   "evidence": "The new content is about help center articles, which relate to customer support and could fit within the 'Queues and routing' section, but no existing card explicitly addresses help center content."
+  }
+ },
+ {
+  "id": "D019",
+  "ms": 1566,
+  "answer": {
+   "action": "cell",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": "First response",
+   "evidence": "Pro 4 hours 3 days"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "cell",
+   "item": 1,
+   "column": "First response",
+   "section": null,
+   "evidence": "Pro 4 hours 3 days"
+  }
+ },
+ {
+  "id": "D020",
+  "ms": 1780,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s1",
+   "item": null,
+   "column": null,
+   "evidence": "This new rule combines routing (Enterprise tickets in Spanish) with a service level (1 hour first reply), making it a new routing rule rather than an SLA definition."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s1",
+   "evidence": "This new rule combines routing (Enterprise tickets in Spanish) with a service level (1 hour first reply), making it a new routing rule rather than an SLA definition."
+  }
+ },
+ {
+  "id": "D021",
+  "ms": 1729,
+  "answer": {
+   "action": "table_row",
+   "card": "c1",
+   "section": "s5",
+   "item": null,
+   "column": null,
+   "evidence": "table card has a 'Month' and 'CSAT' and 'Responses' column"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "table_row",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "table card has a 'Month' and 'CSAT' and 'Responses' column"
+  }
+ },
+ {
+  "id": "D022",
+  "ms": 1490,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 0,
+   "column": null,
+   "evidence": "Escalate when a fix needs code changes or affects more than 20 accounts."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Escalate when a fix needs code changes or affects more than 20 accounts."
+  }
+ },
+ {
+  "id": "D023",
+  "ms": 1679,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "This new content describes a style guide for macros, which aligns with the 'Macros' section (s3). None of the existing cards in this section address style guidelines for creating macros."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s3",
+   "evidence": "This new content describes a style guide for macros, which aligns with the 'Macros' section (s3). None of the existing cards in this section address style guidelines for creating macros."
+  }
+ },
+ {
+  "id": "D024",
+  "ms": 1573,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "Translate top 10 macros into German"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Translate top 10 macros into German"
+  }
+ },
+ {
+  "id": "D025",
+  "ms": 1654,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "The new content asks vendors about pen tests, which aligns with vendor assessments."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s4",
+   "evidence": "The new content asks vendors about pen tests, which aligns with vendor assessments."
+  }
+ },
+ {
+  "id": "D026",
+  "ms": 1646,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s1",
+   "item": 0,
+   "column": null,
+   "evidence": "SOC 2 Type II audit window runs 1 January to 30 June."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "SOC 2 Type II audit window runs 1 January to 30 June."
+  }
+ },
+ {
+  "id": "D027",
+  "ms": 1425,
+  "answer": {
+   "action": "append",
+   "card": "c1",
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "Policy exception register"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Policy exception register"
+  }
+ },
+ {
+  "id": "D028",
+  "ms": 1905,
+  "answer": {
+   "action": "cell",
+   "card": "c2",
+   "section": "s3",
+   "item": 1,
+   "column": "Removed",
+   "evidence": "GitHub 142 11"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "cell",
+   "item": 1,
+   "column": "Removed",
+   "section": null,
+   "evidence": "GitHub 142 11"
+  }
+ },
+ {
+  "id": "D029",
+  "ms": 1557,
+  "answer": {
+   "action": "after_item",
+   "card": "c2",
+   "section": "s2",
+   "item": 0,
+   "column": null,
+   "evidence": "Acceptable use"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "after_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Acceptable use"
+  }
+ },
+ {
+  "id": "D030",
+  "ms": 1534,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Data retention: 7 years for contracts"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Data retention: 7 years for contracts"
+  }
+ },
+ {
+  "id": "D031",
+  "ms": 1531,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 2,
+   "column": null,
+   "evidence": "Password and MFA"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 2,
+   "column": null,
+   "section": null,
+   "evidence": "Password and MFA"
+  }
+ },
+ {
+  "id": "D032",
+  "ms": 1722,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "Admin roles need two approvers"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Admin roles need two approvers"
+  }
+ },
+ {
+  "id": "D033",
+  "ms": 1540,
+  "answer": {
+   "action": "table_row",
+   "card": "c1",
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "Zoom Medium August 2027"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "table_row",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Zoom Medium August 2027"
+  }
+ },
+ {
+  "id": "D034",
+  "ms": 1910,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "This new content describes a policy related to security awareness training, which falls under the 'Policies' section."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s2",
+   "evidence": "This new content describes a policy related to security awareness training, which falls under the 'Policies' section."
+  }
+ },
+ {
+  "id": "D035",
+  "ms": 1655,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s1",
+   "item": null,
+   "column": null,
+   "evidence": "The content refers to auditors and logs, which are typically part of an audit process. Section s1 is 'Audits'."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s1",
+   "evidence": "The content refers to auditors and logs, which are typically part of an audit process. Section s1 is 'Audits'."
+  }
+ },
+ {
+  "id": "D036",
+  "ms": 1588,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "Access review tooling: evaluating ConductorOne vs Lumos to replace the spreadsheets, decision by March."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s3",
+   "evidence": "Access review tooling: evaluating ConductorOne vs Lumos to replace the spreadsheets, decision by March."
+  }
+ },
+ {
+  "id": "D037",
+  "ms": 1483,
+  "answer": {
+   "action": "append",
+   "card": "c2",
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": ""
+  },
+  "raw": {
+   "card": "c2",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": null
+  }
+ },
+ {
+  "id": "D038",
+  "ms": 1516,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 0,
+   "column": null,
+   "evidence": "Influencer posts are on hold until legal approves disclosure wording."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Influencer posts are on hold until legal approves disclosure wording."
+  }
+ },
+ {
+  "id": "D039",
+  "ms": 1573,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Email to 42,000 trial users"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Email to 42,000 trial users"
+  }
+ },
+ {
+  "id": "D040",
+  "ms": 1768,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 3,
+   "column": null,
+   "evidence": "Launch day: 14 May"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 3,
+   "column": null,
+   "section": null,
+   "evidence": "Launch day: 14 May"
+  }
+ },
+ {
+  "id": "D041",
+  "ms": 1527,
+  "answer": {
+   "action": "table_row",
+   "card": "c2",
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "Webflow webinar is a new channel with an owner and a goal"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "table_row",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Webflow webinar is a new channel with an owner and a goal"
+  }
+ },
+ {
+  "id": "D042",
+  "ms": 1405,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 0,
+   "column": null,
+   "evidence": "Product Hunt on launch day"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Product Hunt on launch day"
+  }
+ },
+ {
+  "id": "D043",
+  "ms": 1534,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 0,
+   "column": null,
+   "evidence": "Brief sales team on 3.0 pricing"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Brief sales team on 3.0 pricing"
+  }
+ },
+ {
+  "id": "D044",
+  "ms": 1467,
+  "answer": {
+   "action": "cell",
+   "card": "c2",
+   "section": "s3",
+   "item": 2,
+   "column": "Status",
+   "evidence": "Swag for webinar $3,500 Pending"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "cell",
+   "item": 2,
+   "column": "Status",
+   "section": null,
+   "evidence": "Swag for webinar $3,500 Pending"
+  }
+ },
+ {
+  "id": "D045",
+  "ms": 1982,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "This content introduces a new type of launch material (customer references) and doesn't fit into the existing cards about specific channels or positioning. However, customer references are a type of channel or promotional activity, so it belongs in the 'Channels' section."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s2",
+   "evidence": "This content introduces a new type of launch material (customer references) and doesn't fit into the existing cards about specific channels or positioning. However, customer references are a type of channel or promotional activity, so it belongs in the 'Channels' section."
+  }
+ },
+ {
+  "id": "D046",
+  "ms": 1588,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 0,
+   "column": null,
+   "evidence": "Total launch budget is $67,500."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Total launch budget is $67,500."
+  }
+ },
+ {
+  "id": "D047",
+  "ms": 1590,
+  "answer": {
+   "action": "replace_item",
+   "card": "c3",
+   "section": "s1",
+   "item": 2,
+   "column": null,
+   "evidence": "Free for teams under 5"
+  },
+  "raw": {
+   "card": "c3",
+   "action": "replace_item",
+   "item": 2,
+   "column": null,
+   "section": null,
+   "evidence": "Free for teams under 5"
+  }
+ },
+ {
+  "id": "D048",
+  "ms": 1515,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 1,
+   "column": null,
+   "evidence": "Record demo video"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Record demo video"
+  }
+ },
+ {
+  "id": "D049",
+  "ms": 1532,
+  "answer": {
+   "action": "table_row",
+   "card": "c1",
+   "section": "s1",
+   "item": null,
+   "column": null,
+   "evidence": "Web frontend is allotted $15k per month and used $13.9k last month."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "table_row",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Web frontend is allotted $15k per month and used $13.9k last month."
+  }
+ },
+ {
+  "id": "D050",
+  "ms": 1572,
+  "answer": {
+   "action": "new_section",
+   "card": null,
+   "section": null,
+   "item": null,
+   "column": null,
+   "evidence": "The new content is about carbon footprint, which doesn't fit into existing sections like Budgets, Reserved capacity, Tagging, or Cost alerts."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_section",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "The new content is about carbon footprint, which doesn't fit into existing sections like Budgets, Reserved capacity, Tagging, or Cost alerts."
+  }
+ },
+ {
+  "id": "D051",
+  "ms": 1650,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 0,
+   "column": null,
+   "evidence": "Target coverage is 70% of steady compute."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Target coverage is 70% of steady compute."
+  }
+ },
+ {
+  "id": "D052",
+  "ms": 1676,
+  "answer": {
+   "action": "append",
+   "card": "c1",
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "Untagged spend was 14% in October."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Untagged spend was 14% in October."
+  }
+ },
+ {
+  "id": "D053",
+  "ms": 1643,
+  "answer": {
+   "action": "append",
+   "card": "c1",
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "Alerts post to #cloud-costs and email the team lead."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Alerts post to #cloud-costs and email the team lead."
+  }
+ },
+ {
+  "id": "D054",
+  "ms": 2073,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s1",
+   "item": 1,
+   "column": null,
+   "evidence": "Unused budget does not roll over"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Unused budget does not roll over"
+  }
+ },
+ {
+  "id": "D055",
+  "ms": 1755,
+  "answer": {
+   "action": "append",
+   "card": "c1",
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": ""
+  },
+  "raw": {
+   "card": "c1",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": null
+  }
+ },
+ {
+  "id": "D056",
+  "ms": 1746,
+  "answer": {
+   "action": "append",
+   "card": "c2",
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "Add an alert when any team passes 90% of its monthly budget."
+  },
+  "raw": {
+   "card": "c2",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Add an alert when any team passes 90% of its monthly budget."
+  }
+ },
+ {
+  "id": "D057",
+  "ms": 1585,
+  "answer": {
+   "action": "append",
+   "card": "c1",
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": ""
+  },
+  "raw": {
+   "card": "c1",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": null
+  }
+ },
+ {
+  "id": "D058",
+  "ms": 1493,
+  "answer": {
+   "action": "append",
+   "card": "c2",
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "Alerts post to #cloud-costs and email the team lead."
+  },
+  "raw": {
+   "card": "c2",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Alerts post to #cloud-costs and email the team lead."
+  }
+ },
+ {
+  "id": "D059",
+  "ms": 1847,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s1",
+   "item": null,
+   "column": null,
+   "evidence": "AWS enterprise discount renewal talks start in February, aiming for 8% off list."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s1",
+   "evidence": "AWS enterprise discount renewal talks start in February, aiming for 8% off list."
+  }
+ },
+ {
+  "id": "D060",
+  "ms": 1697,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "The new content 'Tag coverage dashboard' describes a new item related to tagging, but it doesn't fit as an edit to existing cards. Therefore, it should be a new block in the 'Tagging' section."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s3",
+   "evidence": "The new content 'Tag coverage dashboard' describes a new item related to tagging, but it doesn't fit as an edit to existing cards. Therefore, it should be a new block in the 'Tagging' section."
+  }
+ }
+]

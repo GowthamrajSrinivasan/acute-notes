@@ -4679,3 +4679,43 @@ an update escalates the change to "needs your input". An escalated change is nev
 
 **Verification:** `relateOffers.test.ts` 9 (mock model); `src/ai/{reconcile,ingest,merge,usage}` and the task tests: 667
 passed; `tsc`, `eslint` clean. On HEAD plus only these files (a worktree): `src/ai/{reconcile,ingest}` 372 passed, `tsc` clean.
+
+### 19.10 #20 Phase B: duplicates on "Merge into existing notes" (2026-11-29, owner-approved paid runs)
+
+**Proposal and results:** [`update-engine/merge-duplicates-proposal-2026-11-29.md`](update-engine/merge-duplicates-proposal-2026-11-29.md).
+
+- **B1 (no new call):**
+  - The guard (`reallyRepeats`) now trusts the model's "repeats" for a rewording that brings no new number, identifier or
+    name (`namesHeld`). Before, every rewording the wording rules read as SUPERSEDES was overruled into an edit or a
+    duplicate.
+  - Repeats are left out on the append path too (`compose.ts` `repeats`).
+  - The merge prompt now counts "all or part" of a statement as a repeat, and asks for one JSON object for all items:
+    `gemini-2.5-flash` answered one block per item, and only the first was read.
+  - HELD (24): rewordings kept as repeats 11/12, and additions or changes lost 0/12, on all three models.
+- **B2 (one call):** `find_repeats` leaves out a rewording filed under another topic (`crossTopicRepeats.ts`), under the B1
+  guard.
+  - HELD for `gemini-2.5-flash`: 7/12 caught, 0/12 wrongly left out. That **fails the recall bar (9) as written**, and the
+    labels were not changed.
+  - Kept on provisionally (DB-6): every miss is today's behaviour.
+- **In the app** (`e2e/ai/mergeDuplicates.spec.ts`): 2/2 after the wording fix. A cross-topic rewording and a same-topic
+  partial rewording were both left out, and only the new statements were filed.
+
+### 19.11 #20 Phase C: an AI step for "Place content" (2026-11-29, measured on dev; held-out waits for the owner)
+
+**Proposal and results:** [`update-engine/placement-relate-proposal-2026-11-29.md`](update-engine/placement-relate-proposal-2026-11-29.md).
+`relate_placement` reads the descent's top three cards, with numbered items, and answers card, edit, item, column or section.
+
+- **On 5f dev, tuned, with `gemini-2.5-flash`:** placed 35/60 (58%), against 19/60 (32%) for the descent alone; duplicates
+  4/7 (from 0/7); "nowhere" 6/6 (the descent's own answer is kept); trapped 6/20 (from 10/20).
+- **`gemini-2.5-flash-lite` made it worse** (12/60).
+- **The sealed held-out split was not scored:** the session's safety check stopped it, and its scoring is a recorded decision
+  (#21). The app is unchanged until it passes.
+
+### 19.12 #20 Phase D / #23 (Q4): the consistency check stays out of the relate call (2026-11-29, provisional)
+
+**Decision:** [`update-engine/consistency-relate-decision-2026-11-29.md`](update-engine/consistency-relate-decision-2026-11-29.md).
+Not now:
+- the panel is off by the owner's decision, so nothing runs;
+- the judge is frozen, and its accepted result belongs to that configuration;
+- the measurement to run first, if the panel comes back, is written down: the frozen judge against a relate-style prompt on
+  `gemini-2.5-flash`, on the consistency dev pairs.
