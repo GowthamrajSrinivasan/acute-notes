@@ -127,4 +127,36 @@ PLACE_SET=heldout PLACE_MODELS=google/gemini-2.5-flash npx vitest run --config v
 It takes about 40 calls, a few cents. It checks the file's SHA-256 first, then scores the descent alone and the descent with
 the model, with the author's key and with either label on #21's disputed cases.
 
-**Gate 3 (the app) is not started.** "Ask AI to decide" is unchanged until gate 2 passes.
+**Gate 2: the held-out score** (the owner approved it on 2026-11-29). This was the first and only scoring so far. It is recorded
+on #21, and the results are in `placement-runs/heldout-2026-11-29T17-59-52-280Z.*`. The SHA-256 was checked first. Same
+prompt and the same "belongs nowhere" rule as dev, 40 cases:
+
+| | Placed | Into card | Action | Item | Nowhere | Duplicate | Trapped ↓ |
+|---|---|---|---|---|---|---|---|
+| Descent alone | 8 (20%) | 14/32 | 10 | 8/11 | 2/3 | 0/5 | 5/13 |
+| Descent top 3 + `gemini-2.5-flash` | **21 (52.5%)** | 25/32 | 21 | 17/19 | 3/3 | 3/5 | **1/13** |
+
+The blind labeller answered 5 cases differently (H019, H020, H027, H038, H040). Accepting either label on those gives 9/40 for
+the descent alone and 21/40 with the model. **Gate 2 passes:** +32.5 points placed against a bar of +15, and fewer traps
+(1/13, against 5/13).
+
+**Gate 3: in the app, passed.**
+
+*Wiring:*
+- `semanticFind` takes an optional `ai` runtime. `placeByAI` (`relatePlacement.ts`) turns the model's answer into a descent
+  placement: its card first, with its edit as that card's option. `semanticRoute` then makes the dialog's candidates from it,
+  exactly as it does from the descent's own.
+- The model's card is recorded as the AI's pick, so the dialog preselects it (never an escalated update, as before).
+- "Ask AI to decide" shows whenever the local model placed something (not only on "can't decide"), with AI mode on. It is
+  never automatic.
+- The router path (no local model, the web default) keeps `route_content` (DC-5), because it wasn't measured here.
+- `relatePlacement.test.ts` covers `placeByAI`: a cell edit, a new card in a section, a duplicate, "nowhere" not asked, and a
+  failure or unreadable answer leaving the descent's answer.
+
+*Paid run:* `e2e/ai/relatePlacement.spec.ts`, a flags-on worktree server of `cee6f2c` plus the wiring, AICredits, decision
+model `gemini-2.5-flash`. **3/3 passed.**
+- "The Worker timeout is now 60 s.": the AI answered `cell`, row 1, column Timeout (669 tokens in). Proposing changed that
+  cell only, and no card was added.
+- "Every month the platform team rotates the API keys.": the descent alone offered "Update the card (supersedes)", which would
+  have replaced the user's sentence with the rewording. The AI answered `duplicate`. The dialog showed "Already says this —
+  nothing to add", and proposing gave "Nothing to add: the notes already say this." The canvas was unchanged.

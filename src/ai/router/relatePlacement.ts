@@ -10,7 +10,11 @@
  * does from the router's. An answer naming a card, item, column or section that wasn't shown reads as no answer.
  */
 import { z } from "zod";
+import { AIError } from "@/ai/errors";
+import type { AIRuntime } from "@/ai/runtime";
 import { getTaskRegistry, type TaskDefinition, type TaskRegistry } from "@/ai/tasks";
+import type { CardOption, DescentSection, Placement, PlacementRelation } from "./descent";
+import type { CardItems } from "./itemIndex";
 
 export const PLACEMENT_ACTIONS = ["replace_item", "after_item", "append", "table_row", "cell", "duplicate", "new_block", "new_section"] as const;
 export type PlacementAction = (typeof PLACEMENT_ACTIONS)[number];
@@ -116,4 +120,69 @@ export function placementOf(data: unknown, input: RelatePlacementInput): Placeme
   const column = action === "cell" ? (card.header?.find((h) => h === r.column) ?? null) : null;
   if (action === "cell" && column === null) return null;
   return { action, card: card.ref, section: card.section, item: needsItem ? item : null, column, evidence };
+}
+
+// ── In the app: "Ask AI to decide" over the descent's placement ───────────────────────────────────────────────────
+
+/**
+ * The descent's placement with the model's answer (see module doc): the model reads the descent's top `MAX_CARDS` cards and
+ * its answer becomes the placement — its card first, with its edit as that card's option — so `semanticRoute` turns it into
+ * the dialog's candidates exactly as it does the descent's own. "Belongs nowhere" stays the descent's (it was 6/6 on 5f dev:
+ * shown three cards, the model tends to file it somewhere). Null when there is nothing to ask, the call fails, or the answer
+ * isn't a placement of what was shown: the descent's answer then stands. Cancellation propagates.
+ */
+export async function placeByAI(
+  runtime: AIRuntime,
+  text: string,
+  placement: Placement,
+  index: { card(id: string): CardItems | undefined },
+  sections: readonly DescentSection[],
+  options: { signal?: AbortSignal } = {},
+): Promise<{ placement: Placement; evidence: string } | null> {
+  if (placement.action === "new_section") return null;
+  const top = placement.ranked.filter((id) => index.card(id)).slice(0, MAX_CARDS);
+  if (!top.length) return null;
+  const sectionRef = new Map(sections.map((s, i) => [s.id, `s${i + 1}`] as const));
+  const input: RelatePlacementInput = {
+    content: text.slice(0, 4_000),
+    sections: sections.slice(0, 40).map((s) => ({ ref: sectionRef.get(s.id)!, name: s.name.slice(0, 200) })),
+    cards: top.flatMap((id, k) => {
+      const c = index.card(id)!;
+      const section = c.section ? sectionRef.get(c.section) : undefined;
+      return section ? [{ ref: `c${k + 1}`, section, kind: c.kind, ...(c.kind === "table" && c.header ? { header: [...c.header].slice(0, 20) } : {}), items: c.items.slice(0, 60).map((i) => i.text.slice(0, 600)) }] : [];
+    }),
+  };
+  if (!input.cards.length) return null;
+  let answer: PlacementAnswer | null;
+  try {
+    answer = placementOf((await runtime.run<RelatePlacementInput, unknown>("relate_placement", input, { signal: options.signal })).data, input);
+  } catch (err) {
+    if (options.signal?.aborted || (err instanceof AIError && err.kind === "cancelled")) throw err;
+    console.warn("[acute-notes] Place content: the AI step failed; the descent's answer stands", err);
+    return null;
+  }
+  if (!answer) return null;
+  const card = answer.card ? top[Number(answer.card.slice(1)) - 1]! : null;
+  const section = card ? (index.card(card)?.section ?? null) : answer.section ? sections[Number(answer.section.slice(1)) - 1]!.id : null;
+  const routing = (card && placement.scores.find((s) => s.card === card)?.routing) || placement.routing;
+  const relation: PlacementRelation = answer.action === "duplicate" ? "DUPLICATE" : answer.action === "replace_item" || answer.action === "cell" ? "SUPERSEDES" : "NEW";
+  const step = `AI: ${answer.action}${answer.evidence ? ` — “${answer.evidence}”` : ""}`;
+  const option: CardOption | null = card ? { card, section, action: answer.action, item: answer.item, column: answer.column, relation, update: 0.9, routing } : null;
+  return {
+    evidence: answer.evidence,
+    placement: {
+      ...placement,
+      action: answer.action,
+      card,
+      section,
+      near: card ? null : placement.near,
+      item: answer.item,
+      column: answer.column,
+      relation,
+      routing,
+      ranked: card ? [card, ...placement.ranked.filter((id) => id !== card)] : placement.ranked,
+      options: option ? [option, ...placement.options.filter((o) => o.card !== card)] : placement.options,
+      steps: [...placement.steps, step],
+    },
+  };
 }

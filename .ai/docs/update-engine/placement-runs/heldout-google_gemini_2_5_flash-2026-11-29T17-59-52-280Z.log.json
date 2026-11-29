@@ -1,0 +1,662 @@
+[
+ {
+  "id": "H001",
+  "ms": 2174,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s1",
+   "item": 1,
+   "column": null,
+   "evidence": "Runs use 96-well plates at 25 °C."
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Runs use 96-well plates at 25 °C."
+  }
+ },
+ {
+  "id": "H002",
+  "ms": 2047,
+  "answer": {
+   "action": "cell",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": "Slot",
+   "evidence": "Plate reader B210 Tom Tue 14-17"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "cell",
+   "item": 1,
+   "column": "Slot",
+   "section": null,
+   "evidence": "Plate reader B210 Tom Tue 14-17"
+  }
+ },
+ {
+  "id": "H003",
+  "ms": 2001,
+  "answer": {
+   "action": "table_row",
+   "card": "c2",
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "Ana is also applying to the Royal Society early-career award, due April 30."
+  },
+  "raw": {
+   "card": "c2",
+   "action": "table_row",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Ana is also applying to the Royal Society early-career award, due April 30."
+  }
+ },
+ {
+  "id": "H004",
+  "ms": 2086,
+  "answer": {
+   "action": "after_item",
+   "card": "c2",
+   "section": "s3",
+   "item": 0,
+   "column": null,
+   "evidence": "Draft specific aims for R01"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "after_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Draft specific aims for R01"
+  }
+ },
+ {
+  "id": "H005",
+  "ms": 2457,
+  "answer": {
+   "action": "duplicate",
+   "card": "c1",
+   "section": "s4",
+   "item": 1,
+   "column": null,
+   "evidence": "No food or drink past the yellow line"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "duplicate",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "No food or drink past the yellow line"
+  }
+ },
+ {
+  "id": "H007",
+  "ms": 1837,
+  "answer": {
+   "action": "append",
+   "card": "c1",
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "Instrument usage fees: $15/hr for the ultracentrifuge and $8/hr for the plate reader, from January."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Instrument usage fees: $15/hr for the ultracentrifuge and $8/hr for the plate reader, from January."
+  }
+ },
+ {
+  "id": "H009",
+  "ms": 1736,
+  "answer": {
+   "action": "append",
+   "card": "c3",
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "a todo card"
+  },
+  "raw": {
+   "card": "c3",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "a todo card"
+  }
+ },
+ {
+  "id": "H010",
+  "ms": 1715,
+  "answer": {
+   "action": "append",
+   "card": "c2",
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "Plate reader lamp replaced in March"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Plate reader lamp replaced in March"
+  }
+ },
+ {
+  "id": "H011",
+  "ms": 1634,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s1",
+   "item": 0,
+   "column": null,
+   "evidence": "Autumn menu launches on 3 October."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Autumn menu launches on 3 October."
+  }
+ },
+ {
+  "id": "H012",
+  "ms": 2061,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s1",
+   "item": 1,
+   "column": null,
+   "evidence": "Mushroom risotto £16"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 1,
+   "column": "Price",
+   "section": null,
+   "evidence": "Mushroom risotto £16"
+  }
+ },
+ {
+  "id": "H014",
+  "ms": 2050,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Chase Coastline about short-weight salmon on 12 Sept"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Chase Coastline about short-weight salmon on 12 Sept"
+  }
+ },
+ {
+  "id": "H015",
+  "ms": 1746,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 1,
+   "column": null,
+   "evidence": "Cooked food probed to 75 °C"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Cooked food probed to 75 °C"
+  }
+ },
+ {
+  "id": "H016",
+  "ms": 1654,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "Leon: max 4 shifts a week"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Leon: max 4 shifts a week"
+  }
+ },
+ {
+  "id": "H017",
+  "ms": 2049,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "Pest control is a health inspection topic, fitting into section s4."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s4",
+   "evidence": "Pest control is a health inspection topic, fitting into section s4."
+  }
+ },
+ {
+  "id": "H019",
+  "ms": 1713,
+  "answer": {
+   "action": "after_item",
+   "card": "c3",
+   "section": "s4",
+   "item": 1,
+   "column": null,
+   "evidence": "Update allergen matrix for autumn menu"
+  },
+  "raw": {
+   "card": "c3",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Update allergen matrix for autumn menu"
+  }
+ },
+ {
+  "id": "H020",
+  "ms": 1838,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Chase Coastline about short-weight salmon on 12 Sept"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Chase Coastline about short-weight salmon on 12 Sept"
+  }
+ },
+ {
+  "id": "H021",
+  "ms": 1788,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s1",
+   "item": 0,
+   "column": null,
+   "evidence": "New maintainers are nominated by an existing maintainer and need a two-thirds vote."
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "New maintainers are nominated by an existing maintainer and need a two-thirds vote."
+  }
+ },
+ {
+  "id": "H022",
+  "ms": 1689,
+  "answer": {
+   "action": "cell",
+   "card": "c1",
+   "section": "s2",
+   "item": 0,
+   "column": "Target date",
+   "evidence": "2.4.0 15 Jan Raj Mehta"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "cell",
+   "item": 0,
+   "column": "Target date",
+   "section": null,
+   "evidence": "2.4.0 15 Jan Raj Mehta"
+  }
+ },
+ {
+  "id": "H023",
+  "ms": 1641,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 0,
+   "column": null,
+   "evidence": "Open Collective donations $1,800/month"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 0,
+   "column": "Amount",
+   "section": null,
+   "evidence": "Open Collective donations $1,800/month"
+  }
+ },
+ {
+  "id": "H024",
+  "ms": 1675,
+  "answer": {
+   "action": "table_row",
+   "card": "c3",
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "Pencilling in 2.6.0 for late August, around the 28th; Lina will manage that one."
+  },
+  "raw": {
+   "card": "c3",
+   "action": "table_row",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Pencilling in 2.6.0 for late August, around the 28th; Lina will manage that one."
+  }
+ },
+ {
+  "id": "H025",
+  "ms": 1566,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 2,
+   "column": null,
+   "evidence": "Tag rc1 and announce on the forum"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 2,
+   "column": null,
+   "section": null,
+   "evidence": "Tag rc1 and announce on the forum"
+  }
+ },
+ {
+  "id": "H029",
+  "ms": 2771,
+  "answer": {
+   "action": "append",
+   "card": "c2",
+   "section": "s1",
+   "item": null,
+   "column": null,
+   "evidence": "New maintainers are nominated by an existing maintainer and need a two-thirds vote. Inactive maintainers move to emeritus after 12 months."
+  },
+  "raw": {
+   "card": "c2",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "New maintainers are nominated by an existing maintainer and need a two-thirds vote. Inactive maintainers move to emeritus after 12 months."
+  }
+ },
+ {
+  "id": "H030",
+  "ms": 1648,
+  "answer": {
+   "action": "new_section",
+   "card": null,
+   "section": null,
+   "item": null,
+   "column": null,
+   "evidence": "The Quarry name and logo are now registered trademarks in the EU; Sofia is drafting usage guidelines."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_section",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "The Quarry name and logo are now registered trademarks in the EU; Sofia is drafting usage guidelines."
+  }
+ },
+ {
+  "id": "H031",
+  "ms": 2057,
+  "answer": {
+   "action": "after_item",
+   "card": "c2",
+   "section": "s3",
+   "item": 2,
+   "column": null,
+   "evidence": "Countertop: quartz, Calacatta look"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "after_item",
+   "item": 2,
+   "column": null,
+   "section": null,
+   "evidence": "Countertop: quartz, Calacatta look"
+  }
+ },
+ {
+  "id": "H032",
+  "ms": 1633,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Schedule rough-in plumbing inspection"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Schedule rough-in plumbing inspection"
+  }
+ },
+ {
+  "id": "H033",
+  "ms": 1964,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "Cabinets: shaker style, sage green"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Cabinets: shaker style, sage green"
+  }
+ },
+ {
+  "id": "H034",
+  "ms": 1714,
+  "answer": {
+   "action": "append",
+   "card": "c1",
+   "section": "s1",
+   "item": null,
+   "column": null,
+   "evidence": "Gary needs the water shut off at the main"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Gary needs the water shut off at the main"
+  }
+ },
+ {
+  "id": "H035",
+  "ms": 1761,
+  "answer": {
+   "action": "table_row",
+   "card": "c1",
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "Final clean and snagging walk-through penciled for 24-25 November."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "table_row",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Final clean and snagging walk-through penciled for 24-25 November."
+  }
+ },
+ {
+  "id": "H036",
+  "ms": 1925,
+  "answer": {
+   "action": "duplicate",
+   "card": "c1",
+   "section": "s2",
+   "item": 0,
+   "column": null,
+   "evidence": "Building permit BP-2026-0817 was issued on 2 September."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "duplicate",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Building permit BP-2026-0817 was issued on 2 September."
+  }
+ },
+ {
+  "id": "H037",
+  "ms": 1638,
+  "answer": {
+   "action": "duplicate",
+   "card": "c1",
+   "section": "s4",
+   "item": 1,
+   "column": null,
+   "evidence": "Cabinets: $7,200 paid in full"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "duplicate",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Cabinets: $7,200 paid in full"
+  }
+ },
+ {
+  "id": "H038",
+  "ms": 1737,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 2,
+   "column": null,
+   "evidence": "HOA wants a copy of the permit and 48 hours' notice before a skip goes on the street."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 2,
+   "column": null,
+   "section": null,
+   "evidence": "HOA wants a copy of the permit and 48 hours' notice before a skip goes on the street."
+  }
+ },
+ {
+  "id": "H039",
+  "ms": 1665,
+  "answer": {
+   "action": "append",
+   "card": "c3",
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "Total budget is $48,000 with a 10% contingency. We have spent $19,500 so far."
+  },
+  "raw": {
+   "card": "c3",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Total budget is $48,000 with a 10% contingency. We have spent $19,500 so far."
+  }
+ },
+ {
+  "id": "H040",
+  "ms": 1713,
+  "answer": {
+   "action": "cell",
+   "card": "c2",
+   "section": "s1",
+   "item": 1,
+   "column": "Company",
+   "evidence": "Electrical Volt & Sons Mia $4,900"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "cell",
+   "item": 1,
+   "column": "Company",
+   "section": null,
+   "evidence": "Electrical Volt & Sons Mia $4,900"
+  }
+ }
+]

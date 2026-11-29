@@ -95,7 +95,10 @@ function PlaceContentBody({ api, home, initialText }: { api: ExcalidrawImperativ
     if (!result) return;
     setAsking(true);
     try {
-      const r = await refineRoute(result, text, AIRuntime, { force: true });
+      // With the local model (the descent answered), the AI chooses the card and the edit among its top three (#20 Phase C,
+      // `relatePlacement.ts`; 5f held-out: placed 21/40 against 8/40). Otherwise, as before, it picks among the router's cards.
+      const byMeaning = result.semantic ? await semanticFind({ canvasId: home.canvasId, text, scene: scene(), getDocument, ...(await routerFor(home.workspaceId, home.canvasId, scene(), getDocument)), context, ai: { runtime: AIRuntime } }) : null;
+      const r = byMeaning?.model ? byMeaning : await refineRoute(result, text, AIRuntime, { force: true });
       setResult(r);
       // The model's cards are picked, never an escalated update, and never "a new card" on its say alone.
       setPicked((p) => modelPicks(r, p));
@@ -218,8 +221,14 @@ function PlaceContentBody({ api, home, initialText }: { api: ExcalidrawImperativ
           </>
         )}
         <div className="acute-dialog__actions">
-          {result?.decision === "NEEDS_CLARIFICATION" && mode === "on" && !result.model && (
-            <button type="button" className="acute-ask-ai__secondary" onClick={() => void askAI()} disabled={asking} title="One AI call: it picks among these places, or asks you a question">
+          {(result?.decision === "NEEDS_CLARIFICATION" || (!!result?.semantic && !result.semantic.nowhere)) && mode === "on" && !result.model && (
+            <button
+              type="button"
+              className="acute-ask-ai__secondary"
+              onClick={() => void askAI()}
+              disabled={asking}
+              title={result.semantic ? "One AI call: it reads the closest cards and picks the place and the edit" : "One AI call: it picks among these places, or asks you a question"}
+            >
               {asking ? "Asking AI…" : "Ask AI to decide"}
             </button>
           )}

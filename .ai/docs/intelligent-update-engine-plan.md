@@ -4708,8 +4708,13 @@ passed; `tsc`, `eslint` clean. On HEAD plus only these files (a worktree): `src/
 - **On 5f dev, tuned, with `gemini-2.5-flash`:** placed 35/60 (58%), against 19/60 (32%) for the descent alone; duplicates
   4/7 (from 0/7); "nowhere" 6/6 (the descent's own answer is kept); trapped 6/20 (from 10/20).
 - **`gemini-2.5-flash-lite` made it worse** (12/60).
-- **The sealed held-out split was not scored:** the session's safety check stopped it, and its scoring is a recorded decision
-  (#21). The app is unchanged until it passes.
+- **Held-out (scored once, owner-approved 2026-11-29, recorded on #21):** placed 21/40 (52.5%) against 8/40 for the descent
+  alone, and trapped 1/13 against 5/13. The gate passes.
+- **In the app:** "Ask AI to decide", with the local model on, now uses it (`semanticFind` `ai` → `placeByAI` →
+  `semanticRoute`). The model's card and edit are preselected and never applied by themselves. The router path (the web
+  default) keeps `route_content`.
+- **Paid in-app run 3/3:** a changed table value updated that cell only; a reworded sentence the descent would have
+  "updated" became "already says this — nothing to add".
 
 ### 19.12 #20 Phase D / #23 (Q4): the consistency check stays out of the relate call (2026-11-29, provisional)
 

@@ -2,8 +2,11 @@
  * #20 Phase C (placement-relate-proposal-2026-11-29.md): the `relate_placement` prompt and the answer check, offline. An answer
  * naming a card, item, column or section that wasn't shown reads as no answer (the router's own pick then stands).
  */
-import { describe, expect, it } from "vitest";
-import { placementOf, relatePlacementTask, type RelatePlacementInput } from "./relatePlacement";
+import { describe, expect, it, vi } from "vitest";
+import type { AIRuntime } from "@/ai/runtime";
+import type { Placement } from "./descent";
+import type { CardItems } from "./itemIndex";
+import { placeByAI, placementOf, relatePlacementTask, type RelatePlacementInput } from "./relatePlacement";
 
 const INPUT: RelatePlacementInput = {
   content: "Wear OS build is now 1.8.2.",
@@ -43,5 +46,49 @@ describe("#20 C — relate_placement", () => {
     expect(placementOf({ card: "none", action: "new_block", section: "s9" }, INPUT)).toBeNull();
     expect(placementOf({ card: "c1", action: "move_it" }, INPUT)).toBeNull();
     expect(placementOf("nonsense", INPUT)).toBeNull();
+  });
+});
+
+// ── placeByAI: the descent's placement with the model's answer ──────────────────────────────────────────────────────
+
+const CARDS: Record<string, CardItems> = {
+  k_table: { card: "k_table", section: "f1", kind: "table", text: "", header: ["Platform", "Build", "Status"], items: [{ block: 0, part: 0, text: "iOS 4.2.0 In QA" }, { block: 0, part: 1, text: "Wear OS 1.8.1 Blocked" }] },
+  k_list: { card: "k_list", section: "f1", kind: "list", text: "", items: [{ block: "b1", text: "Workout streaks widget" }, { block: "b2", text: "Dark mode for settings" }] },
+};
+const SECTIONS = [
+  { id: "f1", name: "Release plan" },
+  { id: "f2", name: "Store review" },
+];
+const DESCENT: Placement = { action: "append", card: "k_list", section: "f1", near: null, item: null, column: null, relation: "NEW", routing: 0.5, update: 0.5, ranked: ["k_list", "k_table"], scores: [{ card: "k_list", routing: 0.5 }, { card: "k_table", routing: 0.4 }], options: [{ card: "k_list", section: "f1", action: "append", item: null, column: null, relation: "NEW", update: 0.5, routing: 0.5 }], steps: ["descent"] };
+const answering = (answer: unknown) => ({ run: vi.fn(async () => ({ data: answer })) }) as unknown as AIRuntime & { run: ReturnType<typeof vi.fn> };
+const index = { card: (id: string) => CARDS[id] };
+
+describe("#20 C — placeByAI", () => {
+  it("the model's card comes first, with its edit as that card's option; the prompt shows the descent's top cards", async () => {
+    const runtime = answering({ card: "c2", action: "cell", item: 1, column: "Build", evidence: "Wear OS 1.8.1" });
+    const r = await placeByAI(runtime, "Wear OS build is now 1.8.2.", DESCENT, index, SECTIONS);
+    expect(r!.placement).toMatchObject({ action: "cell", card: "k_table", section: "f1", item: 1, column: "Build", relation: "SUPERSEDES", ranked: ["k_table", "k_list"] });
+    expect(r!.placement.options[0]).toMatchObject({ card: "k_table", action: "cell", item: 1, column: "Build" });
+    expect(r!.placement.steps.at(-1)).toBe("AI: cell — “Wear OS 1.8.1”");
+    const input = runtime.run.mock.calls[0]![1] as RelatePlacementInput;
+    expect(input.cards.map((c) => c.ref)).toEqual(["c1", "c2"]);
+    expect(input.cards[1]!.header).toEqual(["Platform", "Build", "Status"]);
+  });
+
+  it("a new card in a section, and a duplicate, read through", async () => {
+    expect((await placeByAI(answering({ card: "none", action: "new_block", section: "s2" }), "x", DESCENT, index, SECTIONS))!.placement).toMatchObject({ action: "new_block", card: null, section: "f2" });
+    expect((await placeByAI(answering({ card: "c1", action: "duplicate", item: 0 }), "x", DESCENT, index, SECTIONS))!.placement).toMatchObject({ action: "duplicate", card: "k_list", item: 0, relation: "DUPLICATE" });
+  });
+
+  it("'belongs nowhere' stays the descent's (no call); a failure or an unreadable answer leaves the descent's answer", async () => {
+    const runtime = answering({ card: "c1", action: "append" });
+    expect(await placeByAI(runtime, "x", { ...DESCENT, action: "new_section" }, index, SECTIONS)).toBeNull();
+    expect(runtime.run).not.toHaveBeenCalled();
+    expect(await placeByAI(answering({ card: "c9", action: "append" }), "x", DESCENT, index, SECTIONS)).toBeNull();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const failing = { run: vi.fn(async () => { throw new Error("503"); }) } as unknown as AIRuntime;
+    expect(await placeByAI(failing, "x", DESCENT, index, SECTIONS)).toBeNull();
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 });
