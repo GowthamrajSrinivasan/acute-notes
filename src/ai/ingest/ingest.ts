@@ -23,8 +23,9 @@ import { mergeIntoSource, type MergeInput } from "@/ai/merge/merge";
 import type { ExistingObject } from "@/ai/reconcile/classify";
 import { existingConnections, existingObjects } from "@/ai/reconcile/existing";
 import { updateFromNewContent, type UpdateInput } from "@/ai/reconcile/update";
-import { discoverImpact, withImpact } from "@/ai/reconcile/impact";
-import { discoverImpactByMeaning } from "@/ai/reconcile/impactMeaning";
+import { assembleImpact, MAX_IMPACT, scanImpact, withImpact } from "@/ai/reconcile/impact";
+import { checkByMeaning } from "@/ai/reconcile/impactMeaning";
+import { checkByRelate, relateNotice } from "@/ai/reconcile/relateOffers";
 import { withTakeaways } from "@/ai/reconcile/takeaways";
 import type { EmbeddingProvider } from "@/ai/router/embeddingProvider";
 import { semanticEmbedder } from "@/ai/router/routeEmbedding";
@@ -103,6 +104,11 @@ export interface IngestOptions {
    * when semantic placement is on and its embedder is calibrated for it (`impactEmbedder`), else word overlap.
    */
   impactEmbedder?: () => Promise<EmbeddingProvider | null>;
+  /**
+   * #20 Phase A (`reconcile/relateOffers.ts`): the AI check on "Update this too" offers, which drops those about another subject.
+   * Runs for notes made with AI when there is an offer; `false` turns it off (default on).
+   */
+  relateOffers?: boolean;
 }
 
 /** The local model behind semantic placement, when it is running and calibrated for same-claim checks (#14); else null. Never throws. */
@@ -128,15 +134,27 @@ function withSectionTakeaways(changeSet: ChangeSet | null, previousPlan: unknown
 
 /**
  * Stage 3, for an update or a merge: the facts the set changes, where else the canvas says them — offered as decisions, never
- * applied by "Accept all". Read for meaning too when the local model is running (#14); word overlap otherwise. Unchanged when
- * the set is empty, the caller gives no scene, or AI settings → "Suggest updates elsewhere" is off.
+ * applied by "Accept all". Found by word overlap (`scanImpact`); read for meaning too when the local model is running (#14);
+ * and, for notes made with AI, each offer checked by the model (#20 Phase A), which drops those about another subject and says
+ * so in a notice. Unchanged when the set is empty, the caller gives no scene, or AI settings → "Suggest updates elsewhere" is off.
  */
-async function elsewhere(changeSet: ChangeSet | null, sourceId: string, ports: IngestPorts, policy: UpdatePolicy, options: IngestOptions): Promise<ChangeSet | null> {
+async function elsewhere(changeSet: ChangeSet | null, sourceId: string, ports: IngestPorts, policy: UpdatePolicy, options: IngestOptions): Promise<{ changeSet: ChangeSet | null; notices: string[] }> {
   const scene = changeSet && policy.suggestElsewhere !== false ? ports.scene?.() : undefined;
-  if (!changeSet || !scene) return changeSet;
-  const input = { set: changeSet, sourceId, ...scene, preserveLockedSections: policy.preserveLockedSections };
-  const embedder = await (options.impactEmbedder ?? impactEmbedder)();
-  return withImpact(changeSet, embedder ? await discoverImpactByMeaning(input, embedder) : discoverImpact(input));
+  if (!changeSet || !scene) return { changeSet, notices: [] };
+  const { claims, cards: scanned } = scanImpact({ set: changeSet, sourceId, ...scene, preserveLockedSections: policy.preserveLockedSections });
+  let cards = scanned;
+  if (claims.length && cards.length) {
+    const embedder = await (options.impactEmbedder ?? impactEmbedder)();
+    if (embedder) cards = await checkByMeaning(claims, cards, embedder);
+  }
+  const notices: string[] = [];
+  if (options.relateOffers !== false && changeSet.contentSource?.tier === "ai" && cards.some((c) => !c.locked && c.restates.length)) {
+    const outcome = await checkByRelate(cards, ports.runtime, { signal: options.signal });
+    cards = outcome.cards;
+    const notice = relateNotice(outcome);
+    if (notice) notices.push(notice);
+  }
+  return { changeSet: withImpact(changeSet, assembleImpact(claims, cards, MAX_IMPACT)), notices };
 }
 
 export interface IngestResult {
@@ -183,15 +201,15 @@ export async function ingestContent(request: IngestRequest, ports: IngestPorts, 
     // A regenerated section's takeaway: only its own sections, so "Re-visualize" on a selection gets it too.
     const own = withSectionTakeaways(result.changeSet, input.previous.plan, ports);
     // Not for "Re-visualize" on a selection, which must touch only its own sections.
-    const changeSet = request.regenerate?.length ? own : await elsewhere(own, request.sourceId, ports, policy, options);
-    return { changeSet, notices: result.notices, choices: [] };
+    const found = request.regenerate?.length ? { changeSet: own, notices: [] } : await elsewhere(own, request.sourceId, ports, policy, options);
+    return { changeSet: found.changeSet, notices: [...result.notices, ...found.notices], choices: [] };
   }
   if (request.mode === "merge") {
     const input = withEconomy(await sourceInput(ports, request.sourceId, request.text, request.title ?? "Merge into existing notes"), !!request.economy);
     const result = await mergeIntoSource(input, ports.runtime, passed);
     // A merge updates the notes in place (§17.6): a statement it revises is a changed fact like any update's.
-    const changeSet = await elsewhere(withSectionTakeaways(result.changeSet, input.previous.plan, ports), request.sourceId, ports, policy, options);
-    return { changeSet, notices: result.notices, choices: [...(result.report?.choices ?? [])] };
+    const found = await elsewhere(withSectionTakeaways(result.changeSet, input.previous.plan, ports), request.sourceId, ports, policy, options);
+    return { changeSet: found.changeSet, notices: [...result.notices, ...found.notices], choices: [...(result.report?.choices ?? [])] };
   }
   const result = await visualizeContent(
     {

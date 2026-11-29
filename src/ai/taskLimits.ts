@@ -38,6 +38,7 @@ const LIMITS: Record<string, TaskLimits> = {
   match_statements: { maxTokens: UNMEASURED_MAX_TOKENS, temperature: JUDGE },
   route_content: { maxTokens: UNMEASURED_MAX_TOKENS, temperature: JUDGE },
   judge_consistency: { maxTokens: UNMEASURED_MAX_TOKENS, temperature: JUDGE },
+  relate_offers: { maxTokens: 4_096, temperature: JUDGE },
   lens_assess: { maxTokens: UNMEASURED_MAX_TOKENS, temperature: JUDGE },
   // Structured generation
   generate_visual_plan: { maxTokens: 16_384, temperature: STRUCTURED },

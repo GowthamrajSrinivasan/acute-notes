@@ -1,0 +1,399 @@
+{
+ "summary": {
+  "same": {
+   "kept": 21,
+   "dropped": 0,
+   "of": 21
+  },
+  "different": {
+   "dropped": 21,
+   "kept": 0,
+   "of": 21
+  },
+  "unsure": 0,
+  "calls": 5,
+  "avgMs": 28856,
+  "tokens": 8371
+ },
+ "wrong": [],
+ "rows": [
+  {
+   "id": "d1",
+   "before": "Retries happen five times before the job fails.",
+   "after": "Retries happen three times before the job fails.",
+   "sentence": "Our worker retries five times on failure.",
+   "same": true,
+   "relation": "same",
+   "subject": "worker retry count"
+  },
+  {
+   "id": "d2",
+   "before": "Retries happen five times before the job fails.",
+   "after": "Retries happen three times before the job fails.",
+   "sentence": "The job is retried five times before it is marked failed.",
+   "same": true,
+   "relation": "same",
+   "subject": "job retry count"
+  },
+  {
+   "id": "d3",
+   "before": "Retries happen five times before the job fails.",
+   "after": "Retries happen three times before the job fails.",
+   "sentence": "Failed jobs get five retries.",
+   "same": true,
+   "relation": "same",
+   "subject": "failed job retries"
+  },
+  {
+   "id": "d4",
+   "before": "The API rate limit is 100 requests per minute.",
+   "after": "The API rate limit is 200 requests per minute.",
+   "sentence": "Clients may send 100 requests per minute.",
+   "same": true,
+   "relation": "same",
+   "subject": "API rate limit per minute"
+  },
+  {
+   "id": "d5",
+   "before": "The API rate limit is 100 requests per minute.",
+   "after": "The API rate limit is 200 requests per minute.",
+   "sentence": "Rate limiting caps each key at 100 requests a minute.",
+   "same": true,
+   "relation": "same",
+   "subject": "API key rate limit"
+  },
+  {
+   "id": "d6",
+   "before": "Sessions expire after 30 minutes of inactivity.",
+   "after": "Sessions expire after 60 minutes of inactivity.",
+   "sentence": "An idle session is closed after 30 minutes.",
+   "same": true,
+   "relation": "same",
+   "subject": "session idle timeout"
+  },
+  {
+   "id": "d7",
+   "before": "Sessions expire after 30 minutes of inactivity.",
+   "after": "Sessions expire after 60 minutes of inactivity.",
+   "sentence": "Sessions time out after 30 minutes without activity.",
+   "same": true,
+   "relation": "same",
+   "subject": "session timeout"
+  },
+  {
+   "id": "d8",
+   "before": "The team meets every Tuesday at 10am.",
+   "after": "The team meets every Tuesday at 11am.",
+   "sentence": "Our weekly team meeting is on Tuesday at 10am.",
+   "same": true,
+   "relation": "same",
+   "subject": "team meeting time"
+  },
+  {
+   "id": "d9",
+   "before": "Backups are kept for 14 days.",
+   "after": "Backups are kept for 28 days.",
+   "sentence": "We retain backup snapshots for 14 days.",
+   "same": true,
+   "relation": "same",
+   "subject": "backup retention period"
+  },
+  {
+   "id": "d10",
+   "before": "The free plan includes 3 projects.",
+   "after": "The free plan includes 6 projects.",
+   "sentence": "Free accounts can create 3 projects.",
+   "same": true,
+   "relation": "same",
+   "subject": "free plan project limit"
+  },
+  {
+   "id": "d11",
+   "before": "The cache holds 512 entries.",
+   "after": "The cache holds 1024 entries.",
+   "sentence": "Our cache is limited to 512 entries.",
+   "same": true,
+   "relation": "same",
+   "subject": "cache entries limit"
+  },
+  {
+   "id": "d12",
+   "before": "Water boils at 100 degrees at sea level.",
+   "after": "Water boils at 200 degrees at sea level.",
+   "sentence": "At sea level, water boils at 100 degrees.",
+   "same": true,
+   "relation": "same",
+   "subject": "water boiling point"
+  },
+  {
+   "id": "d13",
+   "before": "Timeouts happen five times a day.",
+   "after": "Timeouts happen three times a day.",
+   "sentence": "Our worker retries five times on failure.",
+   "same": false,
+   "relation": "different",
+   "subject": "worker retries"
+  },
+  {
+   "id": "d14",
+   "before": "Retries happen five times before the job fails.",
+   "after": "Retries happen three times before the job fails.",
+   "sentence": "Deploys happen five times a week.",
+   "same": false,
+   "relation": "different",
+   "subject": "deploy frequency"
+  },
+  {
+   "id": "d15",
+   "before": "The API rate limit is 100 requests per minute.",
+   "after": "The API rate limit is 200 requests per minute.",
+   "sentence": "The dashboard shows 100 requests per page.",
+   "same": false,
+   "relation": "different",
+   "subject": "dashboard request count"
+  },
+  {
+   "id": "d16",
+   "before": "Sessions expire after 30 minutes of inactivity.",
+   "after": "Sessions expire after 60 minutes of inactivity.",
+   "sentence": "Reports are emailed after 30 minutes of processing.",
+   "same": false,
+   "relation": "different",
+   "subject": "report email timing"
+  },
+  {
+   "id": "d17",
+   "before": "The team meets every Tuesday at 10am.",
+   "after": "The team meets every Tuesday at 11am.",
+   "sentence": "Releases ship every Tuesday at 10am.",
+   "same": false,
+   "relation": "different",
+   "subject": "release schedule"
+  },
+  {
+   "id": "d18",
+   "before": "Backups are kept for 14 days.",
+   "after": "Backups are kept for 28 days.",
+   "sentence": "Logs are kept for 14 days.",
+   "same": false,
+   "relation": "different",
+   "subject": "log retention"
+  },
+  {
+   "id": "d19",
+   "before": "The free plan includes 3 projects.",
+   "after": "The free plan includes 6 projects.",
+   "sentence": "The pro plan includes 3 seats.",
+   "same": false,
+   "relation": "different",
+   "subject": "pro plan seats"
+  },
+  {
+   "id": "d20",
+   "before": "The cache holds 512 entries.",
+   "after": "The cache holds 1024 entries.",
+   "sentence": "The queue holds 512 entries.",
+   "same": false,
+   "relation": "different",
+   "subject": "queue capacity"
+  },
+  {
+   "id": "d21",
+   "before": "Water boils at 100 degrees at sea level.",
+   "after": "Water boils at 200 degrees at sea level.",
+   "sentence": "The oven heats to 100 degrees at most.",
+   "same": false,
+   "relation": "different",
+   "subject": "oven max temperature"
+  },
+  {
+   "id": "d22",
+   "before": "Retries happen five times before the job fails.",
+   "after": "Retries happen three times before the job fails.",
+   "sentence": "Timeouts happen five times before the job fails.",
+   "same": false,
+   "relation": "different",
+   "subject": "timeout count before failure"
+  },
+  {
+   "id": "d23",
+   "before": "The build takes 12 minutes on CI.",
+   "after": "The build takes 24 minutes on CI.",
+   "sentence": "CI builds finish in about 12 minutes.",
+   "same": true,
+   "relation": "same",
+   "subject": "CI build duration"
+  },
+  {
+   "id": "d24",
+   "before": "Invoices are due within 30 days.",
+   "after": "Invoices are due within 60 days.",
+   "sentence": "Customers have 30 days to pay an invoice.",
+   "same": true,
+   "relation": "same",
+   "subject": "invoice payment deadline"
+  },
+  {
+   "id": "d25",
+   "before": "The battery lasts 10 hours.",
+   "after": "The battery lasts 20 hours.",
+   "sentence": "On a full charge the battery runs for 10 hours.",
+   "same": true,
+   "relation": "same",
+   "subject": "battery runtime"
+  },
+  {
+   "id": "d26",
+   "before": "Passwords must be at least 8 characters.",
+   "after": "Passwords must be at least 16 characters.",
+   "sentence": "A password needs 8 or more characters.",
+   "same": true,
+   "relation": "same",
+   "subject": "password minimum length"
+  },
+  {
+   "id": "d27",
+   "before": "The office opens at 9am on weekdays.",
+   "after": "The office opens at 10am on weekdays.",
+   "sentence": "On weekdays we open the office at 9am.",
+   "same": true,
+   "relation": "same",
+   "subject": "office opening time"
+  },
+  {
+   "id": "d28",
+   "before": "The model was trained on 2 million images.",
+   "after": "The model was trained on 4 million images.",
+   "sentence": "Training used a dataset of 2 million images.",
+   "same": true,
+   "relation": "same",
+   "subject": "model training dataset size"
+  },
+  {
+   "id": "d29",
+   "before": "Refunds are processed within 5 business days.",
+   "after": "Refunds are processed within 10 business days.",
+   "sentence": "It takes 5 business days to process a refund.",
+   "same": true,
+   "relation": "same",
+   "subject": "refund processing time"
+  },
+  {
+   "id": "d30",
+   "before": "The bridge is 300 metres long.",
+   "after": "The bridge is 600 metres long.",
+   "sentence": "The bridge spans 300 metres.",
+   "same": true,
+   "relation": "same",
+   "subject": "bridge length"
+  },
+  {
+   "id": "d31",
+   "before": "Each worker uses 4 GB of memory.",
+   "after": "Each worker uses 8 GB of memory.",
+   "sentence": "A single worker needs 4 GB of RAM.",
+   "same": true,
+   "relation": "same",
+   "subject": "worker memory usage"
+  },
+  {
+   "id": "d32",
+   "before": "The build takes 12 minutes on CI.",
+   "after": "The build takes 24 minutes on CI.",
+   "sentence": "The deploy takes 12 minutes on staging.",
+   "same": false,
+   "relation": "different",
+   "subject": "deploy duration on staging"
+  },
+  {
+   "id": "d33",
+   "before": "Invoices are due within 30 days.",
+   "after": "Invoices are due within 60 days.",
+   "sentence": "Returns are accepted within 30 days.",
+   "same": false,
+   "relation": "different",
+   "subject": "return acceptance window"
+  },
+  {
+   "id": "d34",
+   "before": "The battery lasts 10 hours.",
+   "after": "The battery lasts 20 hours.",
+   "sentence": "The flight lasts 10 hours.",
+   "same": false,
+   "relation": "different",
+   "subject": "flight duration"
+  },
+  {
+   "id": "d35",
+   "before": "Passwords must be at least 8 characters.",
+   "after": "Passwords must be at least 16 characters.",
+   "sentence": "Usernames must be at least 8 characters.",
+   "same": false,
+   "relation": "different",
+   "subject": "username length requirement"
+  },
+  {
+   "id": "d36",
+   "before": "The office opens at 9am on weekdays.",
+   "after": "The office opens at 10am on weekdays.",
+   "sentence": "The gym closes at 9am on weekdays.",
+   "same": false,
+   "relation": "different",
+   "subject": "gym closing time"
+  },
+  {
+   "id": "d37",
+   "before": "The model was trained on 2 million images.",
+   "after": "The model was trained on 4 million images.",
+   "sentence": "The website gets 2 million visits.",
+   "same": false,
+   "relation": "different",
+   "subject": "website traffic volume"
+  },
+  {
+   "id": "d38",
+   "before": "Refunds are processed within 5 business days.",
+   "after": "Refunds are processed within 10 business days.",
+   "sentence": "Orders ship within 5 business days.",
+   "same": false,
+   "relation": "different",
+   "subject": "order shipping time"
+  },
+  {
+   "id": "d39",
+   "before": "Our headquarters is in 3 buildings.",
+   "after": "Our headquarters is in 6 buildings.",
+   "sentence": "The campus has 3 cafeterias.",
+   "same": false,
+   "relation": "different",
+   "subject": "campus cafeterias count"
+  },
+  {
+   "id": "d40",
+   "before": "Each worker uses 4 GB of memory.",
+   "after": "Each worker uses 8 GB of memory.",
+   "sentence": "Each worker writes 4 GB of logs a day.",
+   "same": false,
+   "relation": "different",
+   "subject": "worker log size"
+  },
+  {
+   "id": "d41",
+   "before": "The bridge is 300 metres long.",
+   "after": "The bridge is 600 metres long.",
+   "sentence": "The tower is 300 metres tall.",
+   "same": false,
+   "relation": "different",
+   "subject": "tower height"
+  },
+  {
+   "id": "d42",
+   "before": "The team has six engineers.",
+   "after": "The team has eight engineers.",
+   "sentence": "The building has six floors.",
+   "same": false,
+   "relation": "different",
+   "subject": "building floors"
+  }
+ ]
+}

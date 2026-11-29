@@ -40,6 +40,8 @@ export type AITask =
   | "route_content"
   // Update engine Stage 4f: whether pairs of statements the rules left "possible" contradict — evidence for the user only (not active).
   | "judge_consistency"
+  // Update engine #20 Phase A: whether each "Update this too" offer's card states the same fact the update changed (drops those that don't).
+  | "relate_offers"
   | "suggest"
   | "chat"
   // Acute Lens Phase 5 (plan §6): explain a node, map a question onto node keys, generate the next level.

@@ -1,0 +1,249 @@
+{
+ "summary": {
+  "same": {
+   "kept": 12,
+   "dropped": 0,
+   "of": 12
+  },
+  "different": {
+   "dropped": 12,
+   "kept": 0,
+   "of": 12
+  },
+  "unsure": 0,
+  "calls": 3,
+  "avgMs": 34136,
+  "tokens": 4969
+ },
+ "wrong": [],
+ "rows": [
+  {
+   "id": "h1",
+   "before": "Retries happen five times.",
+   "after": "Retries happen three times.",
+   "sentence": "Our worker retries five times before giving up.",
+   "same": true,
+   "relation": "same",
+   "subject": "worker retry count"
+  },
+  {
+   "id": "h2",
+   "before": "The trial lasts 14 days.",
+   "after": "The trial lasts 30 days.",
+   "sentence": "New users get a 14-day free trial.",
+   "same": true,
+   "relation": "same",
+   "subject": "trial duration"
+  },
+  {
+   "id": "h3",
+   "before": "Logs are kept for 90 days.",
+   "after": "Logs are kept for 30 days.",
+   "sentence": "We delete log files after 90 days.",
+   "same": true,
+   "relation": "same",
+   "subject": "log retention period"
+  },
+  {
+   "id": "h4",
+   "before": "The API returns 50 items per page.",
+   "after": "The API returns 100 items per page.",
+   "sentence": "Each page of API results holds 50 items.",
+   "same": true,
+   "relation": "same",
+   "subject": "API page size"
+  },
+  {
+   "id": "h5",
+   "before": "Uploads are limited to 10 MB.",
+   "after": "Uploads are limited to 25 MB.",
+   "sentence": "Files over 10 MB can't be uploaded.",
+   "same": true,
+   "relation": "same",
+   "subject": "upload size limit"
+  },
+  {
+   "id": "h6",
+   "before": "The standup is at 9:30.",
+   "after": "The standup is at 10:00.",
+   "sentence": "We meet for standup every day at 9:30.",
+   "same": true,
+   "relation": "same",
+   "subject": "standup time"
+  },
+  {
+   "id": "h7",
+   "before": "Sessions expire after 30 minutes.",
+   "after": "Sessions expire after 15 minutes.",
+   "sentence": "An idle session is closed after 30 minutes.",
+   "same": true,
+   "relation": "same",
+   "subject": "session timeout"
+  },
+  {
+   "id": "h8",
+   "before": "The team has six engineers.",
+   "after": "The team has eight engineers.",
+   "sentence": "Six engineers work on the platform team.",
+   "same": true,
+   "relation": "same",
+   "subject": "team engineer count"
+  },
+  {
+   "id": "h9",
+   "before": "Builds run on Node 20.",
+   "after": "Builds run on Node 22.",
+   "sentence": "Our CI uses Node 20 for every build.",
+   "same": true,
+   "relation": "same",
+   "subject": "build Node version"
+  },
+  {
+   "id": "h10",
+   "before": "Support replies within 24 hours.",
+   "after": "Support replies within 8 hours.",
+   "sentence": "Customers hear back from support within 24 hours.",
+   "same": true,
+   "relation": "same",
+   "subject": "support response time"
+  },
+  {
+   "id": "h11",
+   "before": "The cache holds 512 entries.",
+   "after": "The cache holds 1024 entries.",
+   "sentence": "Our cache is capped at 512 entries.",
+   "same": true,
+   "relation": "same",
+   "subject": "cache entry limit"
+  },
+  {
+   "id": "h12",
+   "before": "Refunds take 5 business days.",
+   "after": "Refunds take 3 business days.",
+   "sentence": "A refund is processed within 5 business days.",
+   "same": true,
+   "relation": "same",
+   "subject": "refund processing time"
+  },
+  {
+   "id": "h13",
+   "before": "Retries happen five times.",
+   "after": "Retries happen three times.",
+   "sentence": "Timeouts happen five times before an alert.",
+   "same": false,
+   "kind": "subject",
+   "relation": "different",
+   "subject": "timeout count"
+  },
+  {
+   "id": "h14",
+   "before": "Logs are kept for 90 days.",
+   "after": "Logs are kept for 30 days.",
+   "sentence": "Backups are kept for 90 days.",
+   "same": false,
+   "kind": "subject",
+   "relation": "different",
+   "subject": "backup retention period"
+  },
+  {
+   "id": "h15",
+   "before": "The trial lasts 14 days.",
+   "after": "The trial lasts 30 days.",
+   "sentence": "The refund window lasts 14 days.",
+   "same": false,
+   "kind": "subject",
+   "relation": "different",
+   "subject": "refund window duration"
+  },
+  {
+   "id": "h16",
+   "before": "Uploads are limited to 10 MB.",
+   "after": "Uploads are limited to 25 MB.",
+   "sentence": "Attachments in email are limited to 10 MB.",
+   "same": false,
+   "kind": "subject",
+   "relation": "different",
+   "subject": "email attachment size limit"
+  },
+  {
+   "id": "h17",
+   "before": "The API returns 50 items per page.",
+   "after": "The API returns 100 items per page.",
+   "sentence": "The admin page lists 50 users per page.",
+   "same": false,
+   "kind": "subject",
+   "relation": "different",
+   "subject": "admin page pagination"
+  },
+  {
+   "id": "h18",
+   "before": "The team has six engineers.",
+   "after": "The team has eight engineers.",
+   "sentence": "The design team has six designers.",
+   "same": false,
+   "kind": "subject",
+   "relation": "different",
+   "subject": "design team size"
+  },
+  {
+   "id": "h19",
+   "before": "Builds run on Node 20.",
+   "after": "Builds run on Node 22.",
+   "sentence": "The docs site runs on Node 20.",
+   "same": false,
+   "kind": "subject",
+   "relation": "different",
+   "subject": "docs site Node version"
+  },
+  {
+   "id": "h20",
+   "before": "Sessions expire after 30 minutes.",
+   "after": "Sessions expire after 15 minutes.",
+   "sentence": "Password reset links expire after 30 minutes.",
+   "same": false,
+   "kind": "subject",
+   "relation": "different",
+   "subject": "password reset link expiration"
+  },
+  {
+   "id": "h21",
+   "before": "The cache holds 512 entries.",
+   "after": "The cache holds 1024 entries.",
+   "sentence": "The cache evicts 512 entries per minute at peak.",
+   "same": false,
+   "kind": "attribute",
+   "relation": "different",
+   "subject": "cache eviction rate"
+  },
+  {
+   "id": "h22",
+   "before": "Support replies within 24 hours.",
+   "after": "Support replies within 8 hours.",
+   "sentence": "Support closes a ticket after 24 hours without a reply.",
+   "same": false,
+   "kind": "attribute",
+   "relation": "different",
+   "subject": "ticket closure policy"
+  },
+  {
+   "id": "h23",
+   "before": "Refunds take 5 business days.",
+   "after": "Refunds take 3 business days.",
+   "sentence": "Refunds are allowed within 5 business days of delivery.",
+   "same": false,
+   "kind": "attribute",
+   "relation": "different",
+   "subject": "refund eligibility window"
+  },
+  {
+   "id": "h24",
+   "before": "The standup is at 9:30.",
+   "after": "The standup is at 10:00.",
+   "sentence": "The standup lasts until 9:30 at the latest.",
+   "same": false,
+   "kind": "attribute",
+   "relation": "different",
+   "subject": "standup end time"
+  }
+ ]
+}

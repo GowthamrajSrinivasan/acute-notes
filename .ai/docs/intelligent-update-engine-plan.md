@@ -4655,3 +4655,27 @@ real model (one live run would confirm a real reply's takeaway is used).
 - **Seen, not U8:** in the update the distil notes' re-plan rewrote the prose card ("removes 'Retries are limited to five
   attempts…'; adds 'Retries happen three times…'") and removed one object ("−1 removed") for a one-number change; the merge
   edited in place with none removed. A re-plan dropping a node on a small edit is the update path's own behaviour.
+
+### 19.9 #20 Phase A: an AI check on "Update this too" offers (2026-11-29, owner-approved paid runs)
+
+**Proposal, decisions, measurements and results:** [`update-engine/relate-offers-proposal-2026-11-29.md`](update-engine/relate-offers-proposal-2026-11-29.md).
+The proposal and its HELD set were written before any paid run.
+
+**What it does.** Word overlap (and #14's local model) can't tell "Timeouts happen five times" from "Retries happen five
+times", so such a card was offered the edit. Now, for notes made with AI that have an offer, one small call (`relate_offers`,
+decision model first; `src/ai/reconcile/relateOffers.ts`) reads each offer's changed fact and the other card's sentence. It
+answers same / different / unsure. A `different` offer is dropped and its card is listed as related with the AI's reason.
+`same` and `unsure` keep the offer. The call never adds an offer or edits a card. Batches of 10, at most 20 per update, a 20 s
+budget. Any failure keeps every offer. The ingest service's `elsewhere()` composes it after the scan and the #14 meaning pass
+(`checkByMeaning`, split out).
+
+**Measured** (final prompt; DEV 42, HELD 24): `gemini-2.5-flash` 42/42 and 24/24 at 2.8 s per call; `gpt-oss-120b` 42/42 and
+24/24 at 34 s (past the budget); `gemini-2.5-flash-lite` 42/42 on DEV but 3 of 12 true restatements called "different" on
+HELD. That is why a dropped offer stays listed. **In the app:** passed with `gemini-2.5-flash` as the decision model. Only the
+card stating the fact was offered, and the two about other subjects were listed with the AI's reason.
+
+**Found, not this item (U9):** with distil notes, the model rewords a source card ("retries requests exactly five times"), so
+an update escalates the change to "needs your input". An escalated change is never offered elsewhere.
+
+**Verification:** `relateOffers.test.ts` 9 (mock model); `src/ai/{reconcile,ingest,merge,usage}` and the task tests: 667
+passed; `tsc`, `eslint` clean. On HEAD plus only these files (a worktree): `src/ai/{reconcile,ingest}` 372 passed, `tsc` clean.

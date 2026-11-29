@@ -55,17 +55,23 @@ export async function judgeClaims(provider: EmbeddingProvider, thresholds: Claim
  */
 export async function discoverImpactByMeaning(input: ImpactInput, provider: EmbeddingProvider, options: MeaningOptions = {}): Promise<ImpactResult> {
   const { claims, cards } = scanImpact(input);
-  const limit = input.limit ?? MAX_IMPACT;
+  return assembleImpact(claims, await checkByMeaning(claims, cards, provider, options), input.limit ?? MAX_IMPACT);
+}
+
+/**
+ * The meaning pass on a scan's cards (see module doc): new cards, or `cards` as they were when the embedder isn't calibrated for
+ * it, the pass fails, or its time budget runs out. Composable with the relate check (#20, `relateOffers.ts`) before assembling.
+ */
+export async function checkByMeaning(claims: readonly ChangedClaim[], cards: readonly CardScan[], provider: EmbeddingProvider, options: MeaningOptions = {}): Promise<CardScan[]> {
   const thresholds = provider.thresholds.claim;
-  if (!thresholds || !claims.length || !cards.length) return assembleImpact(claims, cards, limit);
+  if (!thresholds || !claims.length || !cards.length) return [...cards];
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), options.budgetMs ?? MEANING_BUDGET_MS)));
   try {
-    const refined = await Promise.race([refine(cards, claims, provider, thresholds, options.maxSentences ?? MAX_MEANING_SENTENCES), timeout]);
-    return assembleImpact(claims, refined ?? cards, limit);
+    return (await Promise.race([refine(cards, claims, provider, thresholds, options.maxSentences ?? MAX_MEANING_SENTENCES), timeout])) ?? [...cards];
   } catch (err) {
     console.warn("[acute-notes] Impact discovery by meaning failed; using word overlap", err);
-    return assembleImpact(claims, cards, limit);
+    return [...cards];
   } finally {
     clearTimeout(timer);
   }
