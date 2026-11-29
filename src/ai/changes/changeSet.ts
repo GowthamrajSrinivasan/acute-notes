@@ -112,9 +112,10 @@ export type ProposedChange =
   /**
    * Objects this set creates (`add`: their keys) join an existing section's frame (F42 Phase 3, "Update from new
    * content"); the frame grows to fit them. `section` is the section's title, for the review row. `name` renames
-   * the frame (a section whose label changed, F43); `add` may then be empty.
+   * the frame (a section whose label changed, F43); `add` may then be empty. `overview` replaces the frame's
+   * zoomed-out overview (Wave D) — a section whose takeaway the update changed (U8, `reconcile/takeaways.ts`).
    */
-  | { kind: "update_frame"; target: ObjectId; add: string[]; section?: string; name?: string }
+  | { kind: "update_frame"; target: ObjectId; add: string[]; section?: string; name?: string; overview?: { title: string; takeaway?: string } }
   | {
       kind: "connect";
       key: string;
@@ -564,8 +565,15 @@ const changeSchema = z.discriminatedUnion("kind", [
     level: z.number().int().min(0).max(5).optional(),
   }),
   z
-    .object({ kind: z.literal("update_frame"), target: z.string().min(1), add: z.array(key).max(MAX_CHANGES), section: z.string().max(200).optional(), name: z.string().min(1).max(200).optional() })
-    .refine((c) => c.add.length > 0 || c.name !== undefined, { message: "update_frame needs objects to add or a new name" }),
+    .object({
+      kind: z.literal("update_frame"),
+      target: z.string().min(1),
+      add: z.array(key).max(MAX_CHANGES),
+      section: z.string().max(200).optional(),
+      name: z.string().min(1).max(200).optional(),
+      overview: z.object({ title: z.string().min(1).max(200), takeaway: z.string().min(1).max(300).optional() }).optional(),
+    })
+    .refine((c) => c.add.length > 0 || c.name !== undefined || c.overview !== undefined, { message: "update_frame needs objects to add, a new name or an overview" }),
   z.object({
     kind: z.literal("create_shape"),
     key,

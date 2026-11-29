@@ -281,6 +281,11 @@ function writeChanges(api: ExcalidrawImperativeAPI, home: DocumentHome, set: Cha
     const frame = current(c.target);
     if (!frame || frame.isDeleted || frame.type !== "frame") continue;
     if (c.name !== undefined && (frame as { name?: string | null }).name !== c.name) replaced.set(frame.id, newElementWith(frame, { name: c.name } as never));
+    // A section whose takeaway the update changed (U8): its zoomed-out overview says the new one.
+    if (c.overview) {
+      const f = current(frame.id)!;
+      replaced.set(frame.id, newElementWith(f, { customData: { ...f.customData, acuteOverview: c.overview } } as never));
+    }
     const members = new Set(c.add.flatMap((k) => (ids.has(k) ? [ids.get(k)!] : [])));
     for (const el of added) if (inSection(el, members)) el.frameId = frame.id;
     if (members.size) refit.add(frame.id);

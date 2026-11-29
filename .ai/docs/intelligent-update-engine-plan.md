@@ -4588,3 +4588,47 @@ and a notes-card line are both offered, each edit keeping its markers (fails on 
 In the app (local tier, the same worktree server with the two files): `impactReview.local.spec.ts` 3/3, the offers read
 "Says the same as “Retries happen five times.”". The live spec now also checks (soft) that the offer quotes the fact and
 no marker. Not re-run live: the model chooses the annotated layout only sometimes, and the unit test uses its exact text.
+
+### 19.8 A section's takeaway follows the section (U8, 2026-11-29, offline, no AI call)
+
+**Problem** (found by the U7 live run, §19.7). A model-outlined section has a **takeaway** — the model's one-line reading,
+shown under the section's title and over its frame when zoomed out (Wave B, D). An update or merge that changed a fact in the
+section left it as it was: after "five" became "three", the Limits section still read "Gateway enforces three explicit
+limits: burst protection, **5 retries**, 10-second timeout." Three causes, each on its own enough:
+- the regenerated section's reply carries a fresh takeaway (`metadata.takeaway`, as on a first run), but the update builds
+  the section flat and **`regroupSections` copied the previous takeaway back** word for word;
+- the takeaway's line is a **keyless block** (the renderer: "no stable key: it is the model's reading of the section, redone
+  with it") with no source link, so the update's reconcile — keyed objects only — never sees it;
+- the frame's zoomed-out overview (`acuteOverview`) had no way to change (`update_frame` took only `add` and `name`).
+
+**Fix** (`src/ai/reconcile/takeaways.ts`, new; small hunks in `update.ts`, `outlined.ts`, `ingest.ts`, `changeSet.ts`,
+`changeSetWriter.ts`, `ChangeSetReview.tsx`). No model call is added.
+- **Which takeaway** (`nextTakeaway`, in `updateOutlined`): a regenerated section takes its reply's fresh takeaway **only
+  when the previous one is stale** — it states a number (as written, so "five" and "5" are one) or a significant word the
+  section said before and no longer says (`staleTakeaway`). Otherwise it keeps the one it had, so a model that rewords a
+  takeaway on every regeneration never shows up as a change. Generous on purpose: a takeaway wrongly called stale is replaced
+  by the model's reading of the new text. A section with no takeaway gets none (there is no place for it on the canvas).
+  `regroupSections` now prefers the section's own takeaway, so the next version's plan stores it.
+- **On the canvas** (`withTakeaways`, in the ingest service, which has the scene; update, merge and Re-visualize): where the
+  stored plan's takeaway changed, the line under the section's title — found in the section's frame by its old text — gets an
+  `update_block` (stale-target protected; a line the user edited no longer reads the old text and is left alone), and the
+  frame's overview an `update_frame` with the new `overview` (folded into the frame's other `update_frame` when it has one).
+  The review lists both: "Update: Gateway enforces limits: 3 retries, 10-second timeout." and "Section “Limits”, zoomed
+  out: now reads “…”".
+
+**Not covered:** a document whose parts were added or removed is re-outlined whole and still keeps its takeaways by key; the
+document's own summary under its title (the outline's `summary`) isn't redone on an update; a merge's new sections get no
+takeaway (as before); a regenerated reply with no takeaway keeps the old one even when stale; without a scene (no caller
+today) only the stored plan changes.
+
+**Verification.** `takeaways.test.ts` 6: the staleness rule (numbers across words and digits, words, no false call on a
+rewording or an addition), the choice, through the update with an answered model (the stale Limits takeaway replaced, Owners
+kept; a reworded one kept), and on a canvas (line and overview updated, a user-edited line left alone, an unchanged set
+returned as is) — the three that need the `update.ts` / `outlined.ts` hunks fail without them (checked). On HEAD plus only
+these changes (a worktree; `update.ts` and `outlined.ts` have another lane's uncommitted work, kept out):
+`src/ai/{reconcile,ingest,merge,changes,visualize}`, `components/{ai,canvas}` 1,037 passed (7 expected failures); `tsc` clean.
+**In the app** (new `e2e/local/sectionTakeaway.local.spec.ts`: the AI host answered by the test, a fake key, nothing spent):
+Visualize outlines two sections with takeaways; "Update from new content" five → three reviews as "~2 updated" with the line
+and the zoomed-out summary; accepted, the same line says "3 retries", the old text is gone, the Limits overview card zoomed out
+reads it, Owners unchanged. With `impactReview` and `topicMerge` local specs on the same server: 7/7. Not yet checked with a
+real model (one live run would confirm a real reply's takeaway is used).

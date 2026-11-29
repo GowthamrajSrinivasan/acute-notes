@@ -726,7 +726,8 @@ function orderByProminence<T extends { prominence?: SectionProminence }>(section
 /**
  * A flat plan, as "Update from new content" builds it, grouped again by its sections — the shape a first run stores —
  * so the next update still knows each section's kind, prominence and parts (`sectionsOfPlan`). Each section heading
- * becomes its group, and every node of the section's namespace its member; a section's takeaway is kept from `previous`.
+ * becomes its group, and every node of the section's namespace its member. A section's takeaway is its own when the update
+ * gave it one (U8: a stale takeaway replaced, `reconcile/takeaways.ts`), else kept from `previous`.
  */
 export function regroupSections(plan: VisualPlan, sections: readonly OutlineSection[], previous?: VisualPlan): VisualPlan {
   const byKey = new Map(sections.map((s) => [s.key, s] as const));
@@ -747,7 +748,7 @@ export function regroupSections(plan: VisualPlan, sections: readonly OutlineSect
     const s = byKey.get(n.stableKey.slice(0, -UNIT_SECTION_SUFFIX.length));
     if (!s) return n;
     groupOf.set(s.key, n.id);
-    const takeaway = takeaways.get(n.stableKey);
+    const takeaway = s.takeaway ?? takeaways.get(n.stableKey);
     // Every other field of the heading is kept as it is, so `ungroup` gives back exactly the heading that was compared —
     // a field added here would make the next update see an untouched title as changed.
     const { type: _type, role: _role, content, ...rest } = n;

@@ -42,6 +42,8 @@ import type { OverflowDetail } from "@/ai/visual-plan/repair";
 import { arrangementFor, groupByUnit, OUTLINE_UNIT, ungroup, UNIT_SECTION_SUFFIX, withoutUnitSections, wrapSections } from "@/ai/visual-plan/groups";
 import { frameName, sectionKind } from "@/ai/visual-plan/sectionKinds";
 import { generateSection, isHeadingOnly, regroupSections, sectionsOfPlan, sectionText, visualizeOutlined } from "@/ai/visualize/outlined";
+import { takeawayOf } from "@/ai/fidelity/analysisCheck";
+import { nextTakeaway } from "./takeaways";
 import { SECTION_KEY_JOINER, unitsOfSectionKey, type OutlineSection } from "@/ai/visualize/outline";
 import type { VisualNode, VisualPlan, VisualTemplate } from "@/ai/visual-plan/types";
 import type { GenerateVisualPlanInput } from "@/ai/visualize/tasks";
@@ -724,6 +726,8 @@ async function updateOutlined(
       };
     }
     let editedSectionsKnowledge: NonNullable<OutlinedResult["knowledge"]>["sections"] = [];
+    /** U8: a regenerated section's takeaway, where the update changed it (`takeaways.ts`); every other section keeps its own. */
+    const takeaways = new Map<string, string>();
     if (changedSections.length || titleChanged) {
       onProgress?.({ stage: "analyzing", label: "Analyzing changes…" });
       const failures: string[] = [];
@@ -845,6 +849,13 @@ async function updateOutlined(
       else if (editedProvenance) provenance = editedProvenance;
       // Node ids as `assemble` merged them (`mergeUnitPlans`: `<prefix>u<i>_<id>`, the changed title first).
       editedSectionsKnowledge = editedKnowledge.flatMap((k, i) => (k ? [{ ...prefixKnowledge(k, `${prefix}u${i + (titleChanged ? 1 : 0)}_`), key: k.key, label: k.label }] : []));
+      // U8: the reply's fresh takeaway replaces the section's only when the old one states something the section no longer says.
+      changedSections.forEach((s, i) => {
+        const group = previousGrouped.nodes.find((n) => n.type === "group" && n.stableKey === `${s.key}${UNIT_SECTION_SUFFIX}`);
+        const previous = group?.type === "group" ? group.content.takeaway : undefined;
+        const next = nextTakeaway(previous, takeawayOf(replies[i]?.data), beforeText(s), sectionText(s, units));
+        if (next && next !== previous) takeaways.set(s.key, next);
+      });
     }
     // The new parts' own sections (G2.3), without that run's document-level nodes (the notes keep their own subtitle).
     let addedSections: OutlineSection[] = [];
@@ -910,7 +921,7 @@ async function updateOutlined(
       capacity,
       reusedUnits: sections.filter((s) => !changedSections.includes(s)).map((s) => s.key),
       provenance,
-      sections: [...sections, ...addedSections, ...plainSections],
+      sections: [...sections.map((s) => (takeaways.has(s.key) ? { ...s, takeaway: takeaways.get(s.key)! } : s)), ...addedSections, ...plainSections],
       // Distil: the edited sections' knowledge and the new sections', over the units those sections hold (`partial`).
       ...(editedSectionsKnowledge.length || addedKnowledge ? { knowledge: { sections: [...editedSectionsKnowledge, ...(addedKnowledge?.sections ?? [])], partial: true } } : {}),
     };

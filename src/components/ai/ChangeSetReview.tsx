@@ -128,6 +128,7 @@ function itemLabel(change: ProposedChange, byKey: Map<string, ProposedChange>, i
     case "create_frame":
       return `Section: ${titleOf(change)}`;
     case "update_frame":
+      if (!change.add.length && change.name === undefined) return `Section${change.section ? ` “${change.section}”` : ""}, zoomed out: now reads “${change.overview?.takeaway ?? ""}”`;
       if (!change.add.length) return `Rename the section to “${change.name}”`;
       return `Put ${change.add.length === 1 ? "the new object" : `${change.add.length} new objects`} in the section${change.section ? ` “${change.section}”` : ""}${change.name ? ` (renamed)` : ""}`;
     case "connect":

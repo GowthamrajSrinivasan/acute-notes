@@ -25,6 +25,7 @@ import { existingConnections, existingObjects } from "@/ai/reconcile/existing";
 import { updateFromNewContent, type UpdateInput } from "@/ai/reconcile/update";
 import { discoverImpact, withImpact } from "@/ai/reconcile/impact";
 import { discoverImpactByMeaning } from "@/ai/reconcile/impactMeaning";
+import { withTakeaways } from "@/ai/reconcile/takeaways";
 import type { EmbeddingProvider } from "@/ai/router/embeddingProvider";
 import { semanticEmbedder } from "@/ai/router/routeEmbedding";
 import type { AIRuntime } from "@/ai/runtime";
@@ -117,6 +118,15 @@ export async function impactEmbedder(): Promise<EmbeddingProvider | null> {
 }
 
 /**
+ * U8 (`reconcile/takeaways.ts`): a section whose takeaway the update changed says the new one on the canvas too — the line
+ * under its title and its zoomed-out overview. Unchanged without a scene (the next version's plan still has it).
+ */
+function withSectionTakeaways(changeSet: ChangeSet | null, previousPlan: unknown, ports: IngestPorts): ChangeSet | null {
+  const scene = changeSet ? ports.scene?.() : undefined;
+  return changeSet && scene ? withTakeaways(changeSet, previousPlan, scene) : changeSet;
+}
+
+/**
  * Stage 3, for an update or a merge: the facts the set changes, where else the canvas says them — offered as decisions, never
  * applied by "Accept all". Read for meaning too when the local model is running (#14); word overlap otherwise. Unchanged when
  * the set is empty, the caller gives no scene, or AI settings → "Suggest updates elsewhere" is off.
@@ -168,16 +178,19 @@ export async function ingestContent(request: IngestRequest, ports: IngestPorts, 
   const policy = options.updatePolicy ?? currentUpdatePolicy();
   const passed = { signal, onProgress, ...(parseMarkdown ? { parseMarkdown } : {}), preserveLockedSections: policy.preserveLockedSections, preserveEditedCards: policy.preserveEditedCards };
   if (request.mode === "update") {
-    const result = await updateFromNewContent(await sourceInput(ports, request.sourceId, request.text, request.title ?? "Update from new content"), ports.runtime, request.regenerate?.length ? { ...passed, regenerate: request.regenerate } : passed);
+    const input = await sourceInput(ports, request.sourceId, request.text, request.title ?? "Update from new content");
+    const result = await updateFromNewContent(input, ports.runtime, request.regenerate?.length ? { ...passed, regenerate: request.regenerate } : passed);
+    // A regenerated section's takeaway: only its own sections, so "Re-visualize" on a selection gets it too.
+    const own = withSectionTakeaways(result.changeSet, input.previous.plan, ports);
     // Not for "Re-visualize" on a selection, which must touch only its own sections.
-    const changeSet = request.regenerate?.length ? result.changeSet : await elsewhere(result.changeSet, request.sourceId, ports, policy, options);
+    const changeSet = request.regenerate?.length ? own : await elsewhere(own, request.sourceId, ports, policy, options);
     return { changeSet, notices: result.notices, choices: [] };
   }
   if (request.mode === "merge") {
     const input = withEconomy(await sourceInput(ports, request.sourceId, request.text, request.title ?? "Merge into existing notes"), !!request.economy);
     const result = await mergeIntoSource(input, ports.runtime, passed);
     // A merge updates the notes in place (§17.6): a statement it revises is a changed fact like any update's.
-    const changeSet = await elsewhere(result.changeSet, request.sourceId, ports, policy, options);
+    const changeSet = await elsewhere(withSectionTakeaways(result.changeSet, input.previous.plan, ports), request.sourceId, ports, policy, options);
     return { changeSet, notices: result.notices, choices: [...(result.report?.choices ?? [])] };
   }
   const result = await visualizeContent(
