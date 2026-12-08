@@ -26,6 +26,7 @@ import { AIRuntime } from "@/ai/runtime";
 import { choicesFor, defaultPicks, isEscalated, KEEP_EXISTING, modelPicks, NEW_CARD, placeContent, togglePick } from "@/ai/router/placement";
 import { routeContent, type RouteCandidate } from "@/ai/router/router";
 import { placementContextOf } from "@/ai/router/placementContext";
+import { routeWithAI } from "@/ai/router/routeByAI";
 import { refineRoute, type RefinedRoute } from "@/ai/router/task";
 import type { SceneElement } from "@/domain/canvas/adapter";
 import { newId } from "@/domain/ids";
@@ -95,10 +96,13 @@ function PlaceContentBody({ api, home, initialText }: { api: ExcalidrawImperativ
     if (!result) return;
     setAsking(true);
     try {
-      // With the local model (the descent answered), the AI chooses the card and the edit among its top three (#20 Phase C,
-      // `relatePlacement.ts`; 5f held-out: placed 21/40 against 8/40). Otherwise, as before, it picks among the router's cards.
-      const byMeaning = result.semantic ? await semanticFind({ canvasId: home.canvasId, text, scene: scene(), getDocument, ...(await routerFor(home.workspaceId, home.canvasId, scene(), getDocument)), context, ai: { runtime: AIRuntime } }) : null;
-      const r = byMeaning?.model ? byMeaning : await refineRoute(result, text, AIRuntime, { force: true });
+      // The same AI step on both paths (#20 Phase C, `relatePlacement.ts`): it reads the closest cards and chooses the card and the edit —
+      // the descent's top three with the local model (5f held-out: placed 21/40 against 8/40), the router's on the web (`routeByAI.ts`).
+      // Only when it gives no answer, the earlier step: it picks among the router's cards.
+      const byAI = result.semantic
+        ? await semanticFind({ canvasId: home.canvasId, text, scene: scene(), getDocument, ...(await routerFor(home.workspaceId, home.canvasId, scene(), getDocument)), context, ai: { runtime: AIRuntime } })
+        : await routeWithAI({ result, text, scene: scene(), getDocument, runtime: AIRuntime });
+      const r = byAI?.model ? byAI : await refineRoute(result, text, AIRuntime, { force: true });
       setResult(r);
       // The model's cards are picked, never an escalated update, and never "a new card" on its say alone.
       setPicked((p) => modelPicks(r, p));
@@ -140,7 +144,8 @@ function PlaceContentBody({ api, home, initialText }: { api: ExcalidrawImperativ
   const banner = useMemo(() => {
     if (!result) return null;
     if (result.semantic?.nowhere) return "Nothing on this canvas is about this: a new card on its own is suggested (listed first). The closest cards are still offered.";
-    if (result.decision === "NEW" && result.semantic && result.candidates.length) return `Suggested: ${result.reason}. Choose where it goes — a new card on its own, one of these, or keep the notes as they are.`;
+    // The local model's or the AI's own "a new card" (either path, §19.13) is a suggestion with its reason, not "no card is close".
+    if (result.decision === "NEW" && (result.semantic || result.model) && result.candidates.length) return `Suggested: ${result.reason}. Choose where it goes — a new card on its own, one of these, or keep the notes as they are.`;
     if (result.decision === "NEW") return "No confident match: no card is close to this. Choose where it goes — a new card on its own, one of these, or keep the notes as they are.";
     if (result.decision === "NEEDS_CLARIFICATION") return `It could go in more than one place — choose. ${result.model?.question ?? ""}`.trim();
     const best = `Best fit: ${result.reason.replace(/^best fit: /, "")}`;
@@ -221,13 +226,13 @@ function PlaceContentBody({ api, home, initialText }: { api: ExcalidrawImperativ
           </>
         )}
         <div className="acute-dialog__actions">
-          {(result?.decision === "NEEDS_CLARIFICATION" || (!!result?.semantic && !result.semantic.nowhere)) && mode === "on" && !result.model && (
+          {(result?.decision === "NEEDS_CLARIFICATION" || (!!result?.candidates.length && !result.semantic?.nowhere)) && mode === "on" && !result.model && (
             <button
               type="button"
               className="acute-ask-ai__secondary"
               onClick={() => void askAI()}
               disabled={asking}
-              title={result.semantic ? "One AI call: it reads the closest cards and picks the place and the edit" : "One AI call: it picks among these places, or asks you a question"}
+              title="One AI call: it reads the closest cards and picks the place and the edit"
             >
               {asking ? "Asking AI…" : "Ask AI to decide"}
             </button>

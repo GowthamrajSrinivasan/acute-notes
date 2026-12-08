@@ -1,0 +1,1202 @@
+[
+ {
+  "id": "D001",
+  "ms": 1881,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "4.1 was turned away since there was no in-app way to close a profile."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s2",
+   "evidence": "4.1 was turned away since there was no in-app way to close a profile."
+  }
+ },
+ {
+  "id": "D002",
+  "ms": 1636,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Update privacy nutrition label"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Update privacy nutrition label"
+  }
+ },
+ {
+  "id": "D003",
+  "ms": 1960,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "Accessibility audit: VoiceOver labels missing on 14 buttons on the summary screen."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s2",
+   "evidence": "Accessibility audit: VoiceOver labels missing on 14 buttons on the summary screen."
+  }
+ },
+ {
+  "id": "D004",
+  "ms": 1562,
+  "answer": {
+   "action": "replace_item",
+   "card": "c1",
+   "section": "s1",
+   "item": 1,
+   "column": null,
+   "evidence": "Code freeze is 20 February."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "replace_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Code freeze is 20 February."
+  }
+ },
+ {
+  "id": "D005",
+  "ms": 1886,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "The new content is about beta testing an app, which fits the 'Beta testers' section, but it doesn't fit into any existing card as it's a specific version number and build, not general feedback rules or feature requests."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s4",
+   "evidence": "The new content is about beta testing an app, which fits the 'Beta testers' section, but it doesn't fit into any existing card as it's a specific version number and build, not general feedback rules or feature requests."
+  }
+ },
+ {
+  "id": "D006",
+  "ms": 1741,
+  "answer": {
+   "action": "append",
+   "card": "c1",
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "Beta feedback goes to the #beta-lumen Slack channel."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Beta feedback goes to the #beta-lumen Slack channel."
+  }
+ },
+ {
+  "id": "D007",
+  "ms": 1837,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "The new content is about confirming no open fatals on the RC before submitting, which relates to crash reporting, a subject of section s3."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s3",
+   "evidence": "The new content is about confirming no open fatals on the RC before submitting, which relates to crash reporting, a subject of section s3."
+  }
+ },
+ {
+  "id": "D008",
+  "ms": 1970,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "Crash reporting is about stability; a stability goal measured per build fits the section."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s3",
+   "evidence": "Crash reporting is about stability; a stability goal measured per build fits the section."
+  }
+ },
+ {
+  "id": "D009",
+  "ms": 1640,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "The out-of-memory issue when attaching pictures now hits 260 people."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s3",
+   "evidence": "The out-of-memory issue when attaching pictures now hits 260 people."
+  }
+ },
+ {
+  "id": "D010",
+  "ms": 1807,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "The content is a beta survey result, which falls under 'Beta testers' section, but it's not feedback and doesn't fit existing cards."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s4",
+   "evidence": "The content is a beta survey result, which falls under 'Beta testers' section, but it's not feedback and doesn't fit existing cards."
+  }
+ },
+ {
+  "id": "D011",
+  "ms": 1671,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s1",
+   "item": 1,
+   "column": null,
+   "evidence": "Apple Health sync fix"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Apple Health sync fix"
+  }
+ },
+ {
+  "id": "D012",
+  "ms": 1636,
+  "answer": {
+   "action": "append",
+   "card": "c3",
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "Weekly crash digest email listing affected users per owner."
+  },
+  "raw": {
+   "card": "c3",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Weekly crash digest email listing affected users per owner."
+  }
+ },
+ {
+  "id": "D013",
+  "ms": 1893,
+  "answer": {
+   "action": "cell",
+   "card": "c1",
+   "section": "s1",
+   "item": 2,
+   "column": "Agents",
+   "evidence": "Integrations 4 Mon-Fri 9-17 UTC"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "cell",
+   "item": 2,
+   "column": "Agents",
+   "section": null,
+   "evidence": "Integrations 4 Mon-Fri 9-17 UTC"
+  }
+ },
+ {
+  "id": "D014",
+  "ms": 1637,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "Calendar sync troubleshooting"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Calendar sync troubleshooting"
+  }
+ },
+ {
+  "id": "D015",
+  "ms": 1611,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s5",
+   "item": 0,
+   "column": null,
+   "evidence": "Sent 24 hours after ticket is solved"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Sent 24 hours after ticket is solved"
+  }
+ },
+ {
+  "id": "D016",
+  "ms": 1601,
+  "answer": {
+   "action": "after_item",
+   "card": "c3",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Agree weekend SLA for Enterprise"
+  },
+  "raw": {
+   "card": "c3",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Agree weekend SLA for Enterprise"
+  }
+ },
+ {
+  "id": "D017",
+  "ms": 1644,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "Set up an automatic warning to agents 30 minutes before a first response deadline is missed."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s2",
+   "evidence": "Set up an automatic warning to agents 30 minutes before a first response deadline is missed."
+  }
+ },
+ {
+  "id": "D018",
+  "ms": 1682,
+  "answer": {
+   "action": "new_section",
+   "card": null,
+   "section": null,
+   "item": null,
+   "column": null,
+   "evidence": "The new content is about 'Help center articles' and 'content refresh', which is a new topic not covered by existing sections like 'Queues and routing', 'SLAs', 'Macros', 'Escalation', or 'Satisfaction surveys'."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_section",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "The new content is about 'Help center articles' and 'content refresh', which is a new topic not covered by existing sections like 'Queues and routing', 'SLAs', 'Macros', 'Escalation', or 'Satisfaction surveys'."
+  }
+ },
+ {
+  "id": "D019",
+  "ms": 1676,
+  "answer": {
+   "action": "cell",
+   "card": "c2",
+   "section": "s2",
+   "item": 1,
+   "column": "First response",
+   "evidence": "Pro 4 hours 3 days"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "cell",
+   "item": 1,
+   "column": "First response",
+   "section": null,
+   "evidence": "Pro 4 hours 3 days"
+  }
+ },
+ {
+  "id": "D020",
+  "ms": 1592,
+  "answer": {
+   "action": "after_item",
+   "card": "c2",
+   "section": "s1",
+   "item": 1,
+   "column": null,
+   "evidence": "Spanish tickets go to Lucía's pod"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Spanish tickets go to Lucía's pod"
+  }
+ },
+ {
+  "id": "D021",
+  "ms": 1451,
+  "answer": {
+   "action": "table_row",
+   "card": "c2",
+   "section": "s5",
+   "item": null,
+   "column": null,
+   "evidence": "October 93% 610"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "table_row",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "October 93% 610"
+  }
+ },
+ {
+  "id": "D022",
+  "ms": 1721,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 2,
+   "column": null,
+   "evidence": "Product engineering via Jira SUP project"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 2,
+   "column": null,
+   "section": null,
+   "evidence": "Product engineering via Jira SUP project"
+  }
+ },
+ {
+  "id": "D023",
+  "ms": 1707,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "The new content provides a style guide for macros, which aligns with the subject of macros in section s3, but it does not fit as an item within existing cards c1 or c2."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s3",
+   "evidence": "The new content provides a style guide for macros, which aligns with the subject of macros in section s3, but it does not fit as an item within existing cards c1 or c2."
+  }
+ },
+ {
+  "id": "D024",
+  "ms": 1665,
+  "answer": {
+   "action": "after_item",
+   "card": "c2",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "Translate top 10 macros into German"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Translate top 10 macros into German"
+  }
+ },
+ {
+  "id": "D025",
+  "ms": 1532,
+  "answer": {
+   "action": "after_item",
+   "card": "c2",
+   "section": "s4",
+   "item": 1,
+   "column": null,
+   "evidence": "Build intake form for new vendors"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Build intake form for new vendors"
+  }
+ },
+ {
+  "id": "D026",
+  "ms": 1829,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s1",
+   "item": 0,
+   "column": null,
+   "evidence": "SOC 2 Type II audit window runs 1 January to 30 June."
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "SOC 2 Type II audit window runs 1 January to 30 June."
+  }
+ },
+ {
+  "id": "D027",
+  "ms": 1697,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "The new content describes a 'Policy exception register', which is a topic related to 'Policies' in section s2."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s2",
+   "evidence": "The new content describes a 'Policy exception register', which is a topic related to 'Policies' in section s2."
+  }
+ },
+ {
+  "id": "D028",
+  "ms": 1690,
+  "answer": {
+   "action": "cell",
+   "card": "c2",
+   "section": "s3",
+   "item": 1,
+   "column": "Removed",
+   "evidence": "GitHub 142 11"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "cell",
+   "item": 1,
+   "column": "Removed",
+   "section": null,
+   "evidence": "GitHub 142 11"
+  }
+ },
+ {
+  "id": "D029",
+  "ms": 1942,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "Policies"
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s2",
+   "evidence": "Policies"
+  }
+ },
+ {
+  "id": "D030",
+  "ms": 1495,
+  "answer": {
+   "action": "duplicate",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Data retention: 7 years for contracts"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "duplicate",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Data retention: 7 years for contracts"
+  }
+ },
+ {
+  "id": "D031",
+  "ms": 1396,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "Admin roles need two approvers"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Admin roles need two approvers"
+  }
+ },
+ {
+  "id": "D032",
+  "ms": 1711,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "Admin roles need two approvers"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Admin roles need two approvers"
+  }
+ },
+ {
+  "id": "D033",
+  "ms": 1641,
+  "answer": {
+   "action": "table_row",
+   "card": "c1",
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "Zoom added as a medium-risk supplier, first reassessment due August 2027."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "table_row",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Zoom added as a medium-risk supplier, first reassessment due August 2027."
+  }
+ },
+ {
+  "id": "D034",
+  "ms": 1538,
+  "answer": {
+   "action": "new_section",
+   "card": null,
+   "section": null,
+   "item": null,
+   "column": null,
+   "evidence": "The existing sections (Audits, Policies, Access reviews, Vendor assessments) do not cover security awareness training or phishing simulation metrics."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_section",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "The existing sections (Audits, Policies, Access reviews, Vendor assessments) do not cover security awareness training or phishing simulation metrics."
+  }
+ },
+ {
+  "id": "D035",
+  "ms": 1447,
+  "answer": {
+   "action": "after_item",
+   "card": "c3",
+   "section": "s1",
+   "item": 0,
+   "column": null,
+   "evidence": "Collect evidence for change management"
+  },
+  "raw": {
+   "card": "c3",
+   "action": "after_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Collect evidence for change management"
+  }
+ },
+ {
+  "id": "D036",
+  "ms": 1571,
+  "answer": {
+   "action": "append",
+   "card": "c1",
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "Access review tooling: evaluating ConductorOne vs Lumos to replace the spreadsheets, decision by March."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Access review tooling: evaluating ConductorOne vs Lumos to replace the spreadsheets, decision by March."
+  }
+ },
+ {
+  "id": "D037",
+  "ms": 1575,
+  "answer": {
+   "action": "append",
+   "card": "c2",
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "UTM convention for all channels: source=channel, campaign=pp3-launch."
+  },
+  "raw": {
+   "card": "c2",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "UTM convention for all channels: source=channel, campaign=pp3-launch."
+  }
+ },
+ {
+  "id": "D038",
+  "ms": 1636,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s2",
+   "item": 0,
+   "column": null,
+   "evidence": "Influencer posts are on hold until legal approves disclosure wording."
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Influencer posts are on hold until legal approves disclosure wording."
+  }
+ },
+ {
+  "id": "D039",
+  "ms": 1638,
+  "answer": {
+   "action": "after_item",
+   "card": "c2",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Email to 42,000 trial users"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Email to 42,000 trial users"
+  }
+ },
+ {
+  "id": "D040",
+  "ms": 1840,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "The new content refers to a slipped public release, which is a timeline matter, but no existing card addresses the timeline directly. It is a new block in the timeline section."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s4",
+   "evidence": "The new content refers to a slipped public release, which is a timeline matter, but no existing card addresses the timeline directly. It is a new block in the timeline section."
+  }
+ },
+ {
+  "id": "D041",
+  "ms": 1637,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 3,
+   "column": null,
+   "evidence": "Partner webinar with Webflow"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 3,
+   "column": null,
+   "section": null,
+   "evidence": "Partner webinar with Webflow"
+  }
+ },
+ {
+  "id": "D042",
+  "ms": 1507,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 0,
+   "column": null,
+   "evidence": "Product Hunt on launch day"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Product Hunt on launch day"
+  }
+ },
+ {
+  "id": "D043",
+  "ms": 1690,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 0,
+   "column": null,
+   "evidence": "Brief sales team on 3.0 pricing"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Brief sales team on 3.0 pricing"
+  }
+ },
+ {
+  "id": "D044",
+  "ms": 1497,
+  "answer": {
+   "action": "append",
+   "card": "c1",
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "Lena's sign-off"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Lena's sign-off"
+  }
+ },
+ {
+  "id": "D045",
+  "ms": 1993,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "The new content refers to customer references for launch materials, which are a type of channel or promotional activity."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s2",
+   "evidence": "The new content refers to customer references for launch materials, which are a type of channel or promotional activity."
+  }
+ },
+ {
+  "id": "D046",
+  "ms": 1615,
+  "answer": {
+   "action": "append",
+   "card": "c2",
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "Leadership's plan puts the overall envelope at $72,000, so one of the numbers is wrong."
+  },
+  "raw": {
+   "card": "c2",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Leadership's plan puts the overall envelope at $72,000, so one of the numbers is wrong."
+  }
+ },
+ {
+  "id": "D047",
+  "ms": 1710,
+  "answer": {
+   "action": "new_section",
+   "card": null,
+   "section": null,
+   "item": null,
+   "column": null,
+   "evidence": "The new content is about pricing, which is not covered in any existing section or card."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_section",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "The new content is about pricing, which is not covered in any existing section or card."
+  }
+ },
+ {
+  "id": "D048",
+  "ms": 1841,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 1,
+   "column": null,
+   "evidence": "Record demo video"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Record demo video"
+  }
+ },
+ {
+  "id": "D049",
+  "ms": 1749,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s1",
+   "item": null,
+   "column": null,
+   "evidence": "The new content provides specific budget allocation and usage details, which is a subject covered by the 'Budgets' section but not by any existing card."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s1",
+   "evidence": "The new content provides specific budget allocation and usage details, which is a subject covered by the 'Budgets' section but not by any existing card."
+  }
+ },
+ {
+  "id": "D050",
+  "ms": 1798,
+  "answer": {
+   "action": "new_section",
+   "card": null,
+   "section": null,
+   "item": null,
+   "column": null,
+   "evidence": "The new content is about 'Carbon footprint' and 'CO2', which is not covered by existing sections on Budgets, Reserved capacity, Tagging, or Cost alerts."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_section",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "The new content is about 'Carbon footprint' and 'CO2', which is not covered by existing sections on Budgets, Reserved capacity, Tagging, or Cost alerts."
+  }
+ },
+ {
+  "id": "D051",
+  "ms": 1664,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "Reserved capacity"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s2",
+   "evidence": "Reserved capacity"
+  }
+ },
+ {
+  "id": "D052",
+  "ms": 1704,
+  "answer": {
+   "action": "append",
+   "card": "c3",
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "Report each team's untagged share in the monthly review."
+  },
+  "raw": {
+   "card": "c3",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Report each team's untagged share in the monthly review."
+  }
+ },
+ {
+  "id": "D053",
+  "ms": 1569,
+  "answer": {
+   "action": "append",
+   "card": "c1",
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "Alerts post to #cloud-costs and email the team lead."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Alerts post to #cloud-costs and email the team lead."
+  }
+ },
+ {
+  "id": "D054",
+  "ms": 1841,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s1",
+   "item": 1,
+   "column": null,
+   "evidence": "Unused budget does not roll over"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Unused budget does not roll over"
+  }
+ },
+ {
+  "id": "D055",
+  "ms": 1534,
+  "answer": {
+   "action": "append",
+   "card": "c3",
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "Also a weekly version: alert if a week's spend runs 15% over the prior four-week mean."
+  },
+  "raw": {
+   "card": "c3",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Also a weekly version: alert if a week's spend runs 15% over the prior four-week mean."
+  }
+ },
+ {
+  "id": "D056",
+  "ms": 1532,
+  "answer": {
+   "action": "after_item",
+   "card": "c3",
+   "section": "s4",
+   "item": 2,
+   "column": null,
+   "evidence": "Forecast to exceed monthly budget"
+  },
+  "raw": {
+   "card": "c3",
+   "action": "after_item",
+   "item": 2,
+   "column": null,
+   "section": null,
+   "evidence": "Forecast to exceed monthly budget"
+  }
+ },
+ {
+  "id": "D057",
+  "ms": 1830,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "The new content provides a specific figure (9%) related to costs carried without labels, which falls under the 'Tagging' section. None of the existing cards in 'Cost alerts' (c1, c2, c3) are suitable for this information."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s3",
+   "evidence": "The new content provides a specific figure (9%) related to costs carried without labels, which falls under the 'Tagging' section. None of the existing cards in 'Cost alerts' (c1, c2, c3) are suitable for this information."
+  }
+ },
+ {
+  "id": "D058",
+  "ms": 1757,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 1,
+   "column": null,
+   "evidence": "Alerts post to #cloud-costs and email the team lead."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Alerts post to #cloud-costs and email the team lead."
+  }
+ },
+ {
+  "id": "D059",
+  "ms": 1911,
+  "answer": {
+   "action": "new_section",
+   "card": null,
+   "section": null,
+   "item": null,
+   "column": null,
+   "evidence": "AWS enterprise discount renewal talks start in February, aiming for 8% off list."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_section",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "AWS enterprise discount renewal talks start in February, aiming for 8% off list."
+  }
+ },
+ {
+  "id": "D060",
+  "ms": 1928,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "Tag coverage dashboard adds new information about tagging, which is the subject of section s3, but none of the existing cards in that section are suitable for this new content. It doesn't modify or directly follow an existing item, and it's too substantial to be an append. It's a new block of inform"
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s3",
+   "evidence": "Tag coverage dashboard adds new information about tagging, which is the subject of section s3, but none of the existing cards in that section are suitable for this new content. It doesn't modify or directly follow an existing item, and it's too substantial to be an append. It's a new block of information related to tagging."
+  }
+ }
+]

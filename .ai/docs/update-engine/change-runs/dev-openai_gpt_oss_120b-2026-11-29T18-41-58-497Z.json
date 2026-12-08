@@ -1,0 +1,127 @@
+{
+ "summary": {
+  "placed": {
+   "right": 5,
+   "left": 0,
+   "wrong": 1,
+   "of": 6
+  },
+  "untouched": {
+   "right": 2,
+   "wronglyEdited": 0,
+   "of": 2
+  },
+  "avgMs": 71898
+ },
+ "wrong": [
+  {
+   "id": "d2",
+   "card": "Users get a two-week free trial.",
+   "now": "The trial lasts 30 days.",
+   "expected": "Users get a 30-day free trial.",
+   "edits": [
+    {
+     "find": "two-week",
+     "replace": "30 days"
+    }
+   ],
+   "got": "Users get a 30 days free trial."
+  }
+ ],
+ "rows": [
+  {
+   "id": "d1",
+   "card": "The gateway retries requests exactly five times.",
+   "now": "Retries happen three times.",
+   "expected": "The gateway retries requests exactly three times.",
+   "edits": [
+    {
+     "find": "five",
+     "replace": "three"
+    }
+   ],
+   "got": "The gateway retries requests exactly three times."
+  },
+  {
+   "id": "d2",
+   "card": "Users get a two-week free trial.",
+   "now": "The trial lasts 30 days.",
+   "expected": "Users get a 30-day free trial.",
+   "edits": [
+    {
+     "find": "two-week",
+     "replace": "30 days"
+    }
+   ],
+   "got": "Users get a 30 days free trial."
+  },
+  {
+   "id": "d3",
+   "card": "Our CI pipeline builds everything on Node 20.",
+   "now": "Builds run on Node 22.",
+   "expected": "Our CI pipeline builds everything on Node 22.",
+   "edits": [
+    {
+     "find": "Node 20",
+     "replace": "Node 22"
+    }
+   ],
+   "got": "Our CI pipeline builds everything on Node 22."
+  },
+  {
+   "id": "d4",
+   "card": "Support usually answers within one business day.",
+   "now": "Support replies within four hours.",
+   "expected": "Support usually answers within four hours.",
+   "edits": [
+    {
+     "find": "one business day",
+     "replace": "four hours"
+    }
+   ],
+   "got": "Support usually answers within four hours."
+  },
+  {
+   "id": "d5",
+   "card": "Idle sessions are closed after half an hour.",
+   "now": "Sessions expire after 15 minutes.",
+   "expected": "Idle sessions are closed after 15 minutes.",
+   "edits": [
+    {
+     "find": "half an hour",
+     "replace": "15 minutes"
+    }
+   ],
+   "got": "Idle sessions are closed after 15 minutes."
+  },
+  {
+   "id": "d6",
+   "card": "The release is planned for March.",
+   "now": "Version 2 ships in May.",
+   "expected": "The release is planned for May.",
+   "edits": [
+    {
+     "find": "March",
+     "replace": "May"
+    }
+   ],
+   "got": "The release is planned for May."
+  },
+  {
+   "id": "d7",
+   "card": "The cache keeps up to 512 entries per tenant.",
+   "now": "The queue holds 2048 entries.",
+   "expected": "The cache keeps up to 512 entries per tenant.",
+   "edits": [],
+   "got": "The cache keeps up to 512 entries per tenant."
+  },
+  {
+   "id": "d8",
+   "card": "Write tools stay off unless an admin enables them.",
+   "now": "Write tools are disabled by default.",
+   "expected": "Write tools stay off unless an admin enables them.",
+   "edits": [],
+   "got": "Write tools stay off unless an admin enables them."
+  }
+ ]
+}

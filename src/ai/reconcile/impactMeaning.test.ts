@@ -269,3 +269,26 @@ describe("#14 — same claim or not", () => {
     expect(same!.verdict).toBe("same");
   });
 });
+
+describe("U9 — the source's own text change is a changed fact", () => {
+  it("offered elsewhere even when the source's card took no clean change (the model worded it its own way)", async () => {
+    const a = await setup();
+    const r = await update(a, FIVE_TO_THREE);
+    // As when the source's card escalated instead of patching: no clean change on any card.
+    const escalated: ChangeSet = { ...r.changeSet!, changes: [] };
+    expect(discoverImpact(input(a, escalated, scene(a))).conflicts).toEqual([]);
+    const found = discoverImpact({ ...input(a, escalated, scene(a)), sourceText: { before: DOC, after: FIVE_TO_THREE } });
+    expect(found.claims.map((c) => [c.before, c.after])).toEqual([["Retries happen five times.", "Retries happen three times."]]);
+    expect(found.conflicts.map((c) => c.target)).toContain("u_same");
+    expect(found.conflicts.find((c) => c.target === "u_same")!.impact!.proposed).toBe("Our worker retries three times before giving up.");
+  });
+
+  it("headings and table rows are not facts; the same fact from a card and from the text is one claim", async () => {
+    const a = await setup();
+    const r = await update(a, FIVE_TO_THREE);
+    const none = discoverImpact({ ...input(a, { ...r.changeSet!, changes: [] }, scene(a)), sourceText: { before: "## Limits\n\n| Retries | 5 |\n", after: "## Quotas\n\n| Retries | 3 |\n" } });
+    expect(none.claims).toEqual([]);
+    const both = discoverImpact({ ...input(a, r.changeSet!, scene(a)), sourceText: { before: DOC, after: FIVE_TO_THREE } });
+    expect(both.claims.filter((c) => c.before === "Retries happen five times.")).toHaveLength(1);
+  });
+});

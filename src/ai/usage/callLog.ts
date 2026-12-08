@@ -53,6 +53,7 @@ const STAGES: Record<string, string> = {
   relate_offers: "offer check",
   find_repeats: "cross-topic repeats",
   relate_placement: "placement",
+  relate_change: "unclear change",
 };
 
 /** The pipeline stage a call served, with its note (`plan:piece`); a decision-model call is named for the chat task it replaces, with a `(decision)` suffix. */

@@ -26,6 +26,7 @@ import { updateFromNewContent, type UpdateInput } from "@/ai/reconcile/update";
 import { assembleImpact, MAX_IMPACT, scanImpact, withImpact } from "@/ai/reconcile/impact";
 import { checkByMeaning } from "@/ai/reconcile/impactMeaning";
 import { checkByRelate, relateNotice } from "@/ai/reconcile/relateOffers";
+import { resolveUnclear, unclearNotice } from "@/ai/reconcile/unclearChange";
 import { withTakeaways } from "@/ai/reconcile/takeaways";
 import type { EmbeddingProvider } from "@/ai/router/embeddingProvider";
 import { semanticEmbedder } from "@/ai/router/routeEmbedding";
@@ -109,6 +110,8 @@ export interface IngestOptions {
    * Runs for notes made with AI when there is an offer; `false` turns it off (default on).
    */
   relateOffers?: boolean;
+  /** #20, the "unclear change" step (`reconcile/unclearChange.ts`): an escalated change the rules couldn't place, made a small edit by the model. Default on. */
+  unclearChanges?: boolean;
 }
 
 /** The local model behind semantic placement, when it is running and calibrated for same-claim checks (#14); else null. Never throws. */
@@ -133,15 +136,31 @@ function withSectionTakeaways(changeSet: ChangeSet | null, previousPlan: unknown
 }
 
 /**
+ * #20, the "unclear change" step (`reconcile/unclearChange.ts`): for notes made with AI, an escalated change the wording rules couldn't
+ * place ("too little of the claim is kept") is made a small edit to the card's own words when the model's edit is exact; otherwise, and
+ * on any failure, the escalation stands. Unchanged without a scene.
+ */
+async function unclear(changeSet: ChangeSet | null, ports: IngestPorts, options: IngestOptions): Promise<{ changeSet: ChangeSet | null; notices: string[] }> {
+  if (!changeSet || options.unclearChanges === false || changeSet.contentSource?.tier !== "ai" || !changeSet.conflicts?.some((c) => c.escalation?.intent === "UNCLEAR")) return { changeSet, notices: [] };
+  const scene = ports.scene?.();
+  if (!scene) return { changeSet, notices: [] };
+  const out = await resolveUnclear(changeSet, ports.runtime, scene, { signal: options.signal });
+  const notice = unclearNotice(out.resolved);
+  return { changeSet: out.set, notices: notice ? [notice] : [] };
+}
+
+/**
  * Stage 3, for an update or a merge: the facts the set changes, where else the canvas says them — offered as decisions, never
  * applied by "Accept all". Found by word overlap (`scanImpact`); read for meaning too when the local model is running (#14);
  * and, for notes made with AI, each offer checked by the model (#20 Phase A), which drops those about another subject and says
  * so in a notice. Unchanged when the set is empty, the caller gives no scene, or AI settings → "Suggest updates elsewhere" is off.
  */
-async function elsewhere(changeSet: ChangeSet | null, sourceId: string, ports: IngestPorts, policy: UpdatePolicy, options: IngestOptions): Promise<{ changeSet: ChangeSet | null; notices: string[] }> {
+async function elsewhere(changeSet: ChangeSet | null, sourceId: string, previousText: string, ports: IngestPorts, policy: UpdatePolicy, options: IngestOptions): Promise<{ changeSet: ChangeSet | null; notices: string[] }> {
   const scene = changeSet && policy.suggestElsewhere !== false ? ports.scene?.() : undefined;
   if (!changeSet || !scene) return { changeSet, notices: [] };
-  const { claims, cards: scanned } = scanImpact({ set: changeSet, sourceId, ...scene, preserveLockedSections: policy.preserveLockedSections });
+  // U9: the source's own text change is a changed fact too, even where a card couldn't take it cleanly.
+  const sourceText = changeSet.contentSource?.text !== undefined ? { before: previousText, after: changeSet.contentSource.text } : undefined;
+  const { claims, cards: scanned } = scanImpact({ set: changeSet, sourceId, ...scene, preserveLockedSections: policy.preserveLockedSections, ...(sourceText ? { sourceText } : {}) });
   let cards = scanned;
   if (claims.length && cards.length) {
     const embedder = await (options.impactEmbedder ?? impactEmbedder)();
@@ -201,15 +220,17 @@ export async function ingestContent(request: IngestRequest, ports: IngestPorts, 
     // A regenerated section's takeaway: only its own sections, so "Re-visualize" on a selection gets it too.
     const own = withSectionTakeaways(result.changeSet, input.previous.plan, ports);
     // Not for "Re-visualize" on a selection, which must touch only its own sections.
-    const found = request.regenerate?.length ? { changeSet: own, notices: [] } : await elsewhere(own, request.sourceId, ports, policy, options);
-    return { changeSet: found.changeSet, notices: [...result.notices, ...found.notices], choices: [] };
+    const placed = await unclear(own, ports, options);
+    const found = request.regenerate?.length ? { changeSet: placed.changeSet, notices: [] } : await elsewhere(placed.changeSet, request.sourceId, input.previous.text, ports, policy, options);
+    return { changeSet: found.changeSet, notices: [...result.notices, ...placed.notices, ...found.notices], choices: [] };
   }
   if (request.mode === "merge") {
     const input = withEconomy(await sourceInput(ports, request.sourceId, request.text, request.title ?? "Merge into existing notes"), !!request.economy);
     const result = await mergeIntoSource(input, ports.runtime, passed);
     // A merge updates the notes in place (§17.6): a statement it revises is a changed fact like any update's.
-    const found = await elsewhere(withSectionTakeaways(result.changeSet, input.previous.plan, ports), request.sourceId, ports, policy, options);
-    return { changeSet: found.changeSet, notices: [...result.notices, ...found.notices], choices: [...(result.report?.choices ?? [])] };
+    const placed = await unclear(withSectionTakeaways(result.changeSet, input.previous.plan, ports), ports, options);
+    const found = await elsewhere(placed.changeSet, request.sourceId, input.previous.text, ports, policy, options);
+    return { changeSet: found.changeSet, notices: [...result.notices, ...placed.notices, ...found.notices], choices: [...(result.report?.choices ?? [])] };
   }
   const result = await visualizeContent(
     {

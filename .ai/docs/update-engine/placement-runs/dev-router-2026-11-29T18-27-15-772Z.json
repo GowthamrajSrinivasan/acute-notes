@@ -1,0 +1,73 @@
+{
+ "split": "dev",
+ "base": "router",
+ "cases": 60,
+ "descent": {
+  "placed": {
+   "n": 8,
+   "d": 60
+  },
+  "found3": {
+   "n": 27,
+   "d": 47
+  },
+  "card": {
+   "n": 1,
+   "d": 47
+  },
+  "actionRight": {
+   "n": 9,
+   "d": 60
+  },
+  "item": {
+   "n": 1,
+   "d": 1
+  },
+  "nowhere": {
+   "n": 1,
+   "d": 6
+  },
+  "duplicate": {
+   "n": 0,
+   "d": 7
+  },
+  "trapped": {
+   "n": 16,
+   "d": 20
+  }
+ },
+ "google/gemini-2.5-flash": {
+  "placed": {
+   "n": 24,
+   "d": 60
+  },
+  "found3": {
+   "n": 27,
+   "d": 47
+  },
+  "card": {
+   "n": 23,
+   "d": 47
+  },
+  "actionRight": {
+   "n": 30,
+   "d": 60
+  },
+  "item": {
+   "n": 16,
+   "d": 17
+  },
+  "nowhere": {
+   "n": 4,
+   "d": 6
+  },
+  "duplicate": {
+   "n": 1,
+   "d": 7
+  },
+  "trapped": {
+   "n": 6,
+   "d": 20
+  }
+ }
+}

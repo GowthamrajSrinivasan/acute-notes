@@ -65,6 +65,12 @@ export interface ImpactInput {
   preserveLockedSections?: boolean;
   /** At most this many cards offered, and as many listed as related (default `MAX_IMPACT`). */
   limit?: number;
+  /**
+   * U9: the source's text before and after the update (or merge). Its changed sentences are changed facts too, so a fact the
+   * source changes is offered elsewhere even when its own card couldn't take the change cleanly — a card the model worded its own
+   * way ("The gateway retries requests exactly five times.") escalates the change instead of patching it, and was never a claim.
+   */
+  sourceText?: { before: string; after: string };
 }
 
 export interface ImpactResult {
@@ -122,7 +128,7 @@ export function scanImpact(input: ImpactInput): { claims: ChangedClaim[]; cards:
   const byId = new Map(live.map((e) => [e.id, e] as const));
   const labels = labelsByContainer(live);
 
-  const claims = dedupe(set.changes.flatMap((c) => claimsOf(c, byId, labels, getDocument)));
+  const claims = dedupe([...set.changes.flatMap((c) => claimsOf(c, byId, labels, getDocument)), ...(input.sourceText ? textClaims(input.sourceId, input.sourceText) : [])]);
   if (!claims.length) return { claims, cards: [] };
 
   const touched = new Set<string>([...set.changes.flatMap((c) => ("target" in c ? [c.target] : [])), ...(set.conflicts ?? []).map((c) => c.target)]);
@@ -271,6 +277,22 @@ function sentenceClaims(from: string, was: string, now: string): ChangedClaim[] 
     if (!old.trim()) return [];
     return [{ from, before, after, old, replacement: hunk.replacement, intent }];
   });
+}
+
+/**
+ * U9: the facts the source's own text changes (see `ImpactInput.sourceText`): its prose lines — headings and table rows aside, list
+ * markers dropped — lined up as a card's blocks are, each changed pair read as sentences (SUPERSEDES or EXTENDS only, as for a card).
+ */
+function textClaims(from: string, text: { before: string; after: string }): ChangedClaim[] {
+  const lines = (t: string) =>
+    t
+      .split(/\n+/)
+      .map((l) => l.trim())
+      .filter((l) => l && !/^#{1,6}\s/.test(l) && !l.startsWith("|"))
+      .map((l) => l.replace(/^([-*+]|\d+[.)])\s+(\[[ xX]\]\s+)?/, ""));
+  const was = lines(text.before);
+  const now = lines(text.after);
+  return alignSentences(was, now).flatMap((op) => (op.kind === "change" ? sentenceClaims(from, was[op.o]!, now[op.n]!) : []));
 }
 
 function dedupe(claims: ChangedClaim[]): ChangedClaim[] {

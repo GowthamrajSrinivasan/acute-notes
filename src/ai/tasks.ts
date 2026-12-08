@@ -46,6 +46,8 @@ export type AITask =
   | "find_repeats"
   // Update engine #20 Phase C: where new content goes among the descent's top cards, and the edit it is ("Place content").
   | "relate_placement"
+  // Update engine #20, the "unclear change" step: the smallest edit to a card's own words that says what its source now says.
+  | "relate_change"
   | "suggest"
   | "chat"
   // Acute Lens Phase 5 (plan §6): explain a node, map a question onto node keys, generate the next level.

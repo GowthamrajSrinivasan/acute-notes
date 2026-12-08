@@ -1,8 +1,9 @@
 /**
  * #20 Phase C in the real app (`.ai/docs/update-engine/placement-relate-proposal-2026-11-29.md` §3 gate 3): "Ask AI to decide" in
- * "Where should this go?" with semantic placement on — the descent's top cards go to `relate_placement`, whose card and edit are
- * preselected, never applied until the user proposes. Needs a dev server with both semantic switches on and the MiniLM-L6 weights
- * cached, at ACUTE_SEMANTIC_URL (or the config's baseURL), and a real AI connection:
+ * "Where should this go?" — the closest cards go to `relate_placement`, whose card and edit are preselected, never applied until
+ * the user proposes. Runs on either path, the same step (§19.13): with semantic placement on (both switches, the MiniLM-L6 weights
+ * cached) the descent's top cards; on the web default (no local model) the router's. Needs a dev server at the config's baseURL
+ * and a real AI connection:
  *
  *   ACUTE_AI_DECISION_MODEL=google/gemini-2.5-flash npm run test:e2e:ai -- --yes --provider=aicredits -c <config> --trace off --output <dir> e2e/ai/relatePlacement.spec.ts
  *

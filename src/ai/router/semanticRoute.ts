@@ -104,8 +104,8 @@ export function semanticRoute(input: SemanticRouteInput): RouteResult {
   return { mode: "unanchored", decision: top ? "route" : "NEW", reason: top ? `best fit: ${quote(top.descriptor.title, 40)} (${top.routing})` : "no card is close enough: it becomes a new card", candidates, sections, semantic };
 }
 
-/** A candidate with the descent's action for its card (see module doc). */
-function withOption(base: RouteCandidate, o: CardOption, items: NonNullable<ReturnType<ItemIndex["card"]>>, live: Parameters<typeof planAnchor>[2], text: string): RouteCandidate {
+/** A candidate with the descent's action for its card (see module doc). Shared with the AI step on the router path (`routeByAI.ts`). */
+export function withOption(base: RouteCandidate, o: CardOption, items: NonNullable<ReturnType<ItemIndex["card"]>>, live: Parameters<typeof planAnchor>[2], text: string): RouteCandidate {
   const item = o.item !== null ? items.items[o.item] : undefined;
   if (o.action === "duplicate" && item) {
     return { ...base, action: "none", update: 1, claim: { sentence: item.text, newSentence: text, intent: "DUPLICATE", detail: "already says it", escalate: false }, evidence: [...base.evidence, `already says it: ${quote(item.text)}`] };

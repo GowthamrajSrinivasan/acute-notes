@@ -143,13 +143,16 @@ export async function placeByAI(
   const top = placement.ranked.filter((id) => index.card(id)).slice(0, MAX_CARDS);
   if (!top.length) return null;
   const sectionRef = new Map(sections.map((s, i) => [s.id, `s${i + 1}`] as const));
+  // A card outside every section (the user's own, loose on the canvas: a usual candidate on the router path) is shown as such.
+  const LOOSE = { ref: "s0", name: "(not in a section)" };
+  const loose = top.some((id) => !index.card(id)!.section || !sectionRef.has(index.card(id)!.section!));
   const input: RelatePlacementInput = {
     content: text.slice(0, 4_000),
-    sections: sections.slice(0, 40).map((s) => ({ ref: sectionRef.get(s.id)!, name: s.name.slice(0, 200) })),
-    cards: top.flatMap((id, k) => {
+    sections: [...sections.slice(0, 40).map((s) => ({ ref: sectionRef.get(s.id)!, name: s.name.slice(0, 200) })), ...(loose ? [LOOSE] : [])],
+    cards: top.map((id, k) => {
       const c = index.card(id)!;
-      const section = c.section ? sectionRef.get(c.section) : undefined;
-      return section ? [{ ref: `c${k + 1}`, section, kind: c.kind, ...(c.kind === "table" && c.header ? { header: [...c.header].slice(0, 20) } : {}), items: c.items.slice(0, 60).map((i) => i.text.slice(0, 600)) }] : [];
+      const section = (c.section && sectionRef.get(c.section)) || LOOSE.ref;
+      return { ref: `c${k + 1}`, section, kind: c.kind, ...(c.kind === "table" && c.header ? { header: [...c.header].slice(0, 20) } : {}), items: c.items.slice(0, 60).map((i) => i.text.slice(0, 600)) };
     }),
   };
   if (!input.cards.length) return null;
@@ -163,7 +166,7 @@ export async function placeByAI(
   }
   if (!answer) return null;
   const card = answer.card ? top[Number(answer.card.slice(1)) - 1]! : null;
-  const section = card ? (index.card(card)?.section ?? null) : answer.section ? sections[Number(answer.section.slice(1)) - 1]!.id : null;
+  const section = card ? (index.card(card)?.section ?? null) : answer.section && answer.section !== "s0" ? (sections[Number(answer.section.slice(1)) - 1]?.id ?? null) : null;
   const routing = (card && placement.scores.find((s) => s.card === card)?.routing) || placement.routing;
   const relation: PlacementRelation = answer.action === "duplicate" ? "DUPLICATE" : answer.action === "replace_item" || answer.action === "cell" ? "SUPERSEDES" : "NEW";
   const step = `AI: ${answer.action}${answer.evidence ? ` — “${answer.evidence}”` : ""}`;

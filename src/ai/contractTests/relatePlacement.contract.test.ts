@@ -18,7 +18,7 @@ import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseJsonReply } from "@/ai/runtime";
 import { LocalModelProvider } from "@/ai/router/localModelEmbedding";
-import { adjudicationsSchema, descentPredictor, evaluateLocate, formatLocate, itemsOf, locateSetSchema, rate, withAdjudications, type LocatePrediction, type LocatePredictor, type LocateSet } from "@/ai/router/locateEvaluation";
+import { adjudicationsSchema, descentPredictor, routerPredictor, evaluateLocate, formatLocate, itemsOf, locateSetSchema, rate, withAdjudications, type LocatePrediction, type LocatePredictor, type LocateSet } from "@/ai/router/locateEvaluation";
 import { MAX_CARDS, placementOf, relatePlacementTask, type RelatePlacementInput } from "@/ai/router/relatePlacement";
 import { aicredits, chat } from "./spikeUtil";
 
@@ -28,6 +28,8 @@ const CACHE = resolve("node_modules/.cache/acute-embedding-models");
 const HELDOUT_SHA256 = "bf726cbe53c0a80c9a9555759978dd17b8fec2243b83c6a61b80ba8fd16cbebe";
 const SPLIT = process.env.PLACE_SET === "heldout" ? "heldout" : process.env.PLACE_SET === "dev" ? "dev" : null;
 const MODELS = process.env.PLACE_MODELS?.split(",").map((m) => m.trim()).filter(Boolean) ?? ["google/gemini-2.5-flash"];
+/** Whose candidates the model reads: the descent's (the local model) or the router's (the web default, no model). */
+const BASE = process.env.PLACE_BASE === "router" ? "router" : "descent";
 
 const load = (file: string): LocateSet => locateSetSchema.parse(JSON.parse(readFileSync(join(DIR, file), "utf8")));
 function loadSplit(split: "dev" | "heldout"): LocateSet {
@@ -57,11 +59,12 @@ function eitherLabel(set: LocateSet): { set: LocateSet; disputed: string[] } {
 }
 
 /** The descent's top cards, asked of the model (see module doc). */
-function relatePredictor(model: string, base: LocatePredictor, log: unknown[]): LocatePredictor {
+function relatePredictor(model: string, base: LocatePredictor, log: unknown[], keepNowhere = true): LocatePredictor {
   return async (c, w) => {
     const p = await base(c, w);
-    // "Belongs nowhere" is the descent's to say (6/6 on dev): the model, shown three cards, tends to file it somewhere.
-    if (p.action === "new_section") return p;
+    // "Belongs nowhere" is the descent's to say (6/6 on dev): the model, shown three cards, tends to file it somewhere. The router's
+    // "nothing close" is no such signal (it is lexical): on that path the model is always asked, as the app does (`routeByAI.ts`).
+    if (keepNowhere && p.action === "new_section") return p;
     const top = p.ranked.slice(0, MAX_CARDS).filter((id) => w.cards.has(id));
     if (!top.length) return p;
     const sectionRef = new Map(w.canvas.sections.map((s, i) => [s.id, `s${i + 1}`] as const));
@@ -97,29 +100,32 @@ function relatePredictor(model: string, base: LocatePredictor, log: unknown[]): 
 
 const summary = (scores: Awaited<ReturnType<typeof evaluateLocate>>) => Object.fromEntries((["placed", "found3", "card", "actionRight", "item", "nowhere", "duplicate", "trapped"] as const).map((m) => [m, rate(scores, m)]));
 
-describe.skipIf(!aicredits || !SPLIT || !existsSync(join(CACHE, "Xenova", "all-MiniLM-L6-v2")))("#20 C — relate_placement on 5f (paid, AICredits)", () => {
-  it(`${SPLIT}: the descent alone, then with each model`, async () => {
+describe.skipIf(!aicredits || !SPLIT || (BASE === "descent" && !existsSync(join(CACHE, "Xenova", "all-MiniLM-L6-v2"))))("#20 C — relate_placement on 5f (paid, AICredits)", () => {
+  it(`${SPLIT}: the ${BASE} alone, then with each model`, async () => {
     const set = loadSplit(SPLIT!);
-    const model = new LocalModelProvider("minilm-l6", { cacheDir: CACHE });
-    expect((await model.ready()).state).toBe("ready");
-    const shared = new Map();
-    const descent = descentPredictor(model, {}, shared);
+    let ranker: LocatePredictor = routerPredictor;
+    if (BASE === "descent") {
+      const model = new LocalModelProvider("minilm-l6", { cacheDir: CACHE });
+      expect((await model.ready()).state).toBe("ready");
+      ranker = descentPredictor(model, {}, new Map());
+    }
+    const keepNowhere = BASE === "descent";
     const either = SPLIT === "heldout" ? eitherLabel(set) : null;
     mkdirSync(OUT, { recursive: true });
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-    const base = await evaluateLocate(set, descent);
-    const results: Record<string, unknown> = { split: SPLIT, cases: set.cases.length, descent: summary(base), ...(either ? { disputed: either.disputed, descentEither: summary(await evaluateLocate(either.set, descent)) } : {}) };
-    let report = formatLocate(`descent alone (MiniLM-L6, defaults) — ${SPLIT}`, base);
+    const base = await evaluateLocate(set, ranker);
+    const results: Record<string, unknown> = { split: SPLIT, base: BASE, cases: set.cases.length, descent: summary(base), ...(either ? { disputed: either.disputed, descentEither: summary(await evaluateLocate(either.set, ranker)) } : {}) };
+    let report = formatLocate(`${BASE === "descent" ? "descent alone (MiniLM-L6, defaults)" : "router alone (Stage 2, the web default)"} — ${SPLIT}`, base);
     for (const m of MODELS) {
       const log: unknown[] = [];
-      const scores = await evaluateLocate(set, relatePredictor(m, descent, log));
+      const scores = await evaluateLocate(set, relatePredictor(m, ranker, log, keepNowhere));
       results[m] = summary(scores);
-      if (either) results[`${m} (either label)`] = summary(await evaluateLocate(either.set, relatePredictor(m, descent, [])));
-      report += `\n\n${formatLocate(`descent top ${MAX_CARDS} + ${m} — ${SPLIT}`, scores)}`;
-      writeFileSync(join(OUT, `${SPLIT}-${m.replace(/\W+/g, "_")}-${stamp}.log.json`), JSON.stringify(log, null, 1));
+      if (either) results[`${m} (either label)`] = summary(await evaluateLocate(either.set, relatePredictor(m, ranker, [], keepNowhere)));
+      report += `\n\n${formatLocate(`${BASE} top ${MAX_CARDS} + ${m} — ${SPLIT}`, scores)}`;
+      writeFileSync(join(OUT, `${SPLIT}-${BASE}-${m.replace(/\W+/g, "_")}-${stamp}.log.json`), JSON.stringify(log, null, 1));
     }
-    writeFileSync(join(OUT, `${SPLIT}-${stamp}.json`), JSON.stringify(results, null, 1));
-    writeFileSync(join(OUT, `${SPLIT}-${stamp}.md`), `# relate_placement on 5f ${SPLIT} (${new Date().toISOString().slice(0, 10)})\n\n${report}\n`);
-    console.info(`[#20 C ${SPLIT}] ${JSON.stringify(results)}`);
+    writeFileSync(join(OUT, `${SPLIT}-${BASE}-${stamp}.json`), JSON.stringify(results, null, 1));
+    writeFileSync(join(OUT, `${SPLIT}-${BASE}-${stamp}.md`), `# relate_placement on 5f ${SPLIT}, ${BASE} (${new Date().toISOString().slice(0, 10)})\n\n${report}\n`);
+    console.info(`[#20 C ${SPLIT} ${BASE}] ${JSON.stringify(results)}`);
   }, 1_800_000);
 });

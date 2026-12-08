@@ -4724,3 +4724,34 @@ Not now:
 - the judge is frozen, and its accepted result belongs to that configuration;
 - the measurement to run first, if the panel comes back, is written down: the frozen judge against a relate-style prompt on
   `gemini-2.5-flash`, on the consistency dev pairs.
+
+### 19.13 #20 close-out: the "unclear change" step, U9, and placement on the web path (2026-11-30)
+
+**Write-up:** [`update-engine/unclear-change-step-2026-11-30.md`](update-engine/unclear-change-step-2026-11-30.md). The local
+and web versions now answer the same way.
+
+- **The "unclear change" step** (`unclearChange.ts`, task `relate_change`, decision model first):
+  - It covers a change the wording rules escalate as UNCLEAR, which happens on distil cards worded the model's way. The step
+    proposes the smallest edit to the card's own words.
+  - A deterministic guard keeps an edit only if each phrase is found exactly once as whole words, is at most 6 words, and
+    all phrases total at most half the card.
+  - The escalation stays the user's decision. Its proposed version is the card with that edit, never applied by "Accept all".
+  - Contradictions are untouched, and a failure changes nothing.
+  - **HELD (12 pairs, fixed before running, run once), `gemini-2.5-flash`:** 6/9 right, 2 left as they were, 1 wrong (it
+    dropped "on weekdays"), and 3/3 correctly untouched.
+- **U9** (`impact.ts`): the source's own text, before against after, also gives changed facts. A fact changed on a reworded
+  card is now offered on the user's other cards. No model is involved, so it is the same on every tier.
+- **Placement on the web path** (`routeByAI.ts`): "Ask AI to decide" without the local model asks the same `relate_placement`
+  step over the router's top three cards. It turns the answer into the card and the edit with the same code (`withOption`).
+  `route_content` is only the fallback.
+  - **5f dev:** placed 24/60, against 8/60 for the router alone; trapped 6/20, against 16/20. Retrieval is the gap: the right
+    card is in the top three for 27/47, against 38/47 for the descent.
+  - **The router-path held-out is not scored.** It is the owner's call (#21).
+- **The banner:** an AI answer of "a new card" now shows as "Suggested: AI: …" on both paths. The web path used to say "no card
+  is close".
+- **In the app** (write-up §4): on a web-default worktree,
+  - the scripted spec (`unclearChange.local.spec.ts`) passed 1/1: the step's small edit, and U9's offer from the source text;
+  - with a paid real model, `relatePlacement.spec.ts` passed 2/2 on the web path, the same results as on the local path;
+  - `placeContent.spec.ts` passed 2 of 3 with one `relate_placement` call each. The miss is a soft judgement: a new card in
+    "Tokens" instead of the Tokens card.
+  - `unclearChange.spec.ts` passed 1/1, but no card escalated in that run.

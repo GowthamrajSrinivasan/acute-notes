@@ -1,0 +1,213 @@
+{
+ "summary": {
+  "placed": {
+   "right": 6,
+   "left": 2,
+   "wrong": 1,
+   "of": 9
+  },
+  "untouched": {
+   "right": 3,
+   "wronglyEdited": 0,
+   "of": 3
+  },
+  "avgMs": 2885
+ },
+ "wrong": [
+  {
+   "id": "h4",
+   "card": "The standup happens at 9:30 on weekdays.",
+   "now": "The standup is at 10:00.",
+   "expected": "The standup happens at 10:00 on weekdays.",
+   "edits": [
+    {
+     "find": "9:30",
+     "replace": "10:00"
+    },
+    {
+     "find": "on weekdays",
+     "replace": ""
+    }
+   ],
+   "got": "The standup happens at 10:00 ."
+  },
+  {
+   "id": "h6",
+   "card": "Workspaces live in IndexedDB on the user's device.",
+   "now": "Every workspace is stored in Firestore.",
+   "expected": "Workspaces live in Firestore on the user's device.",
+   "edits": [
+    {
+     "find": "IndexedDB on the user's device",
+     "replace": "Firestore"
+    }
+   ],
+   "got": "Workspaces live in IndexedDB on the user's device."
+  },
+  {
+   "id": "h8",
+   "card": "Logs are deleted once they are 90 days old.",
+   "now": "Logs are kept for 30 days.",
+   "expected": "Logs are deleted once they are 30 days old.",
+   "edits": [
+    {
+     "find": "deleted once they are 90 days old",
+     "replace": "kept for 30 days"
+    }
+   ],
+   "got": "Logs are deleted once they are 90 days old."
+  }
+ ],
+ "rows": [
+  {
+   "id": "h1",
+   "card": "Each client can hold at most five sessions at the same time.",
+   "now": "Each client may open at most 8 concurrent sessions.",
+   "expected": "Each client can hold at most 8 sessions at the same time.",
+   "edits": [
+    {
+     "find": "five",
+     "replace": "8"
+    }
+   ],
+   "got": "Each client can hold at most 8 sessions at the same time."
+  },
+  {
+   "id": "h2",
+   "card": "Backups are taken nightly and kept for a week.",
+   "now": "Backups run every night and are kept for 30 days.",
+   "expected": "Backups are taken nightly and kept for 30 days.",
+   "edits": [
+    {
+     "find": "a week",
+     "replace": "30 days"
+    }
+   ],
+   "got": "Backups are taken nightly and kept for 30 days."
+  },
+  {
+   "id": "h3",
+   "card": "API keys get rotated every thirty days by the platform team.",
+   "now": "API keys are rotated every 60 days by the platform team.",
+   "expected": "API keys get rotated every 60 days by the platform team.",
+   "edits": [
+    {
+     "find": "thirty days",
+     "replace": "60 days"
+    }
+   ],
+   "got": "API keys get rotated every 60 days by the platform team."
+  },
+  {
+   "id": "h4",
+   "card": "The standup happens at 9:30 on weekdays.",
+   "now": "The standup is at 10:00.",
+   "expected": "The standup happens at 10:00 on weekdays.",
+   "edits": [
+    {
+     "find": "9:30",
+     "replace": "10:00"
+    },
+    {
+     "find": "on weekdays",
+     "replace": ""
+    }
+   ],
+   "got": "The standup happens at 10:00 ."
+  },
+  {
+   "id": "h5",
+   "card": "Files bigger than 10 MB are rejected on upload.",
+   "now": "Uploads are limited to 25 MB.",
+   "expected": "Files bigger than 25 MB are rejected on upload.",
+   "edits": [
+    {
+     "find": "10 MB",
+     "replace": "25 MB"
+    }
+   ],
+   "got": "Files bigger than 25 MB are rejected on upload."
+  },
+  {
+   "id": "h6",
+   "card": "Workspaces live in IndexedDB on the user's device.",
+   "now": "Every workspace is stored in Firestore.",
+   "expected": "Workspaces live in Firestore on the user's device.",
+   "edits": [
+    {
+     "find": "IndexedDB on the user's device",
+     "replace": "Firestore"
+    }
+   ],
+   "got": "Workspaces live in IndexedDB on the user's device."
+  },
+  {
+   "id": "h7",
+   "card": "The conference takes place in Berlin this year.",
+   "now": "The conference is held in Munich.",
+   "expected": "The conference takes place in Munich this year.",
+   "edits": [
+    {
+     "find": "Berlin",
+     "replace": "Munich"
+    }
+   ],
+   "got": "The conference takes place in Munich this year."
+  },
+  {
+   "id": "h8",
+   "card": "Logs are deleted once they are 90 days old.",
+   "now": "Logs are kept for 30 days.",
+   "expected": "Logs are deleted once they are 30 days old.",
+   "edits": [
+    {
+     "find": "deleted once they are 90 days old",
+     "replace": "kept for 30 days"
+    }
+   ],
+   "got": "Logs are deleted once they are 90 days old."
+  },
+  {
+   "id": "h9",
+   "card": "A refund is processed within five business days.",
+   "now": "Refunds take 3 business days.",
+   "expected": "A refund is processed within 3 business days.",
+   "edits": [
+    {
+     "find": "five business days",
+     "replace": "3 business days"
+    }
+   ],
+   "got": "A refund is processed within 3 business days."
+  },
+  {
+   "id": "h10",
+   "card": "The team of four focuses on the editor first.",
+   "now": "Version 2 ships in March.",
+   "expected": "The team of four focuses on the editor first.",
+   "edits": [],
+   "got": "The team of four focuses on the editor first."
+  },
+  {
+   "id": "h11",
+   "card": "Guests can view boards but cannot edit them.",
+   "now": "Images are compressed before they are stored.",
+   "expected": "Guests can view boards but cannot edit them.",
+   "edits": [],
+   "got": "Guests can view boards but cannot edit them."
+  },
+  {
+   "id": "h12",
+   "card": "Exports never include API keys.",
+   "now": "Exports do not include keys.",
+   "expected": "Exports never include API keys.",
+   "edits": [
+    {
+     "find": "never include API",
+     "replace": "do not include"
+    }
+   ],
+   "got": "Exports never include API keys."
+  }
+ ]
+}
