@@ -81,6 +81,19 @@ approved in this session. To score it:
 
     PLACE_SET=heldout PLACE_BASE=router PLACE_MODELS=google/gemini-2.5-flash npx vitest run --config vitest.contract.config.ts relatePlacement
 
+**2026-12-08: approved by the owner, still not scored.**
+- **`gemini-2.5-flash` is retired on AICredits.** It is still listed, but every call answers HTTP 404 "no longer available on
+  the upstream provider", so the run stopped at its first call.
+- **The owner chose `gemini-3.5-flash` instead**, scored on the held-out directly with no dev run first. That run stopped after
+  about 27 s on HTTP 402: the AICredits wallet is empty.
+- Nothing was computed, written or read, so the score is still unseen (#21 records both attempts).
+- To finish, once the wallet is topped up:
+
+      PLACE_SET=heldout PLACE_BASE=router PLACE_MODELS=google/gemini-3.5-flash npx vitest run --config vitest.contract.config.ts relatePlacement
+
+**Every measurement on this page, and all of #20's, used `gemini-2.5-flash`.** Its successors have not been measured on any
+dev set yet.
+
 ## 4. In the app (2026-11-30)
 
 The server was a web-default worktree (HEAD `1fc024b` plus these files) on :3107, with no semantic placement and no local model.
