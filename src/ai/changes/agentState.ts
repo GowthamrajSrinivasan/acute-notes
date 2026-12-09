@@ -16,6 +16,7 @@
 import { redactSecrets } from "@/ai/context/redact";
 import type { SceneElement } from "@/domain/canvas/adapter";
 import { getNodeLens } from "@/domain/canvas/diagram";
+import type { AnalysisReport } from "@/ai/fidelity/analysis";
 import { MAX_ARGS_CHARS, MAX_CHANGES, MAX_SNAPSHOT_CHARS, type ChangeSet, type ConflictItem, type ProposedChange, type StoredElementSnapshot } from "./changeSet";
 
 /** D58: every Agent State limit, defined once. */
@@ -351,4 +352,38 @@ export function autoAcceptable(set: Pick<ChangeSet, "changes" | "conflicts">): b
     if (c.kind === "update_node" && (c.semantics.kind === "constraint" || c.semantics.enforce === true)) return false;
     return true;
   });
+}
+
+/**
+ * Change kinds the workspace's "Auto-accept agent changes" (⋮ → MCP access) holds for review besides
+ * `NEVER_AUTO_ACCEPTED`: an edit inside an existing block (`patch_block`) and a connection's new type or label
+ * (`update_connection`) change what the user wrote, as a replacement does.
+ */
+const WORKSPACE_HELD: ReadonlySet<ProposedChange["kind"]> = new Set<ProposedChange["kind"]>([...NEVER_AUTO_ACCEPTED, "patch_block", "update_connection"]);
+
+/** Whether the workspace's auto-accept may write this one change (see `workspaceAutoAcceptable`). */
+export function workspaceChangeAutoAcceptable(c: ProposedChange): boolean {
+  if (WORKSPACE_HELD.has(c.kind)) return false;
+  // Renaming a section replaces its title, as a new label does a shape's; adding to one is fine.
+  if (c.kind === "update_frame" && c.name !== undefined) return false;
+  return true;
+}
+
+/**
+ * The AI fell short where the review offers a retry: it failed, an outline or a section fell back to structure, or a
+ * section only restated its text. A result that is structure only by choice or by design (economy mode, explicit
+ * content, no AI connection) is not a failure.
+ */
+const analysisFellShort = (a: AnalysisReport | undefined): boolean => !!a && (a.reason === "ai_failed" || a.fallbacks.length > 0 || !!a.outlineFailed || !!a.shallow?.length);
+
+/**
+ * Whether a set may be written as it arrives under the workspace's "Auto-accept agent changes" (on by default, local
+ * clients only; `state/mcpAutoAccept.ts`): everything `autoAcceptable` requires, no change `workspaceChangeAutoAcceptable`
+ * holds, and nothing the review would ask the user about — cards to check (`related`), or an AI analysis that fell short
+ * (the review's retry). Anything else waits for review as before.
+ */
+export function workspaceAutoAcceptable(set: Pick<ChangeSet, "changes" | "conflicts" | "related" | "analysis">): boolean {
+  if (!autoAcceptable(set)) return false;
+  if (set.related?.length || analysisFellShort(set.analysis)) return false;
+  return set.changes.every(workspaceChangeAutoAcceptable);
 }

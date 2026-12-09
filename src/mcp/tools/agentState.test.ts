@@ -188,6 +188,97 @@ describe("auto-accept for a session (D44)", () => {
   });
 });
 
+describe("auto-accept for the workspace (⋮ → MCP access → Auto-accept agent changes)", () => {
+  async function connectWith(live: LiveCanvasActions, policy: () => { allowWrites: boolean; autoAccept?: boolean }, extra: { remote?: boolean; sessionId?: string } = {}) {
+    const services = createMemoryServices();
+    await services.workspaces.put({ id: WS, name: "Team", canvasIds: ["cv_1"], createdAt: 1, updatedAt: 2 });
+    await services.canvases.put({ id: "cv_1", workspaceId: WS, title: "Payments", createdAt: 1, updatedAt: 2 });
+    const server = createAcuteMcpServer({
+      services,
+      workspaceId: WS,
+      getCurrentContext: async () => null,
+      getLiveCanvas: () => live,
+      parseMarkdown: stubMarkdown,
+      toolPolicy: policy,
+      ...(extra.remote ? { remote: true, remoteProfile: "full" as const } : {}),
+      ...(extra.sessionId ? { sessionId: extra.sessionId } : {}),
+    });
+    const client = new Client({ name: "Claude Code", version: "1.0.0" });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(a), client.connect(b)]);
+    closers.push(() => client.close(), () => server.close());
+    return client;
+  }
+  const status = (res: CallToolResult) => (res.structuredContent as { status: string }).status;
+
+  it("writes every additive write tool's set as it arrives; deletes and block rewrites still wait for review", async () => {
+    const pending = new PendingChanges();
+    const { live, accepted } = liveCanvas(pending);
+    const client = await connectWith(live, () => ({ allowWrites: true, autoAccept: true }));
+    const additive = ["create_block", "create_page", "create_table", "create_todo", "create_connection", "move_object", "render_visual_plan"] as const;
+    for (const tool of additive) {
+      const res = await call(client, tool, ARGS[tool]);
+      expect(res.isError, `${tool}: ${text(res)}`).toBeFalsy();
+      expect(status(res), tool).toBe("applied");
+      expect(text(res), tool).toMatch(/auto-accept for this workspace/);
+      expect(pending.get("cv_1"), tool).toBeNull(); // nothing left waiting
+    }
+    expect(accepted).toHaveLength(additive.length);
+    for (const tool of ["update_block", "delete_object"] as const) {
+      const res = await call(client, tool, ARGS[tool]);
+      expect(res.isError, `${tool}: ${text(res)}`).toBeFalsy();
+      expect(status(res), tool).toBe("proposed");
+      expect(text(res), tool).toMatch(/Nothing changes until they accept it/);
+      pending.settle("cv_1", pending.get("cv_1")!.operationId);
+    }
+    expect(accepted).toHaveLength(additive.length);
+  });
+
+  it("follows the user's setting on every call: turned off, the next write waits for review", async () => {
+    const pending = new PendingChanges();
+    const { live, accepted } = liveCanvas(pending);
+    let on = true;
+    const client = await connectWith(live, () => ({ allowWrites: true, autoAccept: on }));
+    expect(status(await call(client, "create_block", ARGS.create_block))).toBe("applied");
+    on = false;
+    expect(status(await call(client, "create_block", ARGS.create_block))).toBe("proposed");
+    expect(accepted).toHaveLength(1);
+    expect(pending.get("cv_1")?.metadata.task).toBe("create_block");
+  });
+
+  it("never applies for a remote client, even if a policy said so", async () => {
+    const pending = new PendingChanges();
+    const { live, accepted } = liveCanvas(pending);
+    const client = await connectWith(live, () => ({ allowWrites: true, autoAccept: true }), { remote: true, sessionId: "mcp_ws_remote" });
+    const res = await call(client, "create_block", ARGS.create_block);
+    expect(res.isError, text(res)).toBeFalsy();
+    expect(status(res)).toBe("proposed");
+    expect(accepted).toEqual([]);
+  });
+
+  it("every tool annotated destructive is always reviewed (or gated by D44's own rules)", async () => {
+    const { ALWAYS_REVIEWED_TOOLS, AUTO_ACCEPT_TOOLS } = await import("@/ai/changes/autoAccept");
+    const services = createMemoryServices();
+    const server = createAcuteMcpServer({
+      services,
+      workspaceId: WS,
+      getCurrentContext: async () => null,
+      getLiveCanvas: () => null,
+      agentState: services.agentState,
+      repoMap: { services: { store: services.repoMaps, contentSources: services.contentSources } },
+      layout: { allowed: () => true, contentSources: services.contentSources, check: async () => ({ check: {} as never, lines: [] }), grammar: async () => ({ grammar: "", examples: [] }) },
+    });
+    const client = new Client({ name: "t", version: "1" });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(a), client.connect(b)]);
+    closers.push(() => client.close(), () => server.close());
+    const { tools } = await client.listTools();
+    const destructive = tools.filter((t) => t.annotations?.destructiveHint).map((t) => t.name);
+    expect(destructive.length).toBeGreaterThan(3);
+    expect(destructive.filter((n) => !ALWAYS_REVIEWED_TOOLS.has(n) && !AUTO_ACCEPT_TOOLS.has(n))).toEqual([]);
+  });
+});
+
 describe("auto-accept never applies to a remote client's session", () => {
   it("proposes, never applies, even for an eligible tool and a session the user switched on elsewhere", async () => {
     const pending = new PendingChanges();

@@ -14,7 +14,12 @@
  * D44 extends it to MCP sessions for the Project-profile writes (`AUTO_ACCEPT_TOOLS`), per canvas and session, with
  * the same rule: only the user turns it on, and `autoAcceptable` (`agentState.ts`) keeps removals, reverts, new
  * constraints and enforced decisions waiting for review. Every auto-accepted set is still logged with its inverse.
+ *
+ * The workspace's "Auto-accept agent changes" (⋮ → MCP access, `state/mcpAutoAccept.ts`, on by default) covers every
+ * local session's writes at once, through `ToolPolicy.autoAccept`, except the tools in `ALWAYS_REVIEWED_TOOLS` and what
+ * `workspaceAutoAcceptable` holds. Remote sessions never auto-accept, by either route.
  */
+import type { ProposedChange } from "./changeSet";
 
 interface On {
   sessionId: string;
@@ -38,6 +43,34 @@ const sessionKey = (canvasId: string, session: string) => `${canvasId} ${session
  * always waits for review, whatever the session's setting.
  */
 export const AUTO_ACCEPT_TOOLS: ReadonlySet<string> = new Set(["record_decision", "log_finding", "update_progress", "update_knowledge", "annotate", "sync_session"]);
+
+/**
+ * Tools whose proposals always wait for review, whatever the workspace's "Auto-accept agent changes" says: they delete,
+ * overwrite what the user wrote, or undo earlier changes. Every tool annotated destructive is here or in
+ * `AUTO_ACCEPT_TOOLS` (whose sets `autoAcceptable` gates); a test checks it, so a new destructive tool is never
+ * auto-accepted by accident.
+ */
+export const ALWAYS_REVIEWED_TOOLS: ReadonlySet<string> = new Set([
+  "delete_object",
+  "update_block",
+  "delete_connection",
+  "update_connection",
+  "update_layout_card",
+  "revert_agent_changes",
+  "remove_map_nodes",
+]);
+
+/** A set the canvas wrote without review (either route), for the review bar's "Accepted automatically … Undo" notice. */
+export interface AutoAccepted {
+  canvasId: string;
+  title: string;
+  stepId: number | null;
+  applied: readonly ProposedChange[];
+  dropped: string | null;
+  dense: number;
+}
+const acceptedListeners = new Set<(a: AutoAccepted) => void>();
+
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -101,5 +134,14 @@ export const sessionAutoAccept = {
   subscribe(listener: () => void): () => void {
     listeners.add(listener);
     return () => listeners.delete(listener);
+  },
+  /** The canvas wrote a set without review (called by the canvas's `acceptSet`, after the write). */
+  noteAccepted(accepted: AutoAccepted): void {
+    for (const l of acceptedListeners) l(accepted);
+  },
+  /** The review bar listens, to offer Undo on what was just written. */
+  onAccepted(listener: (a: AutoAccepted) => void): () => void {
+    acceptedListeners.add(listener);
+    return () => acceptedListeners.delete(listener);
   },
 };

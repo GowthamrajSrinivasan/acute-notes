@@ -159,8 +159,11 @@ export function createAcuteMcpServer(deps: AcuteMcpServerDeps): McpServer {
       instructions:
         "Access to one Acute-Notes workspace. Start from acute://context/current (what the user is looking at) " +
         "or acute://workspace/{id}; payloads link to other resources by URI. Every payload is bounded: `truncated` says when something was left out. " +
-        "Read tools search and read the workspace. Write tools never change anything directly: each proposes a change on the open canvas " +
-        "for the user to review, and returns status \"proposed\" (one proposal per session can wait for review at a time). " +
+        "Read tools search and read the workspace. Write tools propose a change on the open canvas " +
+        "for the user to review, and return status \"proposed\" (one proposal per session can wait for review at a time). " +
+        (deps.remote
+          ? ""
+          : "When the user has turned on auto-accept, a change that only adds or arranges is applied at once and returns \"applied\" (they can undo or revert it); removals and rewrites always wait for review. ") +
         (profile === "restricted" ? SESSION_LOOP_RESTRICTED : SESSION_LOOP_FULL) +
         "Acute is the documented understanding of the project, not a substitute for the source code: when they disagree, the code wins — record the divergence. " +
         "Never fabricate project state. For a project file with these instructions, read acute://setup/instructions/{claude|codex|cursor}.",

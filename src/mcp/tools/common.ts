@@ -14,11 +14,20 @@ import type { CallToolResult, ToolAnnotations } from "@modelcontextprotocol/sdk/
 export interface ToolPolicy {
   allowWrites: boolean;
   /**
+   * The user's "Auto-accept agent changes" for this workspace (⋮ → MCP access, `state/mcpAutoAccept.ts`): a proposal
+   * `workspaceAutoAcceptable` allows, from a tool not in `ALWAYS_REVIEWED_TOOLS`, is written as it arrives instead of
+   * waiting for review. Only the app sets it, from the user's setting; never for a remote session. Absent: off.
+   */
+  autoAccept?: boolean;
+  /**
    * D41/D49: where a plan check would sit. Returns the refusal for a premium or limited operation, or null when it is
    * allowed. Nothing is gated in this build (`hosted-deployment-decisions`: no accounts in v1), so no policy sets it.
    */
   entitlement?(feature: string): EntitlementRequired | null;
 }
+
+/** Appended to the description of a write tool the workspace's auto-accept may write (not one in `ALWAYS_REVIEWED_TOOLS`). */
+export const AUTO_ACCEPT_NOTE = ' If the user turned on auto-accept, an additive change is applied at once instead (status "applied").';
 
 /** D49: the one shape every premium or limited operation refuses with. */
 export interface EntitlementRequired {

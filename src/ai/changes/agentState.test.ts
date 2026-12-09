@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AGENT_STATE_LIMITS, autoAcceptable, boundedInverse, NEVER_AUTO_ACCEPTED, changeRecord, diffScenes, planRevert, retain, summarizeArgs, type AgentChangeRecord } from "./agentState";
+import { AGENT_STATE_LIMITS, autoAcceptable, boundedInverse, NEVER_AUTO_ACCEPTED, changeRecord, diffScenes, planRevert, retain, summarizeArgs, workspaceAutoAcceptable, type AgentChangeRecord } from "./agentState";
 import { parseChangeSet, type ChangeSet, type ProposedChange } from "./changeSet";
 import { withDecisions } from "@/ai/reconcile/conflicts";
 
@@ -226,5 +226,48 @@ describe("autoAcceptable (D44)", () => {
       expect(autoAcceptable({ changes: [shape("decision"), c] }), c.kind).toBe(false);
     }
     expect([...NEVER_AUTO_ACCEPTED].sort()).toEqual(["remove", "restore", "update_block", "update_shape"]);
+  });
+});
+
+describe("workspaceAutoAcceptable (⋮ → MCP access → Auto-accept agent changes)", () => {
+  const shape = (kind?: string) => ({ kind: "create_shape" as const, key: "k", shape: "rectangle" as const, box: { x: 0, y: 0, width: 10, height: 10 }, ...(kind ? { semantics: { kind: kind as never } } : {}) });
+  const block: ProposedChange = { kind: "create_block", key: "b", blockType: "text", content: [{ type: "paragraph", content: "new" }], box: { x: 0, y: 0, width: 10, height: 10 } } as ProposedChange;
+  it("allows what only adds or arranges: new objects, links, moves, groups, a section growing, a status update", () => {
+    const changes: ProposedChange[] = [
+      block,
+      shape("decision"),
+      { kind: "connect", key: "c", from: "s1", to: "s2" },
+      { kind: "move", target: "s1", to: { x: 1, y: 2 } },
+      { kind: "group_objects", key: "g", title: "Group", targets: ["s1"] },
+      { kind: "update_frame", target: "f1", add: ["b"] },
+      { kind: "update_node", target: "a", semantics: { status: "done" } },
+    ];
+    expect(workspaceAutoAcceptable({ changes })).toBe(true);
+  });
+  it("holds everything autoAcceptable holds", () => {
+    expect(workspaceAutoAcceptable({ changes: [{ kind: "remove", target: "a" }] })).toBe(false);
+    expect(workspaceAutoAcceptable({ changes: [{ kind: "update_block", target: "a", content: [] }] })).toBe(false);
+    expect(workspaceAutoAcceptable({ changes: [shape("constraint")] })).toBe(false);
+    expect(workspaceAutoAcceptable({ changes: [block], conflicts: [{ target: "a", apply: { kind: "remove", target: "a" } }] })).toBe(false);
+  });
+  it("also holds edits of what the user wrote: an in-block patch, a connection's label or type, a section rename", () => {
+    const edits: ProposedChange[] = [
+      { kind: "patch_block", target: "a", expectedFingerprint: "f", edits: [] },
+      { kind: "update_connection", target: "arrow", label: "renamed" },
+      { kind: "update_frame", target: "f1", add: [], name: "Renamed" },
+    ];
+    for (const c of edits) {
+      expect(workspaceAutoAcceptable({ changes: [c] }), c.kind).toBe(false);
+      expect(workspaceAutoAcceptable({ changes: [block, c] }), c.kind).toBe(false);
+    }
+  });
+  it("holds a set that asks the user something: cards to check, or an AI analysis that fell short", () => {
+    expect(workspaceAutoAcceptable({ changes: [block], related: [{ target: "x" } as never] })).toBe(false);
+    expect(workspaceAutoAcceptable({ changes: [block], analysis: { mode: "structure", reason: "ai_failed", fallbacks: [] } })).toBe(false);
+    expect(workspaceAutoAcceptable({ changes: [block], analysis: { mode: "ai", fallbacks: [{ key: "s", label: "S", cause: "x" }] } })).toBe(false);
+    expect(workspaceAutoAcceptable({ changes: [block], analysis: { mode: "ai", fallbacks: [], shallow: ["S"] } })).toBe(false);
+    // Structure only by design (economy mode, explicit content, no AI connection) is not a question for the user.
+    expect(workspaceAutoAcceptable({ changes: [block], analysis: { mode: "structure", reason: "local_only", fallbacks: [] } })).toBe(true);
+    expect(workspaceAutoAcceptable({ changes: [block], analysis: { mode: "ai", fallbacks: [] } })).toBe(true);
   });
 });

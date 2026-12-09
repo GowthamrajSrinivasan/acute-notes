@@ -2,7 +2,8 @@
  * Phase 7C's core object tools (plan D50, D62): `update_connection`, `delete_connection`, `group_blocks` on the
  * change-set path, and the bounded reads `list_blocks` and `get_block`. (`delete_object`, the one delete tool, is in
  * `writeTools.ts` and already takes a list of ids.) Every write is a reviewed change set in this MCP session's slot,
- * attributed and logged with its inverse like any other (D30, D32, D40), so it can be reverted; none is auto-accepted.
+ * attributed and logged with its inverse like any other (D30, D32, D40), so it can be reverted. The connection edits
+ * are never auto-accepted (`ALWAYS_REVIEWED_TOOLS`); `group_blocks` is, while the workspace's auto-accept is on.
  */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -14,7 +15,7 @@ import { cardContentHash } from "@/ai/openui/cardLayout";
 import { RELATION_TYPES } from "@/domain/types";
 import { cut, isStandalone } from "../context/currentContext";
 import type { WorkspaceScan } from "../resources/workspaceScan";
-import { DESTRUCTIVE_ANNOTATIONS, guarded, READ_ANNOTATIONS, ToolFailure, toolResult, WRITE_ANNOTATIONS, type ToolPolicy } from "./common";
+import { AUTO_ACCEPT_NOTE, DESTRUCTIVE_ANNOTATIONS, guarded, READ_ANNOTATIONS, ToolFailure, toolResult, WRITE_ANNOTATIONS, type ToolPolicy } from "./common";
 import type { LiveCanvasActions } from "./liveCanvas";
 import { PROPOSED_SHAPE, proposeChangeSet, sanitizeClientName, type WriteToolDeps } from "./writeTools";
 
@@ -72,7 +73,7 @@ export function registerObjectTools(server: McpServer, deps: ObjectToolDeps): vo
       name,
       {
         title: t,
-        description: `${description} Proposes a change for the user's review; nothing changes until they accept it. Logged and revertible (revert_agent_changes). Never auto-accepted.`,
+        description: `${description} Proposes a change for the user's review; nothing changes until they accept it. Logged and revertible (revert_agent_changes).${destructive ? " Never auto-accepted." : AUTO_ACCEPT_NOTE}`,
         inputSchema,
         outputSchema: PROPOSED_SHAPE,
         annotations: destructive ? DESTRUCTIVE_ANNOTATIONS : WRITE_ANNOTATIONS,

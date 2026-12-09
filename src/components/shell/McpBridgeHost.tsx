@@ -13,6 +13,7 @@ import type { BridgeStatus } from "@/mcp/bridge/tabBridge";
 import { getPersistence } from "@/persistence";
 import { hierarchy } from "@/state/hierarchy";
 import { getMcpAllowIngest } from "@/state/mcpIngest";
+import { getMcpAutoAccept, loadMcpAutoAccept } from "@/state/mcpAutoAccept";
 import { getMcpAllowIntelligentUi } from "@/state/mcpIntelligentUi";
 import { createCanvas } from "@/workspaces/hierarchy";
 import { canvasPath } from "@/workspaces/paths";
@@ -104,6 +105,8 @@ export function McpBridgeHost({ workspaceId }: { workspaceId: string }) {
       };
       running = entry;
       setStatus("connecting");
+      // The user's auto-accept choice is read on every tool call: load it now, so it is known before the first one.
+      loadMcpAutoAccept();
       void Promise.all([import("@/mcp/bridge/tabBridge"), import("@/mcp/server"), getMcpOwnerSecret(), import("@/ai/changes/pendingPersistence")]).then(([{ startTabBridge }, { createAcuteMcpServer }, ownerSecret, { restorePendingProposals }]) => {
         if (cancelled) return;
         const services = getPersistence();
@@ -125,7 +128,9 @@ export function McpBridgeHost({ workspaceId }: { workspaceId: string }) {
               remote,
               ...(profile ? { remoteProfile: profile } : {}),
               // A client may propose only while the workspace allows writes AND its own credential carries the propose scope.
-              toolPolicy: () => ({ allowWrites: getMcpAllowWrites(workspaceId) && scope === "propose" }),
+              // Its additive proposals are written as they arrive while the user's "Auto-accept agent changes" is on (the
+              // default) — never for a remote client, whose changes always wait for review.
+              toolPolicy: () => ({ allowWrites: getMcpAllowWrites(workspaceId) && scope === "propose", autoAccept: !remote && getMcpAutoAccept(workspaceId) }),
               repoMap: { services: { store: services.repoMaps, contentSources: services.contentSources } },
               // Content imports (AI, the user's credit): served to local sessions, and only while the user allows them for this workspace.
               ingest: { runtime: AIRuntime, contentSources: services.contentSources, allowed: () => getMcpAllowIngest(workspaceId) },

@@ -90,8 +90,9 @@ const CORE_HEAD = `## Acute Notes (project memory and architecture, over MCP)
 Acute Notes is this project's shared, human-reviewed memory: its architecture (frames of components and how they
 relate, drilled from system level down to source in Lens), its decisions and constraints, findings, risks, open
 questions, milestones and progress. You reach it through the \`${MCP_SERVER_KEY}\` MCP server. Everything you write is a
-proposal the user reviews on their canvas; nothing changes until they accept it (unless they turned on auto-accept
-for your session, and even then removals, reverts, constraints and enforced decisions wait for them).
+proposal the user reviews on their canvas; nothing changes until they accept it, unless they turned on auto-accept
+(on by default for local agents): then what only adds or arranges is applied at once, and removals, rewrites, reverts,
+constraints and enforced decisions still wait for them. Each result's \`status\` says which ("applied" or "proposed").
 
 ### When to use it
 - At the start of any non-trivial task, and when resuming earlier work.

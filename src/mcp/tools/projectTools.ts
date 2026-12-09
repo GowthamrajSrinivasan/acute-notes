@@ -15,6 +15,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { planRevert, type AgentChangeRecord, type AgentSessionRecord } from "@/ai/changes/agentState";
+import { ALWAYS_REVIEWED_TOOLS } from "@/ai/changes/autoAccept";
 import type { ChangeSet, ProposedChange } from "@/ai/changes/changeSet";
 import { getEmbedRef, type SceneElement } from "@/domain/canvas/adapter";
 import { getArrowRelation } from "@/domain/canvas/adapter";
@@ -261,7 +262,7 @@ export function registerProjectTools(server: McpServer, deps: ProjectToolDeps): 
       name,
       {
         title: t,
-        description: `${description} Proposes a change for the user's review; nothing changes until they accept it (or the user turned on auto-accept for this session).`,
+        description: `${description} Proposes a change for the user's review; nothing changes until they accept it${ALWAYS_REVIEWED_TOOLS.has(name) ? "." : ' (or the user turned on auto-accept: status "applied").'}`,
         inputSchema,
         outputSchema,
         annotations: DESTRUCTIVE_PROJECT_TOOLS.has(name) ? DESTRUCTIVE_ANNOTATIONS : WRITE_ANNOTATIONS,

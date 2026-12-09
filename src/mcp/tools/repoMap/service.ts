@@ -18,10 +18,12 @@
  *
  * A mapping session starts with `begin_repo_map` and ends when a new one
  * starts or after 30 minutes without a call; the user's "auto-accept this
- * session" (`sessionAutoAccept`) ends with it.
+ * session" (`sessionAutoAccept`) ends with it. The workspace's "Auto-accept
+ * agent changes" (`ToolPolicy.autoAccept`, on by default) applies to every
+ * session while it is on.
  */
 import { sessionAutoAccept } from "@/ai/changes/autoAccept";
-import { NEVER_AUTO_ACCEPTED } from "@/ai/changes/agentState";
+import { NEVER_AUTO_ACCEPTED, workspaceChangeAutoAcceptable } from "@/ai/changes/agentState";
 import { InvalidChangeSetError, parseChangeSet, type ChangeSet, type ChangeTarget } from "@/ai/changes/changeSet";
 import { checkLayout, LAYOUT_LIMITS, type LayoutReport } from "@/ai/changes/layoutCheck";
 import { partSlices, type PartSlice } from "@/ai/changes/parts";
@@ -522,13 +524,15 @@ export class RepoMapService {
     const all = merged?.mergeKey === mergeKey ? merged.changes : parsed.changes;
     const layout = checkProposal(all, elements, { focusOn: parsed.changes, name: layoutNames(rec, all, elements, index) });
 
-    // Auto-accept (the user's choice, for this session only): never a section with conflicts, removals or replacements.
-    // User decision 2026-11-16: a section that replaces an existing card's content (`update_block`) or a shape's label
-    // (`update_shape`) — or removes/restores anything — is held for explicit review (`NEVER_AUTO_ACCEPTED`).
+    // Auto-accept (the user's choice: for this mapping session, or the workspace's "Auto-accept agent changes"): never a
+    // section with conflicts, removals or replacements. User decision 2026-11-16: a section that replaces an existing
+    // card's content (`update_block`) or a shape's label (`update_shape`) — or removes/restores anything — is held for
+    // explicit review (`NEVER_AUTO_ACCEPTED`); the workspace setting also holds in-block edits and renames.
     const risky = result.conflicts.length > 0 || result.changes.some((c) => NEVER_AUTO_ACCEPTED.has(c.kind));
     const session = sessions.get(rec.id);
+    const autoOn = !!session && (sessionAutoAccept.isOn(mergeKey, session.id) || (this.deps.policy().autoAccept === true && result.changes.every(workspaceChangeAutoAcceptable)));
     let status: StageResult["status"] = "staged";
-    if (opts.auto && !risky && session && sessionAutoAccept.isOn(mergeKey, session.id) && live.acceptParts) {
+    if (opts.auto && !risky && autoOn && live.acceptParts) {
       const applied = live.acceptParts([key], mergeKey);
       if (applied && applied.applied > 0) status = "applied";
     }
@@ -919,7 +923,7 @@ export class RepoMapService {
       counts: { sections: out.length, nodes: nodeCount },
       limits: { sectionsPerMap: REPO_MAP_LIMITS.sectionsPerMap, nodesPerMap: REPO_MAP_LIMITS.nodesPerMap, nodesPerCall: REPO_MAP_LIMITS.nodesPerCall },
       staged: [...stagedParts.keys()],
-      autoAccept: !!sessions.get(rec.id) && sessionAutoAccept.isOn(mergeKey, sessions.get(rec.id)!.id),
+      autoAccept: !!sessions.get(rec.id) && (sessionAutoAccept.isOn(mergeKey, sessions.get(rec.id)!.id) || this.deps.policy().autoAccept === true),
       sections: [] as typeof out,
       stale: [] as string[],
       affectedAncestors: [] as string[],

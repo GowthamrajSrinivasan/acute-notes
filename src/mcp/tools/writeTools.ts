@@ -4,7 +4,10 @@
  * `parseChangeSet`, and puts it up for the user's review on the open canvas.
  * Only the user's Accept writes it (one transaction, one undo step), so the
  * tool reports `status: "proposed"` — or `"applied"` for a Project-profile
- * write in a session the user switched to auto-accept (D44, Phase 7B tools).
+ * write in a session the user switched to auto-accept (D44, Phase 7B tools),
+ * or for an additive set while the workspace's "Auto-accept agent changes" is
+ * on (⋮ → MCP access, on by default; local sessions only; never for
+ * `ALWAYS_REVIEWED_TOOLS` or what `workspaceAutoAcceptable` holds).
  * Each proposal waits in its MCP session's own slot (D40) and carries the
  * session, the client's reported name and an args summary (D32, D46).
  *
@@ -37,9 +40,9 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { describeChanges, InvalidChangeSetError, parseChangeSet, type ChangeSet, type ProposedChange } from "@/ai/changes/changeSet";
-import { autoAcceptable, summarizeArgs } from "@/ai/changes/agentState";
+import { autoAcceptable, summarizeArgs, workspaceAutoAcceptable } from "@/ai/changes/agentState";
 import { keepFormatting } from "@/ai/changes/keepFormatting";
-import { AUTO_ACCEPT_TOOLS, sessionAutoAccept } from "@/ai/changes/autoAccept";
+import { ALWAYS_REVIEWED_TOOLS, AUTO_ACCEPT_TOOLS, sessionAutoAccept } from "@/ai/changes/autoAccept";
 import { describeLayout } from "@/ai/changes/layoutCheck";
 import { PendingReviewError } from "@/ai/changes/pendingChanges";
 import { checkProposal } from "@/ai/changes/proposalGeometry";
@@ -55,7 +58,7 @@ import { COMPOSITE_SHAPES_DESCRIBED } from "@/domain/canvas/compositeShapes";
 import { newId } from "@/domain/ids";
 import { RELATION_TYPES } from "@/domain/types";
 import { cut, isStandalone } from "../context/currentContext";
-import { DESTRUCTIVE_ANNOTATIONS, guarded, plural, ToolFailure, toolResult, WRITE_ANNOTATIONS, type ToolPolicy } from "./common";
+import { AUTO_ACCEPT_NOTE, DESTRUCTIVE_ANNOTATIONS, guarded, plural, ToolFailure, toolResult, WRITE_ANNOTATIONS, type ToolPolicy } from "./common";
 import type { LiveCanvasActions } from "./liveCanvas";
 
 export const WRITE_TOOL_NAMES = ["create_block", "create_page", "create_table", "create_todo", "create_connection", "move_object", "update_block", "render_visual_plan", "delete_object"] as const;
@@ -94,7 +97,7 @@ export const MESSAGES = {
 
 /** What every write tool returns. */
 const proposedShape = {
-  /** "applied": written at once, for a session the user switched to auto-accept (D44); otherwise waiting for review. */
+  /** "applied": written at once, because the user turned on auto-accept (for this session, D44, or the workspace); otherwise waiting for review. */
   status: z.enum(["proposed", "applied"]),
   operationId: z.string(),
   canvasId: z.string(),
@@ -124,6 +127,8 @@ export interface BuiltProposal {
   set: ChangeSet;
   warnings: string[];
   extra?: Record<string, unknown>;
+  /** The set asks the user something the review shows (e.g. an import's "Needs your call"): never auto-accepted by the workspace setting. */
+  holdForReview?: boolean;
 }
 
 /** The write tools' shared result shape, for other tool groups that propose through `proposeChangeSet`. */
@@ -199,12 +204,16 @@ export async function proposeChangeSet(
     if (err instanceof PendingReviewError) throw new ToolFailure(`${err.message} (That proposal is from another session; this one wasn't proposed.)`);
     throw err;
   }
-  // D44: a Project-profile write for a session the user switched to auto-accept, unless it removes, reverts, adds a
-  // constraint or enforces a decision. Written exactly as Accept would, and logged with its inverse.
+  // Written at once, exactly as Accept would, and logged with its inverse — by one of two routes, never for a remote
+  // session: D44, a Project-profile write for a session the user switched to auto-accept, unless it removes, reverts,
+  // adds a constraint or enforces a decision; or the workspace's "Auto-accept agent changes" (on by default), for any
+  // tool but the always-reviewed ones, when the set only adds or arranges and asks the user nothing.
   const tool = set.metadata.task;
-  const auto =
-    !!session && !!tool && (deps.autoAcceptTools ?? AUTO_ACCEPT_TOOLS).has(tool) && sessionAutoAccept.isSessionOn(live.canvasId, session) && autoAcceptable(set) && !!live.acceptSet?.(set.operationId);
-  if (auto) sessionAutoAccept.countAccepted(live.canvasId, session!);
+  const local = !!session && !!tool && !sessionAutoAccept.isRemote(session);
+  const bySession = local && (deps.autoAcceptTools ?? AUTO_ACCEPT_TOOLS).has(tool!) && sessionAutoAccept.isSessionOn(live.canvasId, session!) && autoAcceptable(set);
+  const byWorkspace = local && !bySession && deps.policy().autoAccept === true && !ALWAYS_REVIEWED_TOOLS.has(tool!) && !built.holdForReview && workspaceAutoAcceptable(set);
+  const auto = (bySession || byWorkspace) && !!live.acceptSet?.(set.operationId);
+  if (auto && bySession) sessionAutoAccept.countAccepted(live.canvasId, session!);
 
   const result: ProposedResult = {
     status: auto ? "applied" : "proposed",
@@ -220,7 +229,7 @@ export async function proposeChangeSet(
   const found = describeLayout(layout.counts);
   const text =
     (auto
-      ? `Applied ${result.summary} on the open canvas (${result.title}): the user set this session to auto-accept. They can revert it from the agent log.`
+      ? `Applied ${result.summary} on the open canvas (${result.title}): ${bySession ? "the user set this session to auto-accept" : "the user turned on auto-accept for this workspace"}. They can undo it, or revert it from the agent log.`
       : `Proposed ${result.summary} on the open canvas for the user's review (${result.title}). Nothing changes until they accept it.`) +
     (result.warnings.length ? ` ${plural(result.warnings.length, "warning")}: ${result.warnings.join("; ")}` : "") +
     (found ? ` Layout: ${found} (see layout.issues).` : "");
@@ -261,7 +270,7 @@ export function registerWriteTools(server: McpServer, deps: WriteToolDeps): void
       name,
       {
         title: meta.title,
-        description: `${meta.description} Proposes a change for the user's review; nothing changes until they accept it. Fails while other changes are under review.`,
+        description: `${meta.description} Proposes a change for the user's review; nothing changes until they accept it. Fails while other changes are under review.${meta.destructive ? "" : AUTO_ACCEPT_NOTE}`,
         inputSchema,
         outputSchema: proposedShape,
         annotations: meta.destructive ? DESTRUCTIVE_ANNOTATIONS : WRITE_ANNOTATIONS,

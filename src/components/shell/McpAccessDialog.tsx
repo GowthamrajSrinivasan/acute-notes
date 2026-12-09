@@ -4,7 +4,9 @@
  * MCP access (F20/F21): lets external agents such as Claude Code, Cursor, VS Code
  * or ChatGPT use the open workspace. Off by default, per workspace. Clients read
  * the workspace; anything they want to change is proposed for review on the
- * canvas first. Reachable from the app's `⋮` menu (`TopHeader.tsx`).
+ * canvas first, except what "Auto-accept agent changes" (on by default; local
+ * clients only; `state/mcpAutoAccept.ts`) writes as it arrives. Reachable from
+ * the app's `⋮` menu (`TopHeader.tsx`).
  *
  * Credentials are issued by the server (`src/mcp/bridge/credentials.ts`): a bearer
  * token for local agents, and — for remote ones like ChatGPT — a secret URL
@@ -24,6 +26,7 @@ import {
 } from "@/mcp/bridge/access";
 import { MCP_ENDPOINT_PATH, MCP_SECRET_URL_PREFIX } from "@/mcp/bridge/protocol";
 import { setMcpAllowIngest, useMcpAllowIngest } from "@/state/mcpIngest";
+import { setMcpAutoAccept, useMcpAutoAccept } from "@/state/mcpAutoAccept";
 import { setMcpAllowIntelligentUi, useMcpAllowIntelligentUi } from "@/state/mcpIntelligentUi";
 import { useMcpBridgeStatus } from "./McpBridgeHost";
 
@@ -41,6 +44,7 @@ export function McpAccessDialog({ workspaceId, workspaceName, onClose }: { works
   const { enabled, readOnly, token, secretUrl, publicUrl, server } = useMcpAccess(workspaceId);
   const allowIngest = useMcpAllowIngest(workspaceId);
   const allowIntelligentUi = useMcpAllowIntelligentUi(workspaceId);
+  const autoAccept = useMcpAutoAccept(workspaceId) && !readOnly;
   const status = useMcpBridgeStatus();
   const [shown, setShown] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
@@ -85,7 +89,10 @@ export function McpAccessDialog({ workspaceId, workspaceName, onClose }: { works
       <div className="acute-dialog acute-mcp-dialog" role="dialog" aria-modal="true" aria-labelledby="acute-mcp-title">
         <h2 id="acute-mcp-title">MCP access</h2>
         <p className="acute-dialog__text">
-          Let AI agents (Claude Code, Cursor, ChatGPT…) read “{workspaceName}”. Anything they want to add or change is shown to you on the canvas for review first — nothing is written until you accept it.
+          Let AI agents (Claude Code, Cursor, ChatGPT…) read “{workspaceName}”.{" "}
+          {autoAccept
+            ? "What a local agent adds is written straight away (undo it, or revert it from the Agent log); anything that removes or rewrites your content is shown to you on the canvas for review first."
+            : "Anything they want to add or change is shown to you on the canvas for review first — nothing is written until you accept it."}
         </p>
         <div className="acute-dialog__row">
           <span id="acute-mcp-toggle-label">Allow MCP clients for this workspace</span>
@@ -116,14 +123,20 @@ export function McpAccessDialog({ workspaceId, workspaceName, onClose }: { works
             </div>
             {!readOnly && (
               <label className="acute-dialog__row">
+                <input type="checkbox" checked={autoAccept} onChange={(e) => setMcpAutoAccept(workspaceId, e.target.checked)} />
+                <span>Auto-accept agent changes (additions, links, moves and project updates are written as they arrive and can be undone; removals and rewrites of your content still wait for review; remote clients always wait)</span>
+              </label>
+            )}
+            {!readOnly && (
+              <label className="acute-dialog__row">
                 <input type="checkbox" checked={allowIngest} onChange={(e) => setMcpAllowIngest(workspaceId, e.target.checked)} />
-                <span>Allow AI imports (spends your AI credit; local clients only; you still review every change)</span>
+                <span>Allow AI imports (spends your AI credit; local clients only; {autoAccept ? "auto-accepted like other changes unless they need your call" : "you still review every change"})</span>
               </label>
             )}
             {!readOnly && (
               <label className="acute-dialog__row">
                 <input type="checkbox" checked={allowIntelligentUi} onChange={(e) => setMcpAllowIntelligentUi(workspaceId, e.target.checked)} />
-                <span>Allow intelligent UI (clients compose card layouts with their own AI; free; you still review every change)</span>
+                <span>Allow intelligent UI (clients compose card layouts with their own AI; free; {autoAccept ? "new cards are auto-accepted, changes to cards wait for review" : "you still review every change"})</span>
               </label>
             )}
             <p className="acute-mcp-dialog__status" role="status" data-status={status}>

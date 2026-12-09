@@ -291,6 +291,8 @@ export interface World {
   client: Client;
   opened: string | null;
   writes: boolean;
+  /** The workspace's "Auto-accept agent changes" (`ToolPolicy.autoAccept`); off in the world unless a test turns it on. */
+  autoAccept: boolean;
 }
 
 let closers: (() => Promise<void>)[] = [];
@@ -305,7 +307,7 @@ export async function world(opts: { open?: boolean; clientName?: string; parseMa
   await services.workspaces.put({ id: WS, name: "Team", canvasIds: ["cv_1"], createdAt: 1, updatedAt: 1 });
   await services.canvases.put({ id: "cv_1", workspaceId: WS, title: "Notes", createdAt: 1, updatedAt: 1 });
   const canvas = new FakeCanvas("cv_map", services);
-  const w: World = { services, canvas, client: null as unknown as Client, opened: opts.open === false ? null : "cv_1", writes: true };
+  const w: World = { services, canvas, client: null as unknown as Client, opened: opts.open === false ? null : "cv_1", writes: true, autoAccept: false };
   const other = new FakeCanvas("cv_1", services);
   // Registered once per canvas, like the real canvas's actions.
   const mapLive = canvas.live();
@@ -316,7 +318,7 @@ export async function world(opts: { open?: boolean; clientName?: string; parseMa
     getCurrentContext: async () => null,
     getLiveCanvas: () => (w.opened === "cv_map" ? mapLive : w.opened === "cv_1" ? otherLive : null),
     parseMarkdown: opts.parseMarkdown ?? stubMarkdown,
-    toolPolicy: () => ({ allowWrites: w.writes }),
+    toolPolicy: () => ({ allowWrites: w.writes, autoAccept: w.autoAccept }),
     repoMap: {
       services: { store: services.repoMaps, contentSources: services.contentSources },
       host: () => ({

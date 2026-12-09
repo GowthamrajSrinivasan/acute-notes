@@ -116,6 +116,12 @@ describe("F43 guard: no repository reading, git or model calls from the repo-map
     collectAll(SRC);
     for (const f of all) if (/sessionAutoAccept\s*\.\s*enable\b/.test(code(f))) everywhere.push(relative(SRC, f).split(sep).join("/"));
     expect(everywhere).toEqual(["components/ai/ChangeSetReview.tsx"]);
+
+    // The workspace's "Auto-accept agent changes" is the user's too: only the MCP access dialog and the review bar's
+    // notice change it, and no MCP code imports its store at all (the tools see it only through `ToolPolicy.autoAccept`).
+    const setters = all.filter((f) => /\bsetMcpAutoAccept\s*\(/.test(code(f))).map((f) => relative(SRC, f).split(sep).join("/")).sort();
+    expect(setters).toEqual(["components/ai/ChangeSetReview.tsx", "components/shell/McpAccessDialog.tsx", "state/mcpAutoAccept.ts"]);
+    expect(files.filter((f) => /state\/mcpAutoAccept/.test(code(f))).map((f) => relative(SRC, f))).toEqual([]);
   });
 });
 

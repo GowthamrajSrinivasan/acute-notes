@@ -22,6 +22,7 @@ import {
 import { TextSection } from "@/components/properties/TextSection";
 import { AskAISection } from "@/components/ai/AskAISection";
 import { getPendingChanges, registerBaselineReader, sessionSlot, slotOf } from "@/ai/changes/pendingChanges";
+import { sessionAutoAccept } from "@/ai/changes/autoAccept";
 import { liveFingerprints } from "./changeSetWriter";
 import { isAIFeatureEnabled } from "@/config/features";
 import { getCurrentContext, registerCurrentContextSource } from "@/mcp/context/currentContextSource";
@@ -722,7 +723,8 @@ function SessionCanvas({
   // Accept never writes over an edit made since (`ai/changes/staleTarget.ts`). Not gated on AI: any producer may propose.
   useEffect(() => (api ? registerBaselineReader(home.canvasId, () => liveFingerprints(api)) : undefined), [api, home.canvasId]);
 
-  // What MCP tools (F21) may do here: read the live scene and put change sets up for review — never apply them.
+  // What MCP tools (F21) may do here: read the live scene and put change sets up for review — applied only when the user
+  // turned on auto-accept (a session's, or the workspace's "Auto-accept agent changes"), for a set it allows.
   useEffect(() => {
     if (!api || !isAIFeatureEnabled()) return;
     return registerLiveCanvasActions({
@@ -737,7 +739,13 @@ function SessionCanvas({
         getPendingChanges().propose(home.canvasId, set);
         agentSync.touch(home.canvasId);
       },
-      acceptSet: (operationId) => acceptPendingSet(api, home, history, operationId) !== null,
+      // Auto-accept (a session's, D44, or the workspace's): written as Accept would; the review bar then offers Undo.
+      acceptSet: (operationId) => {
+        const title = getPendingChanges().list(home.canvasId).find((s) => s.operationId === operationId)?.title ?? "Agent changes";
+        const done = acceptPendingSet(api, home, history, operationId);
+        if (done?.applied.length) sessionAutoAccept.noteAccepted({ canvasId: home.canvasId, title, stepId: done.stepId, applied: done.applied, dropped: done.dropped, dense: done.dense });
+        return done !== null;
+      },
       // Repo maps (F43): stage by merging into the one pending set; write only for a session the user set to auto-accept.
       getDocument: (id) => getDocumentStore().get(id),
       pending: (mergeKey) => (mergeKey ? getPendingChanges().inSlot(home.canvasId, slotOf({ mergeKey })) : getPendingChanges().get(home.canvasId)),
@@ -747,7 +755,9 @@ function SessionCanvas({
       },
       dropParts: (mergeKey, keys) => getPendingChanges().dropParts(home.canvasId, mergeKey, keys),
       acceptParts: (keys, mergeKey) => {
+        const title = getPendingChanges().inSlot(home.canvasId, slotOf({ mergeKey }))?.title ?? "Repo map";
         const done = acceptPendingParts(api, home, history, keys, new Map(), mergeKey);
+        if (done?.applied.length) sessionAutoAccept.noteAccepted({ canvasId: home.canvasId, title, stepId: done.stepId, applied: done.applied, dropped: done.dropped, dense: done.dense });
         return done ? { stepId: done.stepId, applied: done.applied.length } : null;
       },
       setStale: (ids, ancestorIds) => staleMarkers.set(home.canvasId, ids, ancestorIds ?? []),

@@ -421,6 +421,33 @@ describe("F43 repo map: acceptance criteria", () => {
     expect(partSlices(w.canvas.set!).map((s) => s.part.key)).toEqual(["mod:a"]);
   });
 
+  it("the workspace's auto-accept applies create-only sections from the first one, holds rewrites and removals, and follows the setting", async () => {
+    const w = await world();
+    w.autoAccept = true;
+    const { mapId } = await begin(w);
+    expect((await ok(w, "get_map_status", { mapId })).autoAccept).toBe(true);
+    expect((await upsert(w, mapId, section("a", 2))).status).toBe("applied");
+    expect((await upsert(w, mapId, section("b", 2))).status).toBe("applied");
+    expect(w.canvas.cardOf("file:a/f1.ts")).toBeDefined();
+    expect(w.canvas.steps).toHaveLength(2); // one undo step per section
+    expect(w.canvas.set).toBeNull();
+
+    // A removal is always reviewed.
+    const removal = await ok(w, "remove_map_nodes", { mapId, keys: ["file:b/f1.ts"] });
+    expect(removal.status).toBe("staged");
+    expect(w.canvas.cardOf("file:b/f1.ts")).toBeDefined();
+
+    // A changed card's text is an update_block: held for review, the card unchanged.
+    const updated = await upsert(w, mapId, section("a", 2, { text: (i) => (i === 1 ? "Now retries twice." : `What a/f${i}.ts does.`) }));
+    expect(updated.status).toBe("staged");
+    expect(partSlices(w.canvas.set!).find((s) => s.part.key === "mod:a")!.changes.map((c) => c.kind)).toEqual(["update_block"]);
+    expect(w.canvas.steps).toHaveLength(2);
+
+    // Turned off: the next new section is staged like any other.
+    w.autoAccept = false;
+    expect((await upsert(w, mapId, section("c", 1))).status).toBe("staged");
+  });
+
   it("auto-accept also ends after 30 idle minutes", async () => {
     let now = 1_000_000;
     const real = Date.now;

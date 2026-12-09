@@ -12,7 +12,8 @@
  * - Rich text stays the source of truth (P2): the card's Markdown is stored as its content; the layout rides beside it.
  * - Checked, never trusted (P5, D3): every layout goes through `checkLayout` (structure, static, limits, citations that
  *   exist in the named source, numbers in the text). Passing is structural only; the result never calls a layout right.
- * - Reviewed (P4): proposals only, through `proposeChangeSet`; never in the auto-accept set. Updates name their target
+ * - Reviewed (P4): proposals only, through `proposeChangeSet`; never in the session auto-accept set (D44). A new card is
+ *   written at once while the workspace's "Auto-accept agent changes" is on; an update never is (`ALWAYS_REVIEWED_TOOLS`). Updates name their target
  *   and carry the baseline the call saw, so an edit made before Accept is never overwritten (Keep mine / Use proposed);
  *   `expectedContentHash` (from `get_block`) refuses at once when the card changed since the client read it.
  *
@@ -33,7 +34,7 @@ import { getEmbedRef } from "@/domain/canvas/adapter";
 import { CARD_LAYOUT_LANG_MAX, type RichContent } from "@/domain/types";
 import type { ContentSourceRepository } from "@/persistence/repositories/types";
 import { cut } from "../context/currentContext";
-import { DESTRUCTIVE_ANNOTATIONS, entitlementResult, guarded, READ_ANNOTATIONS, ToolFailure, toolResult, WRITE_ANNOTATIONS } from "./common";
+import { AUTO_ACCEPT_NOTE, DESTRUCTIVE_ANNOTATIONS, entitlementResult, guarded, READ_ANNOTATIONS, ToolFailure, toolResult, WRITE_ANNOTATIONS } from "./common";
 import type { LiveCanvasActions } from "./liveCanvas";
 import { onePlan, PROPOSED_SHAPE, proposeChangeSet, renderPlan, sanitizeClientName, type WriteToolDeps } from "./writeTools";
 
@@ -155,7 +156,7 @@ export function registerLayoutTools(server: McpServer, deps: LayoutToolDeps): vo
     {
       title: "Create layout card",
       description:
-        "Adds a text card to the open canvas with its Markdown (the card's text, which search, export and study read) and an OpenUI layout (how the Cards view draws it). The canvas checks the layout (structure, limits, citations, numbers) and proposes the card for the user's review; nothing changes until they accept. Read get_layout_grammar first.",
+        "Adds a text card to the open canvas with its Markdown (the card's text, which search, export and study read) and an OpenUI layout (how the Cards view draws it). The canvas checks the layout (structure, limits, citations, numbers) and proposes the card for the user's review; nothing changes until they accept. Read get_layout_grammar first." + AUTO_ACCEPT_NOTE,
       inputSchema: { markdown: markdown.describe("The card's text, GFM Markdown."), lang: langArg, title: z.string().trim().min(1).max(TEXT_LIMITS.title).optional(), sourceId: sourceIdArg, canvasId: canvasIdArg },
       outputSchema: { ...PROPOSED_SHAPE, layoutCheck: layoutCheckShape.optional() },
       annotations: WRITE_ANNOTATIONS,

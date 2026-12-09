@@ -51,6 +51,7 @@ import { skippedNote } from "@/ai/reconcile/updatePolicy";
 import { lineDiff } from "@/ai/reconcile/diff";
 import { getEmbedRef, type SceneElement } from "@/domain/canvas/adapter";
 import { getDocumentStore } from "@/state/documents";
+import { setMcpAutoAccept, useMcpAutoAccept } from "@/state/mcpAutoAccept";
 import { acceptPendingParts, acceptPendingSet, waitingMessage } from "@/components/ai/acceptPending";
 import { recordSettled } from "@/state/agentLog";
 import { denseBlocks, useDenseBlocks } from "@/components/ai/denseBlocksStore";
@@ -82,6 +83,8 @@ interface Accepted {
   dropped: string | null;
   /** How many of the added blocks are dense (`flagDenseBlocks`), offered for review one by one. */
   dense: number;
+  /** Written by auto-accept, not by the user's Accept: the notice also offers to turn it off. */
+  auto?: true;
 }
 
 /** Every set waiting on the canvas (D40), for the chooser. */
@@ -218,6 +221,16 @@ export function ChangeSetReview({ api, home, history }: { api: ExcalidrawImperat
   const groupRef = useRef<SVGGElement>(null);
   const autoOn = useAutoAcceptOn(home.canvasId);
   const sessionsAuto = useSessionAutoAccept(home.canvasId);
+  // The workspace's "Auto-accept agent changes" (⋮ → MCP access): its writes get the "Added …" notice with Undo.
+  const workspaceAuto = useMcpAutoAccept(home.workspaceId);
+  useEffect(
+    () =>
+      sessionAutoAccept.onAccepted((a) => {
+        if (a.canvasId !== home.canvasId) return;
+        setAccepted({ stepId: a.stepId, message: `${a.title} — accepted automatically. ${acceptedMessage(a.applied)}`, dropped: a.dropped, dense: a.dense, auto: true });
+      }),
+    [home.canvasId],
+  );
 
   // Pan/zoom → one transform; scene changes → a geometry recompute, at most once per frame.
   useEffect(() => {
@@ -414,6 +427,20 @@ export function ChangeSetReview({ api, home, history }: { api: ExcalidrawImperat
               Undo
             </button>
           )}
+          {accepted.auto && workspaceAuto && (
+            <button
+              type="button"
+              className="acute-ask-ai__secondary"
+              title="Agent changes will wait for your review. Turn it back on in ⋮ → MCP access."
+              onClick={() => {
+                setMcpAutoAccept(home.workspaceId, false);
+                setAccepted(null);
+                api.setToast({ message: "Agent changes will wait for your review (⋮ → MCP access to turn auto-accept back on).", duration: 4000 });
+              }}
+            >
+              Turn off auto-accept
+            </button>
+          )}
           {knowledgeQueue > 0 && (
             <button
               type="button"
@@ -525,7 +552,8 @@ export function ChangeSetReview({ api, home, history }: { api: ExcalidrawImperat
           )}
         </span>
         <span className="acute-review__actions">
-          {set.mergeKey && set.session && !sessionAutoAccept.isRemote(set.session) && (
+          {/* Per-session switches; not offered while the workspace's auto-accept is on (it already covers what they would). */}
+          {!workspaceAuto && set.mergeKey && set.session && !sessionAutoAccept.isRemote(set.session) && (
             <label className="acute-review__auto" title="Write each section as it arrives, as its own undo step, for this mapping session only. Conflicts, removals and block replacements still wait for you.">
               <input
                 type="checkbox"
@@ -535,7 +563,7 @@ export function ChangeSetReview({ api, home, history }: { api: ExcalidrawImperat
               Auto-accept this session
             </label>
           )}
-          {!set.mergeKey && set.session && set.session !== APP_SESSION && !sessionAutoAccept.isRemote(set.session) && AUTO_ACCEPT_TOOLS.has(set.metadata.task ?? "") && (
+          {!workspaceAuto && !set.mergeKey && set.session && set.session !== APP_SESSION && !sessionAutoAccept.isRemote(set.session) && AUTO_ACCEPT_TOOLS.has(set.metadata.task ?? "") && (
             <label className="acute-review__auto" title="Write this agent session's project updates as they arrive (D44). Removals, reverts, new constraints and enforced decisions still wait for you; each one is logged and revertible.">
               <input
                 type="checkbox"

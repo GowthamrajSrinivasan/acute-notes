@@ -7,8 +7,10 @@
  *
  * `import_content` spends the user's own AI credit, which no other tool does, so it is guarded: the user must turn it on for the workspace
  * (⋮ → MCP access), it is served to local sessions only, a call without `confirm: true` only previews (what would run, a rough cost, no AI),
- * economy mode (new text kept word for word as plain cards, no AI) is on unless the client turns it off, and the result is only ever a
- * proposal: nothing reaches the canvas until the user accepts it, and the tool is never in the auto-accept set.
+ * economy mode (new text kept word for word as plain cards, no AI) is on unless the client turns it off, and the result is a
+ * proposal: it is never in the session auto-accept set (D44). While the workspace's "Auto-accept agent changes" is on, an import that only
+ * adds is written as it arrives; one that edits or removes notes, lists cards to check, has an analysis notice or a "Needs your call"
+ * choice waits for the user's review (`workspaceAutoAcceptable`, `holdForReview`).
  */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -22,7 +24,7 @@ import type { ChangeSet } from "@/ai/changes/changeSet";
 import { VISUAL_TEMPLATES } from "@/ai/visual-plan/types";
 import type { ContentSourceRepository } from "@/persistence/repositories/types";
 import { cut } from "../context/currentContext";
-import { guarded, READ_ANNOTATIONS, ToolFailure, toolResult, WRITE_ANNOTATIONS } from "./common";
+import { AUTO_ACCEPT_NOTE, guarded, READ_ANNOTATIONS, ToolFailure, toolResult, WRITE_ANNOTATIONS } from "./common";
 import { MESSAGES, proposeChangeSet, sanitizeClientName, type WriteToolDeps } from "./writeTools";
 import type { LiveCanvasActions } from "./liveCanvas";
 
@@ -119,7 +121,7 @@ export function registerIngestTools(server: McpServer, deps: IngestToolDeps): vo
       title: "Import content (AI)",
       description:
         "Turns new text, or ChatGPT share links, into notes on the open canvas with the same pipeline as Visualize: mode \"merge\" files it under the topics of existing notes (passages already there are left out, nothing is removed or restated), \"update\" reconciles an edited version of existing notes, \"new\" adds separate notes. " +
-        "Spends the user's AI credit and can take minutes. Without `confirm: true` it only previews (what would run, a rough cost; no AI). Needs the user's permission in MCP access. Proposes a change for review; nothing changes until they accept it.",
+        "Spends the user's AI credit and can take minutes. Without `confirm: true` it only previews (what would run, a rough cost; no AI). Needs the user's permission in MCP access. Proposes a change for review; nothing changes until they accept it." + AUTO_ACCEPT_NOTE,
       inputSchema: {
         text: z.string().max(MAX_CONTENT_CHARS).optional().describe(`The content, Markdown or plain text (at most ${MAX_CONTENT_CHARS.toLocaleString("en-US")} characters).`),
         shareLinks: z.array(z.string().max(300)).max(10).optional().describe("ChatGPT share links instead of `text`; turns a branch shares with its parent are kept once."),
@@ -219,7 +221,13 @@ async function runImport(deps: IngestToolDeps, args: ImportArgs, signal: AbortSi
         title: cut(`${name ?? "MCP"}: Import (${mode})`, 200).text,
         metadata: { ...prepared.proposal.metadata, createdBy: "mcp", task: "import_content", ...(name ? { provider: name } : {}) },
       };
-      return { set, warnings: [...notices, ...prepared.notices, ...conflict], extra: { mode, ...(targetShape ? { target: targetShape } : {}), economy, characters: text.length, ...(result.choices.length ? { needsYourCall: result.choices } : {}) } };
+      return {
+        set,
+        warnings: [...notices, ...prepared.notices, ...conflict],
+        extra: { mode, ...(targetShape ? { target: targetShape } : {}), economy, characters: text.length, ...(result.choices.length ? { needsYourCall: result.choices } : {}) },
+        // A "Needs your call" choice is the user's to make: the import waits for review even with auto-accept on.
+        ...(result.choices.length ? { holdForReview: true } : {}),
+      };
     });
   } catch (err) {
     if (err instanceof NothingToImport) {
