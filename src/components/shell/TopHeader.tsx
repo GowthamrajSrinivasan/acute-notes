@@ -14,6 +14,7 @@ import type { DocumentHome, NoteMode } from "@/domain/types";
 import { CanvasExportDialog } from "@/export/CanvasExportDialog";
 import { AIConnectionsDialog } from "./AIConnectionsDialog";
 import { McpAccessDialog } from "./McpAccessDialog";
+import { SettingsDialog } from "./SettingsDialog";
 import { AskAIButton, CanvasToolbar, useCanvasMenuItems } from "./CanvasToolbar";
 
 interface TopHeaderProps {
@@ -66,6 +67,7 @@ export const TopHeader = memo(function TopHeader({
   workspaceId,
 }: TopHeaderProps) {
   const [menu, setMenu] = useState<OpenMenu | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [aiSettingsOpen, setAiSettingsOpen] = useState(false);
   const [mcpOpen, setMcpOpen] = useState(false);
   const aiMode = useAIMode();
@@ -116,6 +118,7 @@ export const TopHeader = memo(function TopHeader({
               label: "More",
               anchor: el.getBoundingClientRect(),
               items: [
+                { label: "Settings", onSelect: () => setSettingsOpen(true) },
                 ...(aiFeature ? [{ label: "AI settings", onSelect: () => setAiSettingsOpen(true) }] : []),
                 ...(mcpFeature ? [{ label: "MCP access", onSelect: () => setMcpOpen(true) }] : []),
                 ...(aiMode === "on"
@@ -138,6 +141,7 @@ export const TopHeader = memo(function TopHeader({
       </div>
       {menu && <RowMenu menu={menu} onClose={() => setMenu(null)} />}
       {canvasMenu.errorDialog}
+      {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
       {aiFeature && aiSettingsOpen && <AIConnectionsDialog onClose={() => setAiSettingsOpen(false)} />}
       {mcpFeature && mcpOpen && <McpAccessDialog workspaceId={workspaceId} workspaceName={workspaceName} onClose={() => setMcpOpen(false)} />}
       {exportHome && <CanvasExportDialog home={exportHome} canvasTitle={canvasTitle} onClose={() => setExportHome(null)} />}

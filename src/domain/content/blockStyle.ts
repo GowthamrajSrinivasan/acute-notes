@@ -37,16 +37,34 @@ export interface BlockStyle {
 /** Excalidraw's text size steps. */
 export const FONT_SIZES = { S: 16, M: 20, L: 28, XL: 36 } as const;
 
-/** Style of a new text item (T tool / double-click): matches Excalidraw's default text. */
+/** The font notes start with: Inter, a typeface made for reading on screens. The user can pick another (Settings → Default font). */
+export const DEFAULT_BLOCK_FONT: BlockFontId = "inter";
+
+let defaultFontSource: () => BlockFontId = () => DEFAULT_BLOCK_FONT;
+
+/** The font new text items, cards and AI results get (the setting registers itself, see `state/uiPrefs.ts`). */
+export function defaultBlockFont(): BlockFontId {
+  const font = defaultFontSource();
+  return BLOCK_FONT_IDS.includes(font) ? font : DEFAULT_BLOCK_FONT;
+}
+
+export function setDefaultFontSource(next: () => BlockFontId): void {
+  defaultFontSource = next;
+}
+
+/** Base style of a new text item (T tool / double-click / paste); `newTextItemStyle` adds the chosen default font. */
 export const TEXT_ITEM_STYLE: BlockStyle = {
   frame: "none",
-  fontFamily: "excalifont",
+  fontFamily: DEFAULT_BLOCK_FONT,
   fontSize: FONT_SIZES.M,
   textAlign: "left",
   autoWidth: true,
 };
 
-/** Style of blocks created before styles existed, and of new card blocks. */
+/**
+ * Style of blocks created before styles existed (the fallback for a stored style, so it never changes), and the base of
+ * new card blocks (`newCardStyle` adds the chosen default font).
+ */
 export const CARD_STYLE: BlockStyle = {
   frame: "card",
   fontFamily: "inter",
@@ -54,6 +72,16 @@ export const CARD_STYLE: BlockStyle = {
   textAlign: "left",
   autoWidth: false,
 };
+
+/** Style of a new text item, in the default font. */
+export function newTextItemStyle(): BlockStyle {
+  return { ...TEXT_ITEM_STYLE, fontFamily: defaultBlockFont() };
+}
+
+/** Style of a new card block, in the default font. */
+export function newCardStyle(): BlockStyle {
+  return { ...CARD_STYLE, fontFamily: defaultBlockFont() };
+}
 
 const ALIGNS: readonly BlockTextAlign[] = ["left", "center", "right"];
 

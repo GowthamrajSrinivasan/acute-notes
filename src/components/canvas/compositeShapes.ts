@@ -15,6 +15,8 @@ import {
   type CompositeStyle,
 } from "@/domain/canvas/compositeShapes";
 import { randomId } from "@/domain/ids";
+import { defaultBlockFont } from "@/domain/content/blockStyle";
+import { nativeFontOf } from "@/components/blocks/blockFonts";
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -68,7 +70,7 @@ export function createCompositeShapeElements(kind: CompositeShapeKind, options: 
     roundness: null,
     groupIds: [randomId()],
     customData: { ...options.customData, acuteShape: kind, acuteShapeStyle: style },
-    ...(options.label ? { label: { text: options.label, strokeColor: style.strokeColor } } : {}),
+    ...(options.label ? { label: { text: options.label, strokeColor: style.strokeColor, fontFamily: nativeFontOf(defaultBlockFont()) } } : {}),
   };
   const [host, ...label] = convertToExcalidrawElements([skeleton] as never, { regenerateIds: false }) as unknown as ExcalidrawElement[];
   // The parts are what the normalizer draws for a host that has none, so a new shape and a pasted one are drawn alike.

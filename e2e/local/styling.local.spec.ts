@@ -1,6 +1,6 @@
 /**
- * Response styling for AI-generated objects (AI settings), table paste and
- * cell alignment, and the toolbar's architecture arrow.
+ * Response styling for AI-generated objects (AI settings), the default font
+ * (Settings), table paste and cell alignment, and the toolbar's architecture arrow.
  */
 import { expect, test, type Page } from "@playwright/test";
 import { acceptProposal, blocks, documentOf, elements, openAISettings, openApp, select } from "../helpers";
@@ -88,9 +88,9 @@ test("a title font chosen from Other joins the shown fonts and styles new AI tit
   await settings.getByRole("menu", { name: "Other fonts" }).getByRole("menuitem", { name: "Virgil" }).click();
   // Shown now (in the last place), and what it replaced moved to Other.
   await expect(fonts.locator("label.active")).toHaveText("Virgil");
-  await expect(fonts.getByText("Excalifont")).toHaveCount(0);
+  await expect(fonts.getByText("Lilita One")).toHaveCount(0);
   await settings.getByRole("button", { name: "Other" }).click();
-  await expect(settings.getByRole("menuitem", { name: "Excalifont" })).toBeVisible();
+  await expect(settings.getByRole("menuitem", { name: "Lilita One" })).toBeVisible();
   await expect(settings.getByRole("menuitem", { name: "Virgil" })).toHaveCount(0);
   // Escape closes the menu, not the dialog.
   await page.keyboard.press("Escape");
@@ -103,6 +103,52 @@ test("a title font chosen from Other joins the shown fonts and styles new AI tit
   expect(doc!.snapshot[0]!.content).toEqual([{ type: "text", text: "Retry policy", styles: { fontFamily: "virgil" } }]);
   // Only the title: the body keeps the card's font.
   expect(JSON.stringify(doc!.snapshot[1]!.content)).not.toContain("fontFamily");
+});
+
+type Dev = { __acuteDev: { api: { getAppState(): { currentItemFontFamily: number }; getSceneElements(): { id: string; customData?: { acute?: { style?: { fontFamily?: string } } } }[] } } };
+const currentNativeFont = (page: Page) => page.evaluate(() => (window as unknown as Dev).__acuteDev.api.getAppState().currentItemFontFamily);
+
+/** A text item started with Excalidraw's text tool on empty canvas (at `at`, a fraction of the canvas); returns its stored font. */
+async function newTextItemFont(page: Page, at: { x: number; y: number }): Promise<string | undefined> {
+  const before = new Set((await scene(page)).map((e) => e.id));
+  await page.evaluate(() => document.querySelector<HTMLElement>(".excalidraw")?.focus());
+  await page.keyboard.press("t");
+  const box = (await page.locator(".excalidraw canvas.interactive").boundingBox())!;
+  await page.mouse.click(box.x + box.width * at.x, box.y + box.height * at.y);
+  await expect.poll(async () => (await scene(page)).filter((e) => !before.has(e.id) && e.type === "embeddable").length).toBe(1);
+  const id = (await scene(page)).find((e) => !before.has(e.id) && e.type === "embeddable")!.id;
+  // The style is set when the item is created (an item left empty is removed when editing stops).
+  const font = await page.evaluate((elId) => (window as unknown as Dev).__acuteDev.api.getSceneElements().find((e) => e.id === elId)?.customData?.acute?.style?.fontFamily, id);
+  await page.keyboard.press("Escape");
+  return font;
+}
+
+test("new text is in Inter by default; Settings → Default font changes what new text gets", async ({ page }) => {
+  // Excalidraw's own text (shape and arrow labels) starts in Nunito, its "Normal" font, not the hand-drawn one.
+  await expect.poll(() => currentNativeFont(page)).toBe(6);
+  expect(await newTextItemFont(page, { x: 0.55, y: 0.35 })).toBe("inter");
+
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
+  const settings = page.getByRole("dialog", { name: "Settings" });
+  const fonts = settings.getByRole("radiogroup", { name: "Default font" });
+  await expect(fonts.locator("label.active")).toHaveText("Inter");
+  // Excalidraw's hand-drawn font is not among the shown choices.
+  await expect(fonts.getByText("Excalifont")).toHaveCount(0);
+  await settings.getByRole("button", { name: "Other" }).click();
+  await settings.getByRole("menu", { name: "Other fonts" }).getByRole("menuitem", { name: "Comic Shanns" }).click();
+  await expect(fonts.locator("label.active")).toHaveText("Comic Shanns");
+  await expect.poll(() => currentNativeFont(page)).toBe(8);
+  await page.keyboard.press("Escape");
+  await expect(settings).toHaveCount(0);
+  expect(await newTextItemFont(page, { x: 0.55, y: 0.7 })).toBe("comic");
+
+  // Reset returns to Inter (and Nunito for Excalidraw's text).
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
+  await page.getByRole("dialog", { name: "Settings" }).getByRole("button", { name: "Reset to Inter" }).click();
+  await expect(page.getByRole("dialog", { name: "Settings" }).getByRole("radiogroup", { name: "Default font" }).locator("label.active")).toHaveText("Inter");
+  await expect.poll(() => currentNativeFont(page)).toBe(6);
 });
 
 async function newTable(page: Page): Promise<{ elementId: string; documentId: string }> {

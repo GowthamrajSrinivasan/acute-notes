@@ -18,7 +18,8 @@ import { NODE_KIND_STYLES } from "@/domain/canvas/nodeKindStyle";
 import { fingerprintContent, fingerprintShape } from "@/ai/content/fingerprint";
 import { fingerprintOf, labelsByContainer, objectContent } from "@/ai/reconcile/objects";
 import { getDocumentStore } from "@/state/documents";
-import { CARD_STYLE, TEXT_ITEM_STYLE, type BlockStyle } from "@/domain/content/blockStyle";
+import { defaultBlockFont, newCardStyle, newTextItemStyle, type BlockStyle } from "@/domain/content/blockStyle";
+import { nativeFontFamilies, nativeFontOf } from "@/components/blocks/blockFonts";
 import { randomId } from "@/domain/ids";
 import { createPage } from "@/domain/pages/pageCommands";
 import type { AIMetadata, DocumentHome, ObjectMetadata, SourceRef } from "@/domain/types";
@@ -79,8 +80,11 @@ export function liveFingerprints(api: ExcalidrawImperativeAPI): (id: string) => 
   };
 }
 
-/** Excalidraw's default label font (the one skeleton labels get), with its CJK fallback, at its default size. */
-const LABEL_FONT = "20px Excalifont, Xiaolai";
+/**
+ * The font the writer's labels are drawn in (the default font's Excalidraw twin, see `nativeFontOf`; Excalifont comes
+ * with its CJK fallback) at Excalidraw's default size.
+ */
+const labelFont = () => `20px ${nativeFontFamilies(nativeFontOf(defaultBlockFont()))}`;
 
 const hasFonts = () => typeof document !== "undefined" && !!document.fonts;
 
@@ -100,20 +104,20 @@ function labelText(set: ChangeSet): string {
 
 /** Starts loading the label font's common subset (on canvas open, well before any change set is written). */
 export function preloadLabelFont(): void {
-  if (hasFonts()) void document.fonts.load(LABEL_FONT).catch(() => undefined);
+  if (hasFonts()) void document.fonts.load(labelFont()).catch(() => undefined);
 }
 
 /** Whether the font `set`'s labels are drawn in is loaded, so they can be written now and measure true. */
 export function labelFontsReady(set: ChangeSet): boolean {
   const text = labelText(set);
-  return !text || !hasFonts() || document.fonts.check(LABEL_FONT, text);
+  return !text || !hasFonts() || document.fonts.check(labelFont(), text);
 }
 
 /** Loads the font `set`'s labels are drawn in. Never rejects. */
 export function loadLabelFonts(set: ChangeSet): Promise<void> {
   const text = labelText(set);
   if (!text || !hasFonts()) return Promise.resolve();
-  return document.fonts.load(LABEL_FONT, text).then(
+  return document.fonts.load(labelFont(), text).then(
     () => undefined,
     () => undefined,
   );
@@ -190,7 +194,7 @@ function writeChanges(api: ExcalidrawImperativeAPI, home: DocumentHome, set: Cha
     if (c.kind === "create_block") {
       // Aligned text (a centred title) keeps its box's width; a card follows its content's height until resized (F42).
       const base: BlockStyle =
-        c.frame === "none" ? { ...TEXT_ITEM_STYLE, ...(c.textAlign ? { textAlign: c.textAlign, autoWidth: false } : {}) } : { ...CARD_STYLE, autoHeight: true };
+        c.frame === "none" ? { ...newTextItemStyle(), ...(c.textAlign ? { textAlign: c.textAlign, autoWidth: false } : {}) } : { ...newCardStyle(), autoHeight: true };
       const style: BlockStyle = { ...base, ...(c.fontSize ? { fontSize: c.fontSize } : {}) };
       const el = createBlockElement(home, c.blockType, {
         box: c.box,
@@ -237,7 +241,7 @@ function writeChanges(api: ExcalidrawImperativeAPI, home: DocumentHome, set: Cha
         customData: c.backdrop ? { acuteMeta: metadata, acuteBackdrop: true } : nodeCustomData({ acuteMeta }, c),
         // A sub-topic's backdrop: a soft dashed outline with rounded corners, filled with nothing, behind what it groups.
         ...(c.backdrop ? { strokeColor: "#adb5bd", strokeStyle: "dashed", strokeWidth: 1, roundness: { type: 3 } } : {}),
-        ...(c.label ? { label: { text: c.label } } : {}),
+        ...(c.label ? { label: { text: c.label, fontFamily: nativeFontOf(defaultBlockFont()) } } : {}),
       };
       add(convertToExcalidrawElements([skeleton] as never, { regenerateIds: false }) as unknown as ExcalidrawElement[]);
     } else if (c.kind === "create_page") {
@@ -363,7 +367,7 @@ function writeChanges(api: ExcalidrawImperativeAPI, home: DocumentHome, set: Cha
       strokeStyle: style.strokeStyle,
       endArrowhead: style.endArrowhead,
       customData: fields.customData,
-      ...(labelText ? { label: { text: labelText, fontSize: 16 } } : {}),
+      ...(labelText ? { label: { text: labelText, fontSize: 16, fontFamily: nativeFontOf(defaultBlockFont()) } } : {}),
     };
     const [arrow, ...label] = convertToExcalidrawElements([skeleton] as never, { regenerateIds: false }) as unknown as Mutable<ExcalidrawElement>[];
     Object.assign(arrow!, fields);
@@ -512,7 +516,7 @@ function writeChanges(api: ExcalidrawImperativeAPI, home: DocumentHome, set: Cha
       // A label for an arrow that had none: bound to it, at the middle of its path.
       const points = (arrow as unknown as { points: readonly (readonly [number, number])[] }).points ?? [[0, 0]];
       const mid = points[Math.floor(points.length / 2)] ?? [0, 0];
-      const [label] = convertToExcalidrawElements([{ type: "text", x: arrow.x + mid[0], y: arrow.y + mid[1], text: c.label, fontSize: 16 }] as never, { regenerateIds: true }) as unknown as Mutable<ExcalidrawElement>[];
+      const [label] = convertToExcalidrawElements([{ type: "text", x: arrow.x + mid[0], y: arrow.y + mid[1], text: c.label, fontSize: 16, fontFamily: nativeFontOf(defaultBlockFont()) }] as never, { regenerateIds: true }) as unknown as Mutable<ExcalidrawElement>[];
       Object.assign(label!, { containerId: arrow.id, textAlign: "center", verticalAlign: "middle" });
       add([label!]);
       const latest = replaced.get(arrow.id)!;

@@ -5,7 +5,8 @@ vi.mock("@excalidraw/excalidraw", () => ({
   CaptureUpdateAction: { NEVER: "NEVER", IMMEDIATELY: "IMMEDIATELY" },
   newElementWith: (el: object, patch: object) => ({ ...el, ...patch }),
   restoreElements: (els: unknown[]) => els,
-  convertToExcalidrawElements: (els: unknown[]) => els,
+  // Skeletons pass through as elements (with the group list the writer's later steps read).
+  convertToExcalidrawElements: (els: object[]) => els.map((el) => ({ groupIds: [], ...el })),
 }));
 import type { ChangeSet, ProposedChange } from "@/ai/changes/changeSet";
 import { getNodeLens, getNodeProject, getNodeSemantics, withNodeLens, withNodeProject, withNodeSemantics } from "@/domain/canvas/diagram";
@@ -38,6 +39,14 @@ function run(elements: unknown[], change: ProposedChange) {
 
 const patch = (target: string, semantics: Record<string, unknown>): ProposedChange => ({ kind: "update_node", target, semantics: semantics as never });
 const byId = (scene: Record<string, unknown>[], id: string) => scene.find((e) => e.id === id) as ReturnType<typeof shape>;
+
+describe("labels the writer draws with Excalidraw", () => {
+  it("use the default font's Excalidraw twin (Nunito for Inter), not the hand-drawn font", () => {
+    const create: ProposedChange = { kind: "create_shape", key: "n1", shape: "rectangle", label: "Gateway", box: { x: 0, y: 0, width: 160, height: 80 } };
+    const [el] = run([], create) as { label?: { text: string; fontFamily?: number } }[];
+    expect(el!.label).toMatchObject({ text: "Gateway", fontFamily: 6 });
+  });
+});
 
 describe("update_node in the writer", () => {
   it("merges a patch, keeping Lens fields and other project fields", () => {

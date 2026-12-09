@@ -31,23 +31,49 @@ const CONNECTORS: { value: ConnectorStyle; label: string }[] = [
   { value: "straight", label: "Straight" },
 ];
 
-/** Fonts that read well as titles, shown as choices; the rest are under "Other". */
-const TITLE_FONTS: readonly string[] = ["default", "inter", "nunito", "lilita", "excalifont"];
+/** Fonts that read well as titles, shown as choices; the rest (Excalidraw's hand-drawn and code fonts) are under "Other". */
+const TITLE_FONTS: readonly string[] = ["default", "inter", "nunito", "lilita"];
 const fontLabel = (id: string) => (id === "default" ? "Default" : (BLOCK_FONTS.find((f) => f.id === id)?.label ?? id));
 
 /**
- * The shown fonts: the title fonts, except that a font chosen from "Other" takes the last place,
+ * The shown fonts: `shown`, except that a font chosen from "Other" takes the last place,
  * so the choice is always visible (and the font it replaces moves to "Other").
  */
-export function visibleTitleFonts(selected: string): string[] {
-  return TITLE_FONTS.includes(selected) ? [...TITLE_FONTS] : [...TITLE_FONTS.slice(0, -1), selected];
+export function visibleFonts(shown: readonly string[], selected: string): string[] {
+  return shown.includes(selected) ? [...shown] : [...shown.slice(0, -1), selected];
 }
 
-function FontChoices({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+export function visibleTitleFonts(selected: string): string[] {
+  return visibleFonts(TITLE_FONTS, selected);
+}
+
+/** Font chips, each drawn in its own font, with the rest under "Other" (Response styling, Settings → Default font). */
+export function FontChoices({
+  label,
+  name,
+  shown,
+  choices,
+  value,
+  onChange,
+  defaultTitle,
+}: {
+  /** Accessible name of the radio group. */
+  label: string;
+  /** Radio input name. */
+  name: string;
+  /** Font ids shown as chips (see `visibleFonts`). */
+  shown: readonly string[];
+  /** Every font id that can be chosen, in menu order. */
+  choices: readonly string[];
+  value: string;
+  onChange: (value: string) => void;
+  /** Tooltip of the "default" choice, when offered. */
+  defaultTitle?: string;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const visible = visibleTitleFonts(value);
-  const others = ["default", ...BLOCK_FONTS.map((f) => f.id)].filter((id) => !visible.includes(id));
+  const visible = visibleFonts(shown, value);
+  const others = choices.filter((id) => !visible.includes(id));
 
   useEffect(() => {
     if (!open) return;
@@ -73,10 +99,10 @@ function FontChoices({ value, onChange }: { value: string; onChange: (value: str
   const preview = (id: string) => (id === "default" ? undefined : { fontFamily: fontCss(id as BlockFontId) });
   return (
     <div className="acute-style-fonts" ref={ref}>
-      <div className="acute-ai-mode" role="radiogroup" aria-label="Title font">
+      <div className="acute-ai-mode" role="radiogroup" aria-label={label}>
         {visible.map((id) => (
-          <label key={id} className={value === id ? "active" : ""} style={preview(id)} title={id === "default" ? "The item's own font" : fontLabel(id)}>
-            <input type="radio" name="acute-style-title-font" checked={value === id} onChange={() => onChange(id)} />
+          <label key={id} className={value === id ? "active" : ""} style={preview(id)} title={id === "default" ? defaultTitle : fontLabel(id)}>
+            <input type="radio" name={name} checked={value === id} onChange={() => onChange(id)} />
             {fontLabel(id)}
           </label>
         ))}
@@ -133,12 +159,14 @@ function Swatches({
 
 export function ResponseStyleSettings() {
   const style = useUiPref("aiStyle");
+  const defaultFont = useUiPref("defaultFont");
   const set = (patch: Partial<ResponseStyle>) => setUiPref("aiStyle", { ...style, ...patch });
   const isDefault = (Object.keys(DEFAULT_RESPONSE_STYLE) as (keyof ResponseStyle)[]).every((k) => style[k] === DEFAULT_RESPONSE_STYLE[k]);
 
   const titleBg = style.titleBackground === "default" ? undefined : BACKGROUND_PALETTE[style.titleBackground];
   const titleFg = style.titleColor === "default" ? undefined : TEXT_PALETTE[style.titleColor];
-  const titleFont = style.titleFont === "default" ? undefined : fontCss(style.titleFont as BlockFontId);
+  // "Default" titles are in the card's own font: the default font, for new cards.
+  const titleFont = fontCss((style.titleFont === "default" ? defaultFont : style.titleFont) as BlockFontId);
 
   return (
     <section className="acute-style-settings acute-ai-settings__mode" aria-labelledby="acute-style-settings-title">
@@ -181,7 +209,15 @@ export function ResponseStyleSettings() {
           onChange={(titleColor) => set({ titleColor })}
         />
         <span>Title font</span>
-        <FontChoices value={style.titleFont} onChange={(titleFont) => set({ titleFont })} />
+        <FontChoices
+          label="Title font"
+          name="acute-style-title-font"
+          shown={TITLE_FONTS}
+          choices={["default", ...BLOCK_FONTS.map((f) => f.id)]}
+          value={style.titleFont}
+          onChange={(titleFont) => set({ titleFont })}
+          defaultTitle={`The item's own font (new items use the default font, ${fontLabel(defaultFont)}: ⋮ → Settings)`}
+        />
         <span>Card background</span>
         <Swatches
           name="Card background"

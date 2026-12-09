@@ -7,6 +7,8 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 :root {
+  /* The app's UI font: Inter, the same self-hosted face as notes (see app/layout.tsx). */
+  --acute-ui-font: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --acute-bg: #ffffff;
   --acute-surface: #ffffff;
   --acute-surface-muted: #f5f5f7;
@@ -72,8 +74,24 @@ body {
   overflow: hidden;
   background: var(--acute-bg);
   color: var(--acute-text);
-  font-family: "Assistant", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--acute-ui-font);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Excalidraw's toolbar, panels, menus, dialogs and tooltips in the app's UI font, not its own (Assistant). */
+:root .excalidraw,
+:root .excalidraw-tooltip {
+  --ui-font: var(--acute-ui-font);
+}
+
+/* BlockNote's menus and toolbars (slash menu, formatting toolbar…) render in their own root outside the note: UI font, not the note's. */
+:root .bn-root:not(.bn-container) {
+  --bn-font-family: var(--acute-ui-font);
+}
+
+/* Renaming a frame: Excalidraw sets Assistant inline on its input (the shown name inherits the UI font). */
+.excalidraw [id*="-frame-name-"] input {
+  font-family: var(--acute-ui-font) !important;
 }
 
 /* No browser pinch-zoom on touchscreens: the canvas zooms itself (see PinchZoomGuard). */
@@ -240,7 +258,7 @@ html {
   overflow: hidden;
   color: var(--block-text);
   /* Font, size and alignment come from the item's style (see blockFonts.ts). */
-  font-family: var(--acute-block-font, "Inter", system-ui, sans-serif);
+  font-family: var(--acute-block-font, "Inter Variable", "Inter", system-ui, sans-serif);
   font-size: var(--acute-block-size, 14px);
   line-height: 1.5;
   text-align: var(--acute-block-align, left);
@@ -302,7 +320,7 @@ html {
 .acute-block .bn-container[data-color-scheme] {
   --bn-colors-editor-background: transparent;
   --bn-colors-editor-text: var(--block-text);
-  --bn-font-family: var(--acute-block-font, "Inter", system-ui, sans-serif);
+  --bn-font-family: var(--acute-block-font, "Inter Variable", "Inter", system-ui, sans-serif);
 }
 .acute-block .bn-inline-content {
   text-align: inherit;
@@ -1489,7 +1507,7 @@ html {
 
 /* ---- Page previews on the canvas (F09) ---------------------------------- */
 .acute-page {
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: "Inter Variable", "Inter", system-ui, sans-serif;
 }
 .acute-page [data-untitled] {
   color: var(--block-muted);
@@ -1731,7 +1749,7 @@ html {
 .acute-page-panel__doc {
   /* Room below the content: clicking it continues writing at the end. */
   padding: 28px 0 30vh;
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: "Inter Variable", "Inter", system-ui, sans-serif;
 }
 .acute-page-panel[data-expanded] .acute-page-panel__doc {
   max-width: 860px;
@@ -1749,7 +1767,7 @@ html {
   border: 0;
   background: transparent;
   color: var(--acute-text);
-  font: 700 2.25rem/1.2 "Inter", system-ui, sans-serif;
+  font: 700 2.25rem/1.2 "Inter Variable", "Inter", system-ui, sans-serif;
   letter-spacing: -0.01em;
   resize: none;
   outline: none;
@@ -1767,6 +1785,7 @@ html {
 .acute-page-panel .bn-container[data-color-scheme] {
   --bn-colors-editor-background: transparent;
   --bn-colors-editor-text: var(--acute-text);
+  --bn-font-family: "Inter Variable", "Inter", system-ui, sans-serif;
 }
 .acute-page-panel .bn-editor {
   padding-inline: 54px;
@@ -2657,6 +2676,38 @@ select.acute-input {
 .acute-style-fonts__menu button:focus-visible {
   background: var(--acute-accent-soft);
   outline: none;
+}
+
+/* ---- ⋮ → Settings (SettingsDialog.tsx) ---------------------------------- */
+.acute-settings {
+  width: min(560px, calc(100vw - 32px));
+}
+/* Short enough not to scroll: the "Other" font menu may hang below the dialog instead of being cut off. */
+.acute-settings,
+.acute-settings .acute-ai-settings__body {
+  overflow: visible;
+}
+.acute-settings__section {
+  display: grid;
+  gap: 12px;
+}
+.acute-settings__sample {
+  padding: 14px 16px;
+  border: 1px solid var(--acute-border);
+  border-radius: 10px;
+  background: var(--acute-surface);
+  color: var(--acute-text);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.acute-settings__sample-title {
+  margin-bottom: 4px;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.acute-settings__sample p {
+  margin: 0;
 }
 .acute-style-swatches {
   display: flex;
@@ -5207,7 +5258,7 @@ main:has(.acute-review[aria-label="Dense blocks"]) .acute-review[aria-label="AI 
 }
 .acute-lens-node__label,
 .acute-lens-node__kind {
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: "Inter Variable", "Inter", system-ui, sans-serif;
   pointer-events: none;
   user-select: none;
 }
@@ -5228,7 +5279,7 @@ main:has(.acute-review[aria-label="Dense blocks"]) .acute-review[aria-label="AI 
   stroke-width: 1.5;
 }
 .acute-lens-edge__label {
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: "Inter Variable", "Inter", system-ui, sans-serif;
   font-size: 10px;
   fill: var(--acute-text-muted);
 }
@@ -5958,7 +6009,7 @@ main:has(.acute-review[aria-label="Dense blocks"]) .acute-review[aria-label="AI 
   stroke-width: 1;
 }
 .acute-lens-lane__title {
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: "Inter Variable", "Inter", system-ui, sans-serif;
   font-size: 11px;
   font-weight: 600;
   fill: var(--acute-text-muted);
@@ -5968,7 +6019,7 @@ main:has(.acute-review[aria-label="Dense blocks"]) .acute-review[aria-label="AI 
 }
 .acute-lens-node__summary,
 .acute-lens-node__badge {
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: "Inter Variable", "Inter", system-ui, sans-serif;
   pointer-events: none;
   user-select: none;
   fill: var(--acute-text-muted);

@@ -110,6 +110,8 @@ import { NativeTextTakeover } from "./textTool";
 import { VisualizeToolButton } from "./VisualizeToolButton";
 import { FindOverlay } from "@/search/FindOverlay";
 import { scaleInlineFontSizeStored, scaleSize } from "@/state/inlineStyles";
+import { useUiPref } from "@/state/uiPrefs";
+import { fontCss, nativeFontFamilies, nativeFontOf } from "@/components/blocks/blockFonts";
 import { canvasPath } from "@/workspaces/paths";
 
 // Image export (html-to-image + the offscreen renderer) loads when the dialog first opens.
@@ -293,6 +295,18 @@ function SessionCanvas({
     },
     [session, excalidrawHistory],
   );
+
+  // Labels typed on shapes and arrows use the default font's Excalidraw twin (Nunito for Inter), never the hand-drawn font.
+  const defaultFont = useUiPref("defaultFont");
+  useEffect(() => {
+    api?.updateScene({ appState: { currentItemFontFamily: nativeFontOf(defaultFont) as AppState["currentItemFontFamily"] }, captureUpdate: CaptureUpdateAction.NEVER });
+  }, [api, defaultFont]);
+  // Have the default font and its Excalidraw twin in before the first item or label: text in the default font sizes itself
+  // as it is typed, and Excalidraw fits a label to its shape once, as it is written (both fonts load only on first use).
+  useEffect(() => {
+    void document.fonts?.load(`16px ${fontCss(defaultFont)}`).catch(() => undefined);
+    void document.fonts?.load(`20px ${nativeFontFamilies(nativeFontOf(defaultFont))}`).catch(() => undefined);
+  }, [defaultFont]);
 
   // onChange fires on every scene/appState update (incl. pointer moves):
   // keep it O(1)-ish and never set React state here.

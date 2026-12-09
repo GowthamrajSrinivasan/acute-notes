@@ -10,29 +10,43 @@
  *
  * The native editor is discarded (Escape on an empty text deletes it, leaving no
  * history) and a frameless Acute text item is created at the same point,
- * inheriting Excalidraw's current font, size, alignment and colour.
+ * inheriting Excalidraw's current size, alignment and colour, and its font unless
+ * that is only the stand-in for the default font (see `newTextStyleFromTool`).
  */
 import type { ExcalidrawTextElement } from "@excalidraw/excalidraw/element/types";
 import type { AppState, ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import type { DocumentHome } from "@/domain/types";
-import { fontFromExcalidraw } from "@/components/blocks/blockFonts";
-import { TEXT_ITEM_STYLE, type BlockStyle, type BlockTextAlign } from "@/domain/content/blockStyle";
+import { fontFromExcalidraw, nativeFontOf } from "@/components/blocks/blockFonts";
+import { defaultBlockFont, newTextItemStyle, type BlockStyle, type BlockTextAlign } from "@/domain/content/blockStyle";
 import { insertRichBlock } from "./richBlocks";
 
 /** Excalidraw's default ink; treated as "theme default" so it adapts to dark mode. */
 const DEFAULT_INK = new Set(["#1e1e1e", "#000000", "transparent"]);
 const MAX_WAIT_FRAMES = 10;
 
+/** The Acute style matching a native text element (its font mapped to ours; a font we don't have becomes the default font). */
 export function styleFromNative(t: ExcalidrawTextElement): BlockStyle {
+  const base = newTextItemStyle();
   const color = t.strokeColor.toLowerCase();
   const align: BlockTextAlign = t.textAlign === "center" || t.textAlign === "right" ? t.textAlign : "left";
   return {
-    ...TEXT_ITEM_STYLE,
-    fontFamily: fontFromExcalidraw(t.fontFamily) ?? TEXT_ITEM_STYLE.fontFamily,
-    fontSize: t.fontSize || TEXT_ITEM_STYLE.fontSize,
+    ...base,
+    fontFamily: fontFromExcalidraw(t.fontFamily) ?? base.fontFamily,
+    fontSize: t.fontSize || base.fontSize,
     textAlign: align,
     ...(DEFAULT_INK.has(color) ? {} : { textColor: t.strokeColor }),
   };
+}
+
+/**
+ * The style of a text item started with Excalidraw's text tool. The canvas keeps Excalidraw's current font on the
+ * native twin of the default font (`nativeFontOf`, e.g. Nunito standing in for Inter): that font means "the default
+ * font". Any other font was picked in Excalidraw's panel, and is kept.
+ */
+export function newTextStyleFromTool(t: ExcalidrawTextElement): BlockStyle {
+  const style = styleFromNative(t);
+  const font = defaultBlockFont();
+  return t.fontFamily === nativeFontOf(font) ? { ...style, fontFamily: font } : style;
 }
 
 export class NativeTextTakeover {
@@ -48,7 +62,7 @@ export class NativeTextTakeover {
     if (text.containerId || text.originalText || text.text || this.handlingId === text.id) return;
 
     this.handlingId = text.id;
-    const style = styleFromNative(text);
+    const style = newTextStyleFromTool(text);
     const at = { x: text.x, y: text.y };
     const keepTool = appState.activeTool.locked;
 

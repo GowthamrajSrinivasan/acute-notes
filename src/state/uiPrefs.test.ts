@@ -88,6 +88,21 @@ describe("the View preference (Cards)", () => {
     expect((await load()).getUiPref("newCanvasNoteMode")).toBe("manual");
   });
 
+  it("remembers the default font (Inter until changed; an unknown stored font is ignored) and new items follow it", async () => {
+    const first = await load();
+    expect(first.getUiPref("defaultFont")).toBe("inter");
+    first.setUiPref("defaultFont", "nunito");
+    await new Promise((r) => setTimeout(r, 0));
+    const reloaded = await load();
+    expect(reloaded.getUiPref("defaultFont")).toBe("nunito");
+    // The same module instance uiPrefs registered its source with.
+    const { newCardStyle, newTextItemStyle } = await import("@/domain/content/blockStyle");
+    expect(newTextItemStyle().fontFamily).toBe("nunito");
+    expect(newCardStyle().fontFamily).toBe("nunito");
+    meta.set("ui.prefs", { defaultFont: "papyrus" });
+    expect((await load()).getUiPref("defaultFont")).toBe("inter");
+  });
+
   it("falls back to Compact when the flag is off: a stored cards reads as compact, and cards can't be set", async () => {
     meta.set("ui.prefs", { blockDisplay: "cards" });
     vi.stubEnv("NEXT_PUBLIC_OPENUI_CANVAS", "off");

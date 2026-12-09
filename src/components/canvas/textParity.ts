@@ -12,7 +12,7 @@ import { BLOCK_FONTS } from "@/components/blocks/blockFonts";
 import { EDIT_LINK_EVENT, selectedBlockStore } from "@/components/properties/selectedBlockStore";
 import { createTextFormatter } from "@/components/properties/textFormatting";
 import { getEmbedRef } from "@/domain/canvas/adapter";
-import { TEXT_ITEM_STYLE, type BlockStyle } from "@/domain/content/blockStyle";
+import { newTextItemStyle, type BlockStyle } from "@/domain/content/blockStyle";
 import { insertRichBlock, replaceElement, updateBlockStyle } from "./richBlocks";
 import { styleFromNative } from "./textTool";
 import { modKey } from "./shortcuts";
@@ -157,7 +157,7 @@ export function handleCanvasPaste(
     const content = markdownToContent(text);
     const s = api.getAppState();
     const at = pointer ?? { x: s.width / 2 / s.zoom.value - s.scrollX, y: s.height / 2 / s.zoom.value - s.scrollY };
-    const elementId = insertRichBlock(api, home, "text", { style: TEXT_ITEM_STYLE, at, content, activate: false });
+    const elementId = insertRichBlock(api, home, "text", { style: newTextItemStyle(), at, content, activate: false });
     void maybeShowVisualizeHint(elementId, text);
   });
   return false;

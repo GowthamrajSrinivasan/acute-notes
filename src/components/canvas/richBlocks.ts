@@ -10,7 +10,7 @@ import { getActiveEditor } from "@/components/blocks/activeEditors";
 import { DEFAULT_BLOCK_STROKE } from "@/components/blocks/blockColor";
 import { blockLink, getArrowRelation, getEmbedRef, keepsRelationOnCopy, pageLink, withRelation, type AcuteEmbedRef, type SceneElement } from "@/domain/canvas/adapter";
 import { lensCopyData } from "@/domain/lens/identity";
-import { CARD_STYLE, TEXT_ITEM_STYLE, type BlockStyle } from "@/domain/content/blockStyle";
+import { newCardStyle, newTextItemStyle, type BlockStyle } from "@/domain/content/blockStyle";
 import { BLOCK_SIZE, isEmptyContent, templateFor } from "@/domain/content/richContent";
 import { newId, randomId } from "@/domain/ids";
 import { roomForGrownFrame } from "@/ai/changes/frameRoom";
@@ -151,7 +151,7 @@ export function createBlockElement(
     layout?: string;
   },
 ): ExcalidrawElement {
-  const style = options.style ?? CARD_STYLE;
+  const style = options.style ?? newCardStyle();
   const frameless = style.frame === "none";
   const documentId = createBlockDocument(
     home,
@@ -195,7 +195,7 @@ export function insertRichBlock(
   blockType: RichBlockType,
   options: InsertOptions = {},
 ): string {
-  const style = options.style ?? CARD_STYLE;
+  const style = options.style ?? newCardStyle();
   const frameless = style.frame === "none";
   const point = options.at ?? viewportCenter(api);
   const size =
@@ -232,7 +232,7 @@ export function insertTextItem(
   api: ExcalidrawImperativeAPI,
   home: DocumentHome,
   at: { x: number; y: number },
-  style: BlockStyle = TEXT_ITEM_STYLE,
+  style: BlockStyle = newTextItemStyle(),
 ): string {
   // `at` is where the caret goes: centre the first line on it vertically.
   return insertRichBlock(api, home, "text", {

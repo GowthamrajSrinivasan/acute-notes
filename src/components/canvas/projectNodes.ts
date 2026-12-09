@@ -24,6 +24,8 @@ import { NODE_KIND_STYLES } from "@/domain/canvas/nodeKindStyle";
 import { PROJECT_KIND_LABELS, projectKindOf, type NodeProject, type ProjectKind } from "@/domain/canvas/nodeProject";
 import { chooseOptionPatch, nextPromotion, uniqueKey, withoutRef, withRef } from "@/domain/canvas/projectOps";
 import { randomId } from "@/domain/ids";
+import { defaultBlockFont } from "@/domain/content/blockStyle";
+import { nativeFontOf } from "@/components/blocks/blockFonts";
 import { nodeKeyFor } from "@/domain/lens/identity";
 import { laneSlot, PROJECT_NODE_SIZE } from "@/domain/project/projectChanges";
 import { replaceElement } from "./richBlocks";
@@ -123,7 +125,7 @@ export function createProjectNode(api: ExcalidrawImperativeAPI, frameId: string,
     fillStyle: "solid",
     roughness: 1,
     customData,
-    label: { text },
+    label: { text, fontFamily: nativeFontOf(defaultBlockFont()) },
   };
   const created = convertToExcalidrawElements([skeleton] as never, { regenerateIds: false }) as unknown as Mutable<ExcalidrawElement>[];
   for (const el of created) el.frameId = frameId;

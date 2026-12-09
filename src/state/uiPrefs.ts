@@ -9,6 +9,7 @@ import { DEFAULT_RESPONSE_STYLE, setResponseStyleSource, type ResponseStyle } fr
 import { DEFAULT_CLEANUP, type CleanupOptions } from "@/ai/content/cleanup";
 import { DEFAULT_UPDATE_POLICY, setUpdatePolicySource, type UpdatePolicy } from "@/ai/reconcile/updatePolicy";
 import { isOpenUiCanvasEnabled } from "@/config/openui";
+import { BLOCK_FONT_IDS, DEFAULT_BLOCK_FONT, setDefaultFontSource, type BlockFontId } from "@/domain/content/blockStyle";
 import { DEFAULT_NOTE_MODE, isNoteMode } from "@/domain/noteMode";
 import type { NoteMode } from "@/domain/types";
 import { getPersistence } from "@/persistence";
@@ -58,6 +59,8 @@ export interface UiPrefs {
   /** How updates from new content treat locked and edited cards (AI settings → Update behaviour). */
   aiUpdate: UpdatePolicy;
   arrowTool: ArrowTool;
+  /** The font new text items, cards and AI results get (Settings → Default font). Existing text keeps its font. */
+  defaultFont: BlockFontId;
 }
 
 const KEY = "ui.prefs";
@@ -71,6 +74,7 @@ const DEFAULTS: UiPrefs = {
   aiCleanup: DEFAULT_CLEANUP,
   aiUpdate: DEFAULT_UPDATE_POLICY,
   arrowTool: "excalidraw",
+  defaultFont: DEFAULT_BLOCK_FONT,
 };
 
 let prefs: UiPrefs = DEFAULTS;
@@ -88,7 +92,7 @@ function ensureLoaded() {
     .meta.get<Partial<UiPrefs>>(KEY)
     .then((stored) => {
       if (stored) {
-        prefs = { ...DEFAULTS, ...stored, blockDisplay: blockDisplayOf(stored.blockDisplay ?? DEFAULTS.blockDisplay), newCanvasNoteMode: isNoteMode(stored.newCanvasNoteMode) ? stored.newCanvasNoteMode : DEFAULTS.newCanvasNoteMode, aiStyle: { ...DEFAULTS.aiStyle, ...stored.aiStyle }, aiCleanup: { ...DEFAULTS.aiCleanup, ...stored.aiCleanup }, aiUpdate: { ...DEFAULTS.aiUpdate, ...stored.aiUpdate } };
+        prefs = { ...DEFAULTS, ...stored, blockDisplay: blockDisplayOf(stored.blockDisplay ?? DEFAULTS.blockDisplay), newCanvasNoteMode: isNoteMode(stored.newCanvasNoteMode) ? stored.newCanvasNoteMode : DEFAULTS.newCanvasNoteMode, aiStyle: { ...DEFAULTS.aiStyle, ...stored.aiStyle }, aiCleanup: { ...DEFAULTS.aiCleanup, ...stored.aiCleanup }, aiUpdate: { ...DEFAULTS.aiUpdate, ...stored.aiUpdate }, defaultFont: BLOCK_FONT_IDS.includes(stored.defaultFont as BlockFontId) ? stored.defaultFont! : DEFAULTS.defaultFont };
         emit();
       }
     });
@@ -125,6 +129,12 @@ export function useUiPref<K extends keyof UiPrefs>(key: K): UiPrefs[K] {
 setUpdatePolicySource(() => {
   ensureLoaded();
   return prefs.aiUpdate;
+});
+
+// Every new text item, card and AI result gets the current default font.
+setDefaultFontSource(() => {
+  ensureLoaded();
+  return prefs.defaultFont;
 });
 
 // Every AI proposal is styled with the current preference.

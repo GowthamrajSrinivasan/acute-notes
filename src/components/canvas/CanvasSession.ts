@@ -26,6 +26,8 @@ import { canvasDocId } from "@/sync/docIds";
 import { DocumentProvider } from "@/sync/DocumentProvider";
 import { saveStatusStore } from "@/sync/saveStatus";
 import { SceneBinding } from "@/sync/sceneBinding";
+import { nativeFontOf } from "@/components/blocks/blockFonts";
+import { defaultBlockFont } from "@/domain/content/blockStyle";
 
 type SceneElement = OrderedExcalidrawElement;
 type Theme = AppState["theme"];
@@ -84,6 +86,8 @@ export class CanvasSession {
       elements,
       appState: {
         theme: this.lastTheme ?? "light",
+        // Native labels in the default font's Excalidraw twin, not the hand-drawn font (kept in step by SessionCanvas).
+        currentItemFontFamily: nativeFontOf(defaultBlockFont()) as AppState["currentItemFontFamily"],
         ...(this.lastBackground ? { viewBackgroundColor: this.lastBackground } : {}),
         ...(vp ? { scrollX: vp.x, scrollY: vp.y, zoom: { value: vp.zoom as never } } : {}),
       },

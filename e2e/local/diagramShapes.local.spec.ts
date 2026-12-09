@@ -194,7 +194,11 @@ test("cylinder: insert, label, stretch, rotate, recolour, copy", async ({ page }
   // A new host shows up before the canvas has given it a group and an outline of its own (a fix-up just after the
   // change), so wait for that, not only for the host: reading it earlier is what made this step flaky under load.
   await expect.poll(async () => settled(await shapes(page), 2)).toBe(true);
+  const copied = (await selection(page)).ids;
+  expect(copied).toHaveLength(1);
   await page.keyboard.press("Control+c");
+  // Excalidraw writes the clipboard asynchronously: paste once it holds this copy (pasting sooner made this step flaky).
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText().catch(() => ""))).toContain(copied[0]);
   await page.mouse.move(900, 600);
   await page.keyboard.press("Control+v");
   await expect.poll(async () => settled(await shapes(page), 3)).toBe(true);
