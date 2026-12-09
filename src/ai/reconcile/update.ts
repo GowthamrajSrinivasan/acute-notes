@@ -868,13 +868,16 @@ async function updateOutlined(
       // Node ids as `assemble` merged them (`mergeUnitPlans`: `<prefix>u<i>_<id>`, the changed title first).
       editedSectionsKnowledge = editedKnowledge.flatMap((k, i) => (k ? [{ ...prefixKnowledge(k, `${prefix}u${i + (titleChanged ? 1 : 0)}_`), key: k.key, label: k.label }] : []));
       // U8: a section's takeaway follows it when the old one states something the section no longer says (`takeaways.ts`): the
-      // reply's own, else (an update's prompt doesn't ask for one) one small call for it.
-      for (const [i, s] of changedSections.entries()) {
-        const group = previousGrouped.nodes.find((n) => n.type === "group" && n.stableKey === `${s.key}${UNIT_SECTION_SUFFIX}`);
-        const previous = group?.type === "group" ? group.content.takeaway : undefined;
-        const next = await sectionTakeaway(runtime, s, previous, replies[i]?.data, beforeText(s), sectionText(s, units), { signal, distil: !!sourceUnits });
-        if (next && next !== previous) takeaways.set(s.key, next);
-      }
+      // reply's own, else (an update's prompt doesn't ask for one) one small call for it. The sections' calls run at the same time
+      // (performance audit 2026-12-09: they ran one after another), and their answers are kept in section order, as before.
+      const sectionTakeaways = await Promise.all(
+        changedSections.map((s, i) => {
+          const group = previousGrouped.nodes.find((n) => n.type === "group" && n.stableKey === `${s.key}${UNIT_SECTION_SUFFIX}`);
+          const previous = group?.type === "group" ? group.content.takeaway : undefined;
+          return sectionTakeaway(runtime, s, previous, replies[i]?.data, beforeText(s), sectionText(s, units), { signal, distil: !!sourceUnits }).then((next) => ({ key: s.key, previous, next }));
+        }),
+      );
+      for (const { key, previous, next } of sectionTakeaways) if (next && next !== previous) takeaways.set(key, next);
     }
     // The new parts' own sections (G2.3), without that run's document-level nodes (the notes keep their own subtitle).
     let addedSections: OutlineSection[] = [];

@@ -146,6 +146,32 @@ describe("POST /api/ai/run — server-mode credential gating", () => {
   });
 });
 
+describe("POST /api/ai/run — cancellation (performance audit 2026-12-09)", () => {
+  it("hands the request's own signal to the runtime, so a cancelled run stops its model call", async () => {
+    let seen: AbortSignal | undefined;
+    vi.mocked(fakeRuntime.generate).mockImplementationOnce(async (input) => {
+      seen = input.request.signal;
+      return { text: "ok", model: "gpt-5", finishReason: "stop", usage: { provider: "copilot", model: "gpt-5" } } satisfies AIResponse;
+    });
+    const { POST } = await import("./run/route");
+    const controller = new AbortController();
+    const req = new NextRequest("http://localhost/api/ai/run", {
+      method: "POST",
+      headers: { host: "localhost", "content-type": "application/json", authorization: `Bearer ${SECRET_TOKEN}` },
+      body: JSON.stringify({ request: { prompt: "hi" } }),
+      signal: controller.signal,
+    });
+
+    const res = await POST(req);
+
+    expect(res.status).toBe(200);
+    expect(seen).toBeDefined();
+    expect(seen!.aborted).toBe(false);
+    controller.abort();
+    expect(seen!.aborted).toBe(true);
+  });
+});
+
 describe("POST /api/ai/run — error mapping", () => {
   it("maps a thrown AIError to its status and kind", async () => {
     const { AIError } = await import("@/ai/errors");

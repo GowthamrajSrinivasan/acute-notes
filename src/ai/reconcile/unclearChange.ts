@@ -17,6 +17,7 @@ import { z } from "zod";
 import { applyClaimEdits, blockPlainText, type ClaimEdit } from "@/ai/changes/claimPatch";
 import type { ChangeSet, ConflictItem, ProposedChange } from "@/ai/changes/changeSet";
 import { AIError } from "@/ai/errors";
+import { withinBudget } from "@/ai/budget";
 import type { AIRuntime } from "@/ai/runtime";
 import { getTaskRegistry, type TaskDefinition, type TaskRegistry } from "@/ai/tasks";
 import type { SceneElement } from "@/domain/canvas/adapter";
@@ -136,10 +137,11 @@ export async function resolveUnclear(set: ChangeSet, runtime: AIRuntime, scene: 
     const of = todo.slice(i, i + CHANGE_BATCH);
     batches.push({ of, input: { items: of.map((t, k) => ({ id: `u${k + 1}`, card: t.pair.card.slice(0, 600), now: t.pair.now.slice(0, 600) })) } });
   }
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), options.budgetMs ?? CHANGE_BUDGET_MS)));
   try {
-    const answers = await Promise.race([Promise.all(batches.map((b) => runtime.run<RelateChangeInput, unknown>("relate_change", b.input, { signal: options.signal }).then((r) => editsOf(r.data, b.input)))), timeout]);
+    // Out of budget: the calls still running are cancelled (`withinBudget`), never left running and billed.
+    const answers = await withinBudget(options.budgetMs ?? CHANGE_BUDGET_MS, options.signal, (signal) =>
+      Promise.all(batches.map((b) => runtime.run<RelateChangeInput, unknown>("relate_change", b.input, { signal }).then((r) => editsOf(r.data, b.input)))),
+    );
     if (!answers) return { ...unchanged, failed: true };
     const patched = new Map<number, Extract<ProposedChange, { kind: "patch_block" }>>();
     batches.forEach((b, i) =>
@@ -173,8 +175,6 @@ export async function resolveUnclear(set: ChangeSet, runtime: AIRuntime, scene: 
     if (options.signal?.aborted || (err instanceof AIError && err.kind === "cancelled")) throw err;
     console.warn("[acute-notes] Update: the unclear-change step failed; the escalations stand", err);
     return { ...unchanged, failed: true };
-  } finally {
-    clearTimeout(timer);
   }
 }
 

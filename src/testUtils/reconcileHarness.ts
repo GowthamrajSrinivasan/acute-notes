@@ -33,7 +33,7 @@ export function modelReply(req: AIRequest): AIResponse {
   return response(JSON.stringify({ version: 1, template: "architecture", nodes: [{ id: "n1", type: "shape", content: { shape: "rectangle", label: body.slice(0, 250) } }], relationships: [] }));
 }
 
-export function runtimeWith(respond: (req: AIRequest) => AIResponse) {
+export function runtimeWith(respond: (req: AIRequest) => AIResponse | Promise<AIResponse>) {
   const manager = new AIProviderManager();
   const registry = createTaskRegistry();
   registerVisualizeTasks(registry);

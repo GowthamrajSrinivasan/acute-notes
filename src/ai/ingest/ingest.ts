@@ -155,9 +155,9 @@ async function unclear(changeSet: ChangeSet | null, ports: IngestPorts, options:
  * and, for notes made with AI, each offer checked by the model (#20 Phase A), which drops those about another subject and says
  * so in a notice. Unchanged when the set is empty, the caller gives no scene, or AI settings → "Suggest updates elsewhere" is off.
  */
-async function elsewhere(changeSet: ChangeSet | null, sourceId: string, previousText: string, ports: IngestPorts, policy: UpdatePolicy, options: IngestOptions): Promise<{ changeSet: ChangeSet | null; notices: string[] }> {
+async function elsewhere(changeSet: ChangeSet | null, sourceId: string, previousText: string, ports: IngestPorts, policy: UpdatePolicy, options: IngestOptions): Promise<Elsewhere> {
   const scene = changeSet && policy.suggestElsewhere !== false ? ports.scene?.() : undefined;
-  if (!changeSet || !scene) return { changeSet, notices: [] };
+  if (!changeSet || !scene) return NOTHING_ELSEWHERE;
   // U9: the source's own text change is a changed fact too, even where a card couldn't take it cleanly.
   const sourceText = changeSet.contentSource?.text !== undefined ? { before: previousText, after: changeSet.contentSource.text } : undefined;
   const { claims, cards: scanned } = scanImpact({ set: changeSet, sourceId, ...scene, preserveLockedSections: policy.preserveLockedSections, ...(sourceText ? { sourceText } : {}) });
@@ -173,8 +173,21 @@ async function elsewhere(changeSet: ChangeSet | null, sourceId: string, previous
     const notice = relateNotice(outcome);
     if (notice) notices.push(notice);
   }
-  return { changeSet: withImpact(changeSet, assembleImpact(claims, cards, MAX_IMPACT)), notices };
+  const impact = assembleImpact(claims, cards, MAX_IMPACT);
+  return { apply: (set) => (set ? withImpact(set, impact) : set), notices };
 }
+
+/**
+ * What `elsewhere` found: the offers, added to a set with `apply` (`withImpact`, which only appends), and its notices. Kept apart from
+ * the set it read so it can run alongside `unclear` (performance audit 2026-12-09): `scanImpact` reads the set's changes and its
+ * conflicts' targets, which `resolveUnclear` never changes (it rewrites a conflict's proposed content and escalation only), so the offers
+ * are the same either way, and are appended after the unclear step's conflicts as before.
+ */
+interface Elsewhere {
+  apply: (set: ChangeSet | null) => ChangeSet | null;
+  notices: string[];
+}
+const NOTHING_ELSEWHERE: Elsewhere = { apply: (set) => set, notices: [] };
 
 export interface IngestResult {
   /** Null when the canvas already matches the content: nothing to propose. */
@@ -219,18 +232,21 @@ export async function ingestContent(request: IngestRequest, ports: IngestPorts, 
     const result = await updateFromNewContent(input, ports.runtime, request.regenerate?.length ? { ...passed, regenerate: request.regenerate } : passed);
     // A regenerated section's takeaway: only its own sections, so "Re-visualize" on a selection gets it too.
     const own = withSectionTakeaways(result.changeSet, input.previous.plan, ports);
-    // Not for "Re-visualize" on a selection, which must touch only its own sections.
-    const placed = await unclear(own, ports, options);
-    const found = request.regenerate?.length ? { changeSet: placed.changeSet, notices: [] } : await elsewhere(placed.changeSet, request.sourceId, input.previous.text, ports, policy, options);
-    return { changeSet: found.changeSet, notices: [...result.notices, ...placed.notices, ...found.notices], choices: [] };
+    // Not for "Re-visualize" on a selection, which must touch only its own sections. The two steps run at the same time (`Elsewhere`).
+    const [placed, found] = await Promise.all([
+      unclear(own, ports, options),
+      request.regenerate?.length ? NOTHING_ELSEWHERE : elsewhere(own, request.sourceId, input.previous.text, ports, policy, options),
+    ]);
+    return { changeSet: found.apply(placed.changeSet), notices: [...result.notices, ...placed.notices, ...found.notices], choices: [] };
   }
   if (request.mode === "merge") {
     const input = withEconomy(await sourceInput(ports, request.sourceId, request.text, request.title ?? "Merge into existing notes"), !!request.economy);
     const result = await mergeIntoSource(input, ports.runtime, passed);
     // A merge updates the notes in place (§17.6): a statement it revises is a changed fact like any update's.
-    const placed = await unclear(withSectionTakeaways(result.changeSet, input.previous.plan, ports), ports, options);
-    const found = await elsewhere(placed.changeSet, request.sourceId, input.previous.text, ports, policy, options);
-    return { changeSet: found.changeSet, notices: [...result.notices, ...placed.notices, ...found.notices], choices: [...(result.report?.choices ?? [])] };
+    const own = withSectionTakeaways(result.changeSet, input.previous.plan, ports);
+    // The two steps run at the same time (`Elsewhere`).
+    const [placed, found] = await Promise.all([unclear(own, ports, options), elsewhere(own, request.sourceId, input.previous.text, ports, policy, options)]);
+    return { changeSet: found.apply(placed.changeSet), notices: [...result.notices, ...placed.notices, ...found.notices], choices: [...(result.report?.choices ?? [])] };
   }
   const result = await visualizeContent(
     {

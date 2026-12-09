@@ -17,6 +17,7 @@
  */
 import { z } from "zod";
 import { AIError } from "@/ai/errors";
+import { withinBudget } from "@/ai/budget";
 import type { AIRuntime } from "@/ai/runtime";
 import { getTaskRegistry, type TaskDefinition, type TaskRegistry } from "@/ai/tasks";
 import { MAX_IMPACT, type CardScan } from "./impact";
@@ -116,11 +117,12 @@ export async function checkByRelate(
   for (let i = 0; i < pairs.length; i += RELATE_BATCH) {
     batches.push({ items: pairs.slice(i, i + RELATE_BATCH).map((p) => ({ id: p.id, before: clip(p.r.claim.before), after: clip(p.r.claim.after), sentence: clip(p.r.sentence) })) });
   }
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), options.budgetMs ?? RELATE_BUDGET_MS)));
   let answers: Map<string, { relation: Relation; subject: string }>;
   try {
-    const replies = await Promise.race([Promise.all(batches.map((b) => runtime.run<RelateInput, unknown>("relate_offers", b, { signal: options.signal }).then((r) => relationsOf(r.data, b)))), timeout]);
+    // Out of budget: the calls still running are cancelled (`withinBudget`), never left running and billed.
+    const replies = await withinBudget(options.budgetMs ?? RELATE_BUDGET_MS, options.signal, (signal) =>
+      Promise.all(batches.map((b) => runtime.run<RelateInput, unknown>("relate_offers", b, { signal }).then((r) => relationsOf(r.data, b)))),
+    );
     if (!replies) {
       console.warn("[acute-notes] Offer check: the model took too long; every offer stands");
       return { ...unchanged, failed: true };
@@ -130,8 +132,6 @@ export async function checkByRelate(
     if (options.signal?.aborted || (err instanceof AIError && err.kind === "cancelled")) throw err;
     console.warn("[acute-notes] Offer check failed; every offer stands", err);
     return { ...unchanged, failed: true };
-  } finally {
-    clearTimeout(timer);
   }
   const dropped = new Map(pairs.flatMap((p) => (answers.get(p.id)?.relation === "different" ? [[`${p.c}:${p.k}`, answers.get(p.id)!.subject] as const] : [])));
   return {

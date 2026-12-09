@@ -13,6 +13,7 @@
  */
 import { z } from "zod";
 import { AIError } from "@/ai/errors";
+import { withinBudget } from "@/ai/budget";
 import { wordOverlap } from "@/ai/fidelity/sourceUnits";
 import type { AIRuntime } from "@/ai/runtime";
 import { getTaskRegistry, type TaskDefinition, type TaskRegistry } from "@/ai/tasks";
@@ -113,10 +114,11 @@ export async function findCrossTopicRepeats(runtime: AIRuntime, checks: readonly
     const slice = todo.slice(i, i + FIND_BATCH);
     batches.push({ checks: slice, input: { items: slice.map((c, k) => ({ id: `n${k + 1}`, statement: clip(c.statement), candidates: c.candidates.slice(0, MAX_CANDIDATES).map((text, j) => ({ id: `c${j + 1}`, text: clip(text) })) })) } });
   }
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), options.budgetMs ?? FIND_BUDGET_MS)));
   try {
-    const answers = await Promise.race([Promise.all(batches.map((b) => runtime.run<FindRepeatsInput, unknown>("find_repeats", b.input, { signal: options.signal }).then((r) => repeatsOf(r.data, b.input)))), timeout]);
+    // Out of budget: the calls still running are cancelled (`withinBudget`), never left running and billed.
+    const answers = await withinBudget(options.budgetMs ?? FIND_BUDGET_MS, options.signal, (signal) =>
+      Promise.all(batches.map((b) => runtime.run<FindRepeatsInput, unknown>("find_repeats", b.input, { signal }).then((r) => repeatsOf(r.data, b.input)))),
+    );
     if (!answers) {
       console.warn("[acute-notes] Merge: the cross-topic repeat check took too long; everything is filed");
       return { ...none, failed: true };
@@ -139,8 +141,6 @@ export async function findCrossTopicRepeats(runtime: AIRuntime, checks: readonly
     if (options.signal?.aborted || (err instanceof AIError && err.kind === "cancelled")) throw err;
     console.warn("[acute-notes] Merge: the cross-topic repeat check failed; everything is filed", err);
     return { ...none, failed: true };
-  } finally {
-    clearTimeout(timer);
   }
 }
 

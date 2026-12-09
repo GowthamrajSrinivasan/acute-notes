@@ -129,6 +129,27 @@ other sessions build on them.
 | One retry layer under 429 that honours Retry-After | directChat.ts:305 + runtime.ts:141 | Failures in seconds, not 10–20 s |
 | Generate changed sections that hold no revision candidate while `find_revisions` runs | update.ts:248 | One call saved on most updates |
 
+**Phase 0 and Phase 1 status (2026-12-09, user-approved):**
+- **Phase 0:** done. The 2026-11-22 fixes are committed as `61ebf59`, only those files (verified on a clean worktree
+  at HEAD: tsc, unit 4,140, golden 385). Not pushed.
+- **Phase 1, built (uncommitted):**
+  - `/api/ai/run` passes `req.signal`.
+  - `withinBudget` (`src/ai/budget.ts`) cancels a budgeted step's calls when its budget runs out (relate offers,
+    cross-topic repeats, unclear change).
+  - `matchStatements` has a 30 s budget (`MATCH_BUDGET_MS`); on time-out it matches by wording, as on failure.
+  - `unclear()` and `elsewhere()` run at the same time (`Elsewhere` in ingest.ts, same output).
+  - U8 takeaway calls run in parallel.
+  - Tests for each except the unclear/elsewhere overlap, which is backed by the code argument and the existing ingest
+    tests. Unit 4,192 passed; the only failures were timeouts under load, which pass when run alone.
+- **Phase 1, not built: on closer reading these change output or need a larger redesign:**
+  - **One 429 retry layer.** The runtime's 2 s / 5 s backoff is what lets a burst of sections succeed after a rate
+    limit. Dropping a layer means more sections fall back to plain structure. The safe version needs a "caller retries"
+    flag through five layers.
+  - **Merge new topics right after assign.** The repeat check can drop statements from new-topic parts too, and it
+    needs a restructure inside `updateFromNewContent`.
+  - **Generate while `find_revisions` runs.** Needs a speculative split deep in `update.ts`, which another session is
+    editing.
+
 **Phase 2: changes output or cost. Needs your decision and a quality check (golden replay; live where noted).**
 
 | Fix | Trade-off |

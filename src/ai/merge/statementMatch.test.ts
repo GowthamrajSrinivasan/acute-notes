@@ -4,6 +4,7 @@
  * model answers, and the compose step.
  */
 import { describe, expect, it } from "vitest";
+import type { AIRuntime } from "@/ai/runtime";
 import { analyzeContent } from "@/ai/content/analyze";
 import { analysisUnits } from "@/ai/reconcile/units";
 import { accepted, context, firstRun, modelReply, parse, response, runtimeWith } from "@/testUtils/reconcileHarness";
@@ -181,5 +182,35 @@ describe("mergeIntoSource — the existing card is updated, nothing is added", (
     expect(a.existing.length).toBe(before);
     // Assignment is skipped (one topic, filed locally by heading words) or asked; the statements are matched, then the topic regenerated.
     expect(spy.mock.calls.map((c) => c[0]!.task)).toContain("match_statements");
+  });
+});
+
+describe("matchStatements — time budget (performance audit 2026-12-09)", () => {
+  it("a model that doesn't answer in the budget: matched by wording, reported as failed, and its call cancelled", async () => {
+    let seen: AbortSignal | undefined;
+    const hanging: AIRuntime = {
+      run: () => new Promise(() => undefined),
+      decide: (_def, _input, opts) =>
+        new Promise((_resolve, reject) => {
+          seen = opts?.signal;
+          opts?.signal?.addEventListener("abort", () => reject(new Error("cancelled")), { once: true });
+        }),
+    };
+    const input: MatchInput = { items: [{ key: "p", topic: "The API retries a failed call twice.", part: "The API now retries a failed call three times." }] };
+    const r = await matchStatements(hanging, input, undefined, 30);
+    expect(r).toMatchObject({ by: "local", failed: true });
+    expect(r.plans.get("p")).toEqual(matchLocally(input.items[0]!.topic, input.items[0]!.part));
+    expect(seen?.aborted).toBe(true);
+  });
+
+  it("the caller's cancellation still reaches the caller", async () => {
+    const caller = new AbortController();
+    const hanging: AIRuntime = {
+      run: () => new Promise(() => undefined),
+      decide: (_def, _input, opts) => new Promise((_resolve, reject) => opts?.signal?.addEventListener("abort", () => reject(new Error("cancelled")), { once: true })),
+    };
+    const p = matchStatements(hanging, { items: [{ key: "p", topic: "a b c", part: "a b d" }] }, caller.signal, 10_000);
+    caller.abort();
+    await expect(p).rejects.toThrow();
   });
 });

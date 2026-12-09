@@ -23,6 +23,7 @@
 import { z } from "zod";
 import type { DecisionAnswer, DecisionRequest, DecisionTask } from "@/ai/decisions/types";
 import { AIError } from "@/ai/errors";
+import { withinBudget } from "@/ai/budget";
 import { keyTerms, significant } from "@/ai/fidelity/information";
 import { quantitiesOf, sameQuantity } from "@/ai/fidelity/quantities";
 import { wordOverlap } from "@/ai/fidelity/sourceUnits";
@@ -260,11 +261,22 @@ export function validateMatches(raw: unknown, input: MatchInput): Map<string, St
  * Per item (a part filed under a topic), what each of its statements does to the topic: asked of the decision model when
  * `useAI`, else (and when AI fails) answered locally. Never throws for an AI failure; `failed` says it fell back.
  */
-export async function matchStatements(runtime: AIRuntime | null, input: MatchInput, signal?: AbortSignal): Promise<{ plans: Map<string, StatementPlan[]>; by: "ai" | "local"; failed: boolean }> {
+/**
+ * How long a merge waits for the statement match (performance audit 2026-12-09: it had no budget, and runs before the merge
+ * generates anything). A fast model answers in a few seconds; past this the match is made by wording, as when the call fails.
+ */
+export const MATCH_BUDGET_MS = 30_000;
+
+export async function matchStatements(runtime: AIRuntime | null, input: MatchInput, signal?: AbortSignal, budgetMs = MATCH_BUDGET_MS): Promise<{ plans: Map<string, StatementPlan[]>; by: "ai" | "local"; failed: boolean }> {
   const local = () => new Map(input.items.map((item) => [item.key, matchLocally(item.topic, item.part)] as const));
   if (!runtime) return { plans: local(), by: "local", failed: false };
   try {
-    const reply = await runtime.decide<MatchInput, unknown>(matchStatementsDecision, input, { signal });
+    // Out of budget: the decision (every round of it) is cancelled, and the match is made by wording.
+    const reply = await withinBudget(budgetMs, signal, (s) => runtime.decide<MatchInput, unknown>(matchStatementsDecision, input, { signal: s }));
+    if (!reply) {
+      console.warn("[acute-notes] Merge: the statement match took too long; matched by wording");
+      return { plans: local(), by: "local", failed: true };
+    }
     return { plans: validateMatches(reply.data, input), by: "ai", failed: false };
   } catch (err) {
     if (signal?.aborted || (err instanceof AIError && err.kind === "cancelled")) throw err;

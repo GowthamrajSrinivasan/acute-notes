@@ -109,6 +109,29 @@ describe("U8 — through the update", () => {
     expect(takeawaysOf(r.changeSet!.contentSource!.plan).get(LIMITS_KEY(a.previous.plan))?.takeaway).toBe("Retries are capped at 3; timeouts at ten seconds.");
   }, 30_000);
 
+  it("two sections whose takeaways went stale: their two small calls run at the same time (performance audit 2026-12-09)", async () => {
+    const { a } = await first();
+    const base = updateWithoutTakeaway();
+    let release!: () => void;
+    const secondStarted = new Promise<boolean>((r) => (release = () => r(true)));
+    let asked = 0;
+    let overlapped: boolean | undefined;
+    const run = runtimeWith(async (req: AIRequest) => {
+      if (req.task !== "generate_section_analysis") return base(req);
+      asked += 1;
+      if (asked === 1) overlapped = await Promise.race([secondStarted, new Promise<boolean>((r) => setTimeout(() => r(false), 2_000))]);
+      else release();
+      const owners = /platform team/i.test(req.prompt);
+      return response(JSON.stringify({ takeaway: owners ? "Platform owns the gateway." : "Retries are capped at 3; timeouts at ten seconds." }));
+    });
+    const r = await updateTo(a, DOC.replace("five times", "three times").replace("The payments team owns", "The platform team owns"), run.runtime);
+    expect(asked).toBe(2);
+    expect(overlapped).toBe(true);
+    const stored = takeawaysOf(r.changeSet!.contentSource!.plan);
+    expect(stored.get(LIMITS_KEY(a.previous.plan))?.takeaway).toBe("Retries are capped at 3; timeouts at ten seconds.");
+    expect(stored.get(OWNERS_KEY(a.previous.plan))?.takeaway).toBe("Platform owns the gateway.");
+  }, 30_000);
+
   it("no takeaway in the reply but nothing stale: no call, the takeaway stays", async () => {
     const { a } = await first();
     const run = runtimeWith(updateWithoutTakeaway());
