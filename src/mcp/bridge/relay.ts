@@ -286,14 +286,24 @@ export function isLoopbackHost(host: string | null): boolean {
 }
 
 /**
- * The public hosts this deployment answers on besides loopback: `MCP_ALLOWED_HOSTS`, a comma-separated list of exact
- * host names (a tunnel's, or the hosted app's own). No wildcards, and never derived from a request.
+ * The public hosts this deployment answers on besides loopback: `MCP_ALLOWED_HOSTS` (a comma-separated list of exact
+ * host names) plus the hostname of `MCP_PUBLIC_BASE_URL` when configured. No wildcards, and never derived from a request.
  */
 export function configuredHosts(): string[] {
-  return (process.env.MCP_ALLOWED_HOSTS ?? "")
+  const hosts = (process.env.MCP_ALLOWED_HOSTS ?? "")
     .split(",")
     .map((h) => h.trim().toLowerCase())
     .filter(Boolean);
+  const publicUrl = process.env.MCP_PUBLIC_BASE_URL?.trim();
+  if (publicUrl) {
+    try {
+      const hostname = new URL(publicUrl).hostname.toLowerCase();
+      if (hostname && !hosts.includes(hostname)) hosts.push(hostname);
+    } catch {
+      // Ignore invalid MCP_PUBLIC_BASE_URL here; publicBaseUrl/mcpOAuthDisabledResponse handle config checks.
+    }
+  }
+  return hosts;
 }
 
 /** Loopback, or exactly one of the configured public hosts (port ignored). */

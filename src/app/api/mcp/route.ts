@@ -13,3 +13,4 @@ const auth = (req: NextRequest) => ({ token: bearerOf(req), kinds: ["bearer", "o
 export const POST = (req: NextRequest) => handleClientRequest(req, auth(req));
 export const GET = (req: NextRequest) => handleClientRequest(req, auth(req));
 export const DELETE = (req: NextRequest) => handleClientRequest(req, auth(req));
+export const OPTIONS = (req: NextRequest) => handleClientRequest(req, auth(req));

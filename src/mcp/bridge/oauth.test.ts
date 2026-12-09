@@ -91,10 +91,12 @@ describe("discovery metadata (from configuration, never the Host header)", () =>
 });
 
 describe("dynamic client registration", () => {
-  it("accepts ChatGPT's documented redirect URIs only", async () => {
+  it("accepts ChatGPT and Claude.ai documented redirect URIs only", async () => {
     expect((await register()).res.status).toBe(201);
     expect((await register("https://chatgpt.com/connector/oauth/abc_123-XYZ")).res.status).toBe(201);
-    for (const bad of ["https://evil.example.com/cb", "https://chatgpt.com.evil.test/connector_platform_oauth_redirect", "https://chatgpt.com/connector/oauth/a/b", "http://chatgpt.com/connector_platform_oauth_redirect"]) {
+    expect((await register("https://claude.ai/api/mcp/auth_callback")).res.status).toBe(201);
+    expect((await register("https://claude.com/api/mcp/auth_callback")).res.status).toBe(201);
+    for (const bad of ["https://evil.example.com/cb", "https://chatgpt.com.evil.test/connector_platform_oauth_redirect", "https://chatgpt.com/connector/oauth/a/b", "http://chatgpt.com/connector_platform_oauth_redirect", "https://claude.ai.evil.test/api/mcp/auth_callback"]) {
       const { res, body } = await register(bad);
       expect(res.status).toBe(400);
       expect(body.error).toBe("invalid_redirect_uri");

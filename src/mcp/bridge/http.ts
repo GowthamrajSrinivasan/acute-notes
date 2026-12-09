@@ -17,7 +17,22 @@ import { isAllowedHost, isAllowedOrigin, isLoopbackHost, NOT_CONNECTED_MESSAGE, 
 import { getMcpServices, type McpServices } from "./store";
 import { resolveRemoteProfile } from "../tools/remoteProfile";
 
-const SAFE_HEADERS = { "cache-control": "no-store", "referrer-policy": "no-referrer" } as const;
+const SAFE_HEADERS = {
+  "cache-control": "no-store",
+  "referrer-policy": "no-referrer",
+  "access-control-expose-headers": "Mcp-Session-Id",
+} as const;
+
+function corsHeadersFor(req: Request): Record<string, string> {
+  const origin = req.headers.get("origin");
+  if (!origin) return {};
+  return {
+    "access-control-allow-origin": origin,
+    "access-control-allow-methods": "POST, DELETE, OPTIONS",
+    "access-control-allow-headers": "Content-Type, Authorization, Mcp-Session-Id, MCP-Protocol-Version",
+    vary: "Origin",
+  };
+}
 
 /**
  * The 401 body for a missing, wrong, expired or revoked credential. Turning MCP access off revokes the workspace's
@@ -58,6 +73,11 @@ export async function handleClientRequest(req: Request, auth: ClientAuth, servic
   const host = req.headers.get("host");
   if (!isAllowedHost(host) || !isAllowedOrigin(req.headers.get("origin"))) return new Response("Forbidden", { status: 403 });
 
+  const cors = corsHeadersFor(req);
+  if (req.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: { ...SAFE_HEADERS, ...cors } });
+  }
+
   const address = clientAddress(req);
   if (services.limits.failures.blocked(address)) return json(rpc(-32000, "Too many failed attempts; try again later."), 429, { "retry-after": "300" });
 
@@ -91,12 +111,14 @@ export async function handleClientRequest(req: Request, auth: ClientAuth, servic
         return json(rpc(-32700, "Parse error"), 400);
       }
       const reply = await relay.fromClient(body, req.headers.get("mcp-session-id"), caller);
-      return reply.body === undefined ? new Response(null, { status: reply.status, headers: { ...SAFE_HEADERS, ...reply.headers } }) : json(reply.body, reply.status, reply.headers);
+      return reply.body === undefined
+        ? new Response(null, { status: reply.status, headers: { ...SAFE_HEADERS, ...cors, ...reply.headers } })
+        : json(reply.body, reply.status, { ...cors, ...reply.headers });
     }
     case "DELETE":
-      return new Response(null, { status: relay.endSession(req.headers.get("mcp-session-id"), principal.credentialId) ? 200 : 404, headers: SAFE_HEADERS });
+      return new Response(null, { status: relay.endSession(req.headers.get("mcp-session-id"), principal.credentialId) ? 200 : 404, headers: { ...SAFE_HEADERS, ...cors } });
     default:
       // No server → client stream is offered (allowed by the Streamable HTTP spec).
-      return new Response("Method Not Allowed", { status: 405, headers: { ...SAFE_HEADERS, allow: "POST, DELETE" } });
+      return new Response("Method Not Allowed", { status: 405, headers: { ...SAFE_HEADERS, ...cors, allow: "POST, DELETE, OPTIONS" } });
   }
 }

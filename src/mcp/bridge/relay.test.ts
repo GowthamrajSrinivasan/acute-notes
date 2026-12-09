@@ -166,6 +166,10 @@ describe("host checks", () => {
     expect(isAllowedHost(null)).toBe(false);
     vi.stubEnv("MCP_ALLOWED_HOSTS", "*");
     expect(isAllowedHost("anything.test")).toBe(false);
+    vi.stubEnv("MCP_ALLOWED_HOSTS", "");
+    vi.stubEnv("MCP_PUBLIC_BASE_URL", "https://acute-notes-mcp-123.us-central1.run.app");
+    expect(isAllowedHost("acute-notes-mcp-123.us-central1.run.app")).toBe(true);
+    expect(isAllowedHost("other.us-central1.run.app")).toBe(false);
   });
 
   it("an Origin, if present, must be an allowed host too", () => {

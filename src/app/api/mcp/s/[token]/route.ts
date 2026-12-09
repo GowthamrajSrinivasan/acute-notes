@@ -16,3 +16,4 @@ async function handle(req: NextRequest, { params }: Ctx): Promise<Response> {
 export const POST = handle;
 export const GET = handle;
 export const DELETE = handle;
+export const OPTIONS = handle;

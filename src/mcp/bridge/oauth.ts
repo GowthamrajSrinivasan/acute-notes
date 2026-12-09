@@ -26,10 +26,12 @@ const REFRESH_PREFIX = "acr_";
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 const randomToken = (prefix = "") => prefix + randomBytes(32).toString("base64url");
 
-/** The redirect URIs ChatGPT is documented to use, plus any exact extras the operator configures. */
+/** The redirect URIs ChatGPT and Claude.ai are documented to use, plus any exact extras the operator configures. */
 export function isAllowedRedirectUri(uri: string): boolean {
   if (uri === "https://chatgpt.com/connector_platform_oauth_redirect") return true;
   if (/^https:\/\/chatgpt\.com\/connector\/oauth\/[A-Za-z0-9_-]{1,128}$/.test(uri)) return true;
+  if (uri === "https://claude.ai/api/mcp/auth_callback") return true;
+  if (uri === "https://claude.com/api/mcp/auth_callback") return true;
   return (process.env.MCP_OAUTH_REDIRECT_URIS ?? "")
     .split(",")
     .map((u) => u.trim())
