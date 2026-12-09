@@ -146,6 +146,8 @@ const retryable = (status: number) => status === 429 || status >= 500;
 interface Refused {
   capAsCompletionTokens?: boolean;
   noTemperature?: boolean;
+  /** A model with no reasoning setting refused `reasoning_effort` / `reasoning` (a task's own effort, `taskLimits.ts`). */
+  noReasoning?: boolean;
   /** The model's own output limit, learnt from a "max_tokens: N > M" refusal. */
   capLimit?: number;
 }
@@ -171,6 +173,10 @@ function adjusted(body: Record<string, unknown>, key: string): Record<string, un
     delete out.max_tokens;
   }
   if (r.noTemperature) delete out.temperature;
+  if (r.noReasoning) {
+    delete out.reasoning_effort;
+    delete out.reasoning;
+  }
   return out;
 }
 
@@ -195,6 +201,12 @@ function learnRefusal(text: string, body: Record<string, unknown>, key: string, 
   }
   if (body.temperature !== undefined && !now.noTemperature && /temperature/i.test(text) && unsupported.test(text)) {
     now.noTemperature = true;
+    learned = true;
+  }
+  // A non-reasoning model (gpt-4o-mini, …) refuses a reasoning effort: "Unsupported parameter: 'reasoning_effort'…",
+  // "Unrecognized request argument supplied: reasoning_effort".
+  if ((body.reasoning_effort !== undefined || body.reasoning !== undefined) && !now.noReasoning && /reasoning/i.test(text) && (unsupported.test(text) || /unrecognized|unknown (parameter|field|argument)/i.test(text))) {
+    now.noReasoning = true;
     learned = true;
   }
   if (learned) refused.set(key, now);

@@ -150,6 +150,44 @@ other sessions build on them.
   - **Generate while `find_revisions` runs.** Needs a speculative split deep in `update.ts`, which another session is
     editing.
 
+**Phase 2 status (2026-12-09; the user chose "make checks cheaper", "prefer the small patch call", and a live run up to $1):**
+- **Built (uncommitted):**
+  - **Limiter priority.** `check_card_meaning` is `lowPriority`: when every slot is taken, generations and retries go
+    first.
+  - **Outline alongside the revision check.** The create path starts the outline while `find_revisions` runs, and
+    cancels it when a revision is found.
+  - **Card check after the safety net.** A card the check called supported keeps that verdict when the net adds the
+    source's own words. A new "From the source" card isn't asked. A card that wasn't supported is asked again, as
+    before. (Keeping a stale "partly" verdict was tried and rejected: it left restored units in Needs review.) Data:
+    in 21 runs on 2026-11-17 only 6 of 120 check calls were these re-checks, and the re-check after "Limit:" lines
+    never ran.
+  - **Patch-eligible sections stop at the small call.** A section only lacking its takeaway or analysis is no longer
+    regenerated whole after a patch that didn't fix it; it is reported as shallow.
+  - **`reasoningEffort: "low"`** for `outline_document` and `check_card_meaning` (`taskLimits.ts`, BYOK). A model
+    that refuses the setting is learnt and sent none after (`directChat.ts`).
+- **Probe (one call each, google/gemini-3.5-flash, prompts recorded 2026-11-17):** the model reasons heavily by default.
+
+  | Task | Default | `low` |
+  |---|---|---|
+  | Outline | 13.0 s, 2,775 reasoning tokens | 6.4 s, 1,346 |
+  | Section generation | 8.4 s, 1,884 | 5.4 s, 870 |
+  | Card check | 7.3 s, 1,125 | 6.3 s, 671 |
+
+  Cost per call is 35–45% lower with `low`.
+- **Live before/after (distil, one run each; before = HEAD `d5150ee`, after = HEAD + Phase 2 only), fixture 7:**
+  - total AI time 53.6 s → **37.6 s** (outline 16.3 → 9.1 s; slowest section 37.2 → 28.5 s, its 5.6 s re-check gone)
+  - check calls 5 → 4
+  - **G1 0% Needs review both** (0/10, 0/11)
+
+  Fixture 8 after: 28.2 s, G1 0% (0/5). Its before run was refused: the OpenRouter **key's own $10 limit** was
+  reached (HTTP 402).
+- **Spend:** $0.53 of the approved $1 (probe $0.11, three runs $0.42).
+- **Still open:**
+  - `reasoningEffort: "low"` for `generate_visual_plan` too (the probe: 8.4 → 5.4 s) is not set. It is the largest
+    remaining model lever and changes every section's plan, so it needs a decision and a G1 run.
+  - Phase 1's deferred three.
+  - The analysis-retry rate on today's model, which needs more runs than the key allowed.
+
 **Phase 2: changes output or cost. Needs your decision and a quality check (golden replay; live where noted).**
 
 | Fix | Trade-off |

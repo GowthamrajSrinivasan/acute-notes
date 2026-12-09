@@ -80,17 +80,21 @@ interface AIRuntimeDeps {
 export const DEFAULT_MAX_CONCURRENT = 6;
 export const DEFAULT_RATE_LIMIT_BACKOFF_MS: readonly number[] = [2_000, 5_000];
 
-/** A counting semaphore: `acquire` resolves with a `release` once fewer than `max` are held; a cancelled wait rejects. */
+/**
+ * A counting semaphore: `acquire` resolves with a `release` once fewer than `max` are held; a cancelled wait rejects. A `low`
+ * waiter (`policy.lowPriority`) is granted a slot only when no other is waiting; each kind in the order it asked.
+ */
 function createLimiter(max: number) {
   let active = 0;
-  const waiting: Array<() => void> = [];
+  const waiting: Array<{ grant: () => void; low: boolean }> = [];
   const release = () => {
-    const next = waiting.shift();
-    if (next) next();
+    const i = waiting.findIndex((w) => !w.low);
+    const next = waiting.splice(i >= 0 ? i : 0, 1)[0];
+    if (next) next.grant();
     else active--;
   };
   return {
-    acquire(signal?: AbortSignal): Promise<() => void> {
+    acquire(signal?: AbortSignal, low = false): Promise<() => void> {
       throwIfAborted(signal);
       if (active < max) {
         active++;
@@ -102,11 +106,11 @@ function createLimiter(max: number) {
           resolve(release);
         };
         const onAbort = () => {
-          const i = waiting.indexOf(grant);
+          const i = waiting.findIndex((w) => w.grant === grant);
           if (i >= 0) waiting.splice(i, 1);
           reject(new AIError("cancelled", "The AI request was cancelled."));
         };
-        waiting.push(grant);
+        waiting.push({ grant, low });
         signal?.addEventListener("abort", onAbort, { once: true });
       });
     },
@@ -140,7 +144,7 @@ export function createAIRuntime(deps: AIRuntimeDeps): AIRuntime {
   async function attemptLimited<TIn, TOut>(candidate: Candidate, def: TaskDefinition<TIn, TOut>, input: TIn, opts: RunOptions): Promise<AIRuntimeResult<TOut>> {
     for (let retry = 0; ; retry++) {
       const queuedAt = Date.now();
-      const release = await limiter.acquire(opts.signal);
+      const release = await limiter.acquire(opts.signal, def.policy.lowPriority === true);
       const waited = Date.now() - queuedAt;
       if (waited > 250) console.info(`[acute-notes] AI: "${def.task}" waited ${waited}ms for a free slot (at most ${deps.maxConcurrent ?? DEFAULT_MAX_CONCURRENT} run at once)`);
       let pause = 0;

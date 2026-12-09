@@ -66,6 +66,11 @@ export interface TaskRoutingPolicy {
    * document fans out into one call per section.
    */
   limitConcurrency?: boolean;
+  /**
+   * With `limitConcurrency`: when every slot is taken, this task's calls wait behind the others' (performance audit
+   * 2026-12-09). For a check that reads a section's cards: the sections still to be generated, and their retries, go first.
+   */
+  lowPriority?: boolean;
   /** Try the optional decision-model role first, discarding any failure and falling through to primary silently (§13.15.9). */
   preferDecisionModel?: boolean;
 }

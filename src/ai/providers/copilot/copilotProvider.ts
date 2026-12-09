@@ -76,7 +76,8 @@ export function createCopilotProvider(config: CopilotProviderConfig = {}): AIPro
         model: request.model ?? config.defaultModel,
         temperature: request.temperature ?? limits?.temperature,
         maxTokens: request.maxTokens ?? limits?.maxTokens,
-        ...(request.reasoningEffort ? { reasoningEffort: request.reasoningEffort } : {}),
+        // A task's own reasoning effort (`taskLimits.ts`, BYOK only), where the request didn't set one.
+        ...((request.reasoningEffort ?? limits?.reasoningEffort) ? { reasoningEffort: request.reasoningEffort ?? limits?.reasoningEffort } : {}),
         ...(request.singleAttempt ? { singleAttempt: true } : {}),
         timeoutMs: request.timeoutMs,
       },

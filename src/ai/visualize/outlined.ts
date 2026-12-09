@@ -235,6 +235,21 @@ export interface OutlinedOptions {
   sourceUnits?: UnitSet;
   /** The run's note model (WP2.8: the Visualize dialog's per-run choice). Omitted: `FIDELITY_CONFIG.noteModel`, as before. */
   noteModel?: NoteModel;
+  /** The outline call for exactly these units, already started (`startOutline`): awaited instead of asking again. */
+  pendingOutline?: Promise<AIRuntimeResult<unknown>>;
+}
+
+/**
+ * The outline call a new Visualize of `units` makes, started now, or null when it makes none (no content, or one part:
+ * `SKIP_OUTLINE_FOR_ONE_PART`). Visualize starts it alongside the revision check (performance audit 2026-12-09) and hands it
+ * to `visualizeOutlined` as `pendingOutline` when no revision changed the text; its rejection is left to whoever awaits it.
+ */
+export function startOutline(units: readonly AnalysisUnit[], runtime: AIRuntime, signal?: AbortSignal): Promise<AIRuntimeResult<unknown>> | null {
+  const content = units.filter((u) => !isHeadingOnly(u));
+  if (!content.length || (SKIP_OUTLINE_FOR_ONE_PART && content.length === 1)) return null;
+  const call = runtime.run<OutlineInput, unknown>("outline_document", { units: content.map((u) => ({ key: u.key, text: u.text })) }, { signal });
+  call.catch(() => undefined);
+  return call;
 }
 
 /** Quotes a section label for a progress line, shortening a long one. */
@@ -289,15 +304,33 @@ async function checkCardsWithAI(
   units: readonly SourceUnit[],
   signal?: AbortSignal,
   known: Map<string, CardVerdict> = new Map(),
+  /**
+   * For the cards the safety net only adds the source's own words to (`restoreProtected`, "Limit:" lines; performance audit
+   * 2026-12-09): a card the check called supported stays supported without another call (source text can't make a faithful
+   * card unfaithful); a new card made of restored source text isn't asked, as a block placed by reference isn't; a card
+   * that wasn't supported is asked again, as before (the added text may be what it lacked).
+   */
+  reuse?: { inherit: ReadonlyMap<string, CardVerdict> },
 ): Promise<{ verdicts: Map<string, CardVerdict>; checked?: NonNullable<SectionKnowledge["checked"]> }> {
   const { items, cardOf } = checkItems(inspection, units, FIDELITY_CONFIG.semanticCheck.cards);
   if (!items.length) return { verdicts: new Map() };
   const verdicts = new Map<string, CardVerdict>();
   const fresh = items.filter((i) => {
+    const card = cardOf.get(i.ref)!;
     const v = known.get(checkItemKey(i));
-    if (v === undefined) return true;
-    verdicts.set(cardOf.get(i.ref)!, v);
-    return false;
+    if (v !== undefined) {
+      verdicts.set(card, v);
+      return false;
+    }
+    if (reuse) {
+      const before = reuse.inherit.get(card);
+      if (before === undefined) return false;
+      if (before !== "unanswered" && before.verdict === "supported") {
+        verdicts.set(card, before);
+        return false;
+      }
+    }
+    return true;
   });
   const batch = fresh.slice(0, 200);
   if (batch.length) {
@@ -354,7 +387,7 @@ export async function visualizeOutlined(units: readonly AnalysisUnit[], runtime:
   const notes: string[] = [];
   if (content.length && !reuse && !skipOutline) {
     try {
-      outlined = await runtime.run<OutlineInput, unknown>("outline_document", { units: content.map((u) => ({ key: u.key, text: u.text })) }, { signal });
+      outlined = await (options.pendingOutline ?? runtime.run<OutlineInput, unknown>("outline_document", { units: content.map((u) => ({ key: u.key, text: u.text })) }, { signal }));
     } catch (err) {
       if (isFatalAIError(err) || isAvailabilityError(err)) throw err;
       outlineError = err;
@@ -492,16 +525,19 @@ export async function visualizeOutlined(units: readonly AnalysisUnit[], runtime:
        * checked before): "partly", "not supported" and no answer flag their card; a card it calls supported keeps a unit
        * whose condition the word rule missed (OD5b), which also means no "Limit:" line goes on it.
        */
-      const judge = async (data: unknown, omitted: Parameters<typeof inspectSection>[2], options: { restoredLimits?: UnitId[] } = {}) => {
-        const plain = inspectSection(data, sectionUnits, omitted, options);
+      /** The verdicts of the reply kept so far, by card: what the safety net's cards inherit (`checkCardsWithAI`'s `reuse`). */
+      let keptVerdicts = new Map<string, CardVerdict>();
+      const judge = async (data: unknown, omitted: Parameters<typeof inspectSection>[2], options: { restoredLimits?: UnitId[]; reuseVerdicts?: boolean } = {}) => {
+        const { reuseVerdicts, ...inspectOptions } = options;
+        const plain = inspectSection(data, sectionUnits, omitted, inspectOptions);
         if (!checkOn) return { inspection: plain, plain, scored: plain, verdicts: new Map<string, CardVerdict>(), checked: undefined as SectionKnowledge["checked"] };
-        const r = await checkCardsWithAI(runtime, s.label, plain, sectionUnits, signal, known);
+        const r = await checkCardsWithAI(runtime, s.label, plain, sectionUnits, signal, known, reuseVerdicts ? { inherit: keptVerdicts } : undefined);
         const aiSupported = new Set([...r.verdicts].flatMap(([card, v]) => (v !== "unanswered" && v.verdict === "supported" ? [card] : [])));
         const extra = verdictFlags(r.verdicts);
-        const inspection = r.verdicts.size ? inspectSection(data, sectionUnits, omitted, { ...options, extra, aiSupported }) : plain;
+        const inspection = r.verdicts.size ? inspectSection(data, sectionUnits, omitted, { ...inspectOptions, extra, aiSupported }) : plain;
         // For "is the retry better": the rules' findings and the check's, with no verdict cancelling a rule's (so a retry
         // that fixes what the rules found still counts as better when the check called the first card supported).
-        const scored = extra.length ? inspectSection(data, sectionUnits, omitted, { ...options, extra }) : plain;
+        const scored = extra.length ? inspectSection(data, sectionUnits, omitted, { ...inspectOptions, extra }) : plain;
         return { inspection, plain, scored, verdicts: r.verdicts, checked: r.checked };
       };
       if (reply.result && labelled) {
@@ -517,6 +553,7 @@ export async function visualizeOutlined(units: readonly AnalysisUnit[], runtime:
         const labelOf = new Map(Object.entries(labelled.labels).map(([label, id]) => [id, label] as const));
         for (const [ref, ids] of Object.entries(labelled.blockUnits)) for (const id of ids) if (!labelOf.has(id)) labelOf.set(id, ref);
         let current = await look(reply);
+        keptVerdicts = current.verdicts;
         const missing = missingAnalysis(reply.data, s.kind, items, check);
         // The rules' reasons are the rules' own (a "supported" verdict doesn't cancel them); the check's findings are added.
         const hard = retryReasons(current.plain, (u) => labelOf.get(u), distilOf(reply)?.problems ?? [], { units: sectionUnits });
@@ -535,11 +572,15 @@ export async function visualizeOutlined(units: readonly AnalysisUnit[], runtime:
               if (next.analysisMissing < current.analysisMissing && retryIsBetter(current, next)) {
                 reply = { ...reply, data };
                 current = next;
+                keptVerdicts = current.verdicts;
                 kept = true;
               }
             }
           }
-          if (!kept && pieceTexts.length < 2) {
+          // A section that only lacked its takeaway or analysis stops at the small call, kept or not (performance audit
+          // 2026-12-09, approved by the user: it was then regenerated whole, two retries in a row); still lacking, it is
+          // reported. A section whose cards the rules or the check found wrong is generated again, as before.
+          if (!kept && kind !== "patch" && pieceTexts.length < 2) {
             kind = "full";
             const reasons = [...new Set([...retryReasons(current.plain, (u) => labelOf.get(u), distilOf(reply)?.problems ?? [], { withHints: true, units: sectionUnits }), ...aiReasons])].slice(0, 60);
             const again = await generate({ ...(missing.length ? { analysisRetry: { missing } } : {}), ...(reasons.length ? { knowledgeRetry: { reasons } } : {}) });
@@ -549,6 +590,7 @@ export async function visualizeOutlined(units: readonly AnalysisUnit[], runtime:
               if (retryIsBetter(current, next)) {
                 reply = again;
                 current = next;
+                keptVerdicts = current.verdicts;
                 kept = true;
               }
             }
@@ -576,7 +618,9 @@ export async function visualizeOutlined(units: readonly AnalysisUnit[], runtime:
             }
           }
           // (A section generated in pieces is never generated whole again: that is the call it was split to avoid.)
-          if (!patched && pieceTexts.length < 2) {
+          // Only a plan lacking drawn structure is generated whole again; one the small call couldn't complete stops there and
+          // is reported (performance audit 2026-12-09, approved by the user: it was then regenerated, two retries in a row).
+          if (!patched && needsFullRegeneration(missing) && pieceTexts.length < 2) {
             const again = await generate({ analysisRetry: { missing } });
             if (again.result && missingAnalysis(again.data, s.kind, items, check).length < missing.length) reply = again;
           }
@@ -613,19 +657,20 @@ export async function visualizeOutlined(units: readonly AnalysisUnit[], runtime:
         const restored = restoreProtected(reply.data, inspection, sectionUnits);
         if (restored.items.length || restored.units.length) inspection = inspectSection(restored.raw, sectionUnits, omitted);
         // §3.4 / OD5b: the model check, on every citing card in distil mode (`FIDELITY_CONFIG.semanticCheck`); it already saw
-        // the cards before the retry, so only cards changed since are asked about (`known`).
+        // the cards before the retry. The safety net's additions are the source word for word (performance audit 2026-12-09):
+        // a supported card they changed stays supported and a new "From the source" card isn't asked; any other is asked again.
         let verdicts = new Map<string, CardVerdict>();
         let checked: SectionKnowledge["checked"];
-        if (checkOn) ({ inspection, verdicts, checked } = await judge(restored.raw, omitted));
+        if (checkOn) ({ inspection, verdicts, checked } = await judge(restored.raw, omitted, { reuseVerdicts: true }));
         // §3.3/§3.4: a condition, caveat or requirement every citing card still drops after the retry goes on the card it
         // belongs on as a "Limit:" line from the source; its unit is then `restored` (nothing critical lost silently). With
         // the check on, a card it called supported gets none (the word rule's miss was a paraphrase, and the line would only
-        // lengthen a faithful card, live 2026-10-20); a card that gets one is checked again with it.
+        // lengthen a faithful card, live 2026-10-20); a card that gets one is checked again with it (it wasn't supported).
         const limits = restoreLimits(restored.raw, inspection, sectionUnits);
         const data = limits.raw;
         const restoredLimits = limits.units;
         if (restoredLimits.length) {
-          if (checkOn) ({ inspection, verdicts, checked } = await judge(data, omitted, { restoredLimits }));
+          if (checkOn) ({ inspection, verdicts, checked } = await judge(data, omitted, { restoredLimits, reuseVerdicts: true }));
           else inspection = inspectSection(data, sectionUnits, omitted, { restoredLimits });
         }
         record(elapsedMs(netStart));

@@ -164,6 +164,23 @@ describe("copilotProvider — output cap and reasoning effort (§12.25)", () => 
     expect(bodies[3]).not.toHaveProperty("temperature");
   });
 
+  it("a BYOK outline or card check carries its task's reasoning effort (\"low\"); a plan, or a subscription request, carries none (performance audit 2026-12-09)", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse({ text: "", model: "m", finishReason: "stop", usage: { provider: "copilot", model: "m" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const byok = createCopilotProvider({ byok: { type: "openai", baseUrl: "https://x.test/v1", apiKey: "k" }, defaultModel: "m" });
+    await byok.generate(baseRequest({ task: "outline_document" }));
+    await byok.generate(baseRequest({ task: "check_card_meaning" }));
+    await byok.generate(baseRequest({ task: "generate_visual_plan" }));
+    await byok.generate(baseRequest({ task: "outline_document", reasoningEffort: "high" }));
+    await createCopilotProvider({ gitHubToken: "gho" }).generate(baseRequest({ task: "outline_document" }));
+    const bodies = fetchMock.mock.calls.map((c) => JSON.parse((c as unknown as [string, RequestInit])[1].body as string).request);
+    expect(bodies[0]).toMatchObject({ reasoningEffort: "low" });
+    expect(bodies[1]).toMatchObject({ reasoningEffort: "low" });
+    expect(bodies[2]).not.toHaveProperty("reasoningEffort");
+    expect(bodies[3]).toMatchObject({ reasoningEffort: "high" });
+    expect(bodies[4]).not.toHaveProperty("reasoningEffort");
+  });
+
   it("§12.29: declares providerAttempts 'single' and sends singleAttempt on the wire only when a request sets it", async () => {
     expect(createCopilotProvider({ gitHubToken: "gho" }).capabilities.providerAttempts).toBe("single");
     const fetchMock = vi.fn(async () => jsonResponse({ text: "", model: "m", finishReason: "stop", usage: { provider: "copilot", model: "m" }, providerRequests: 1 }));

@@ -217,14 +217,13 @@ describe("the analysis check in a run: one retry, then reported (Wave B1)", () =
     expect(JSON.stringify(result.changeSet.changes)).toContain("Gate on submit_answer; D2 waits on the engineer");
   });
 
-  it("a small call that fixes nothing falls back to generating the section once more, told what it lacked", async () => {
+  it("a small call that fixes nothing: the section stops there and is reported, never generated whole again (performance audit 2026-12-09)", async () => {
     const { runtime, spy } = setup([bare, analysed]);
     const result = await run(runtime);
     const calls = spy.mock.calls.map((c) => c[0]!);
-    expect(calls.map((c) => c.task)).toEqual(["generate_visual_plan", "generate_section_analysis", "generate_visual_plan"]);
-    expect(calls[2]!.prompt).toContain("it lacked a takeaway and its own analysis");
-    expect(result.changeSet.analysis).toEqual({ mode: "ai", fallbacks: [] });
-    expect(JSON.stringify(result.changeSet.changes)).toContain("Gate on submit_answer; D2 waits on the engineer");
+    // Before 2026-12-09 a third call regenerated the section whole: two retries in a row for a missing takeaway or analysis.
+    expect(calls.map((c) => c.task)).toEqual(["generate_visual_plan", "generate_section_analysis"]);
+    expect(result.changeSet.analysis).toEqual({ mode: "ai", fallbacks: [], shallow: ["Overview"] });
   });
 
   it("a plan that is already analysed costs no extra call", async () => {

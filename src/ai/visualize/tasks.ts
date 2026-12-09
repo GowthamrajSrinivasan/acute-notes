@@ -463,7 +463,9 @@ export const checkCardMeaningTask: TaskDefinition<CheckCardMeaningInput, string>
   outputFormat: "text",
   timeoutMs: 90_000,
   buildPrompt: ({ input, repairFeedback }) => ({ systemPrompt: SEMANTIC_CHECK_SYSTEM, prompt: withRepair(semanticCheckRequest(input.items), repairFeedback) }),
-  policy: { limitConcurrency: true },
+  // A check waits behind the sections still being generated when every slot is taken (performance audit 2026-12-09: on an
+  // 8-section note, generations waited 9-11 s for a slot while checks of finished sections held them).
+  policy: { limitConcurrency: true, lowPriority: true },
 };
 
 /**

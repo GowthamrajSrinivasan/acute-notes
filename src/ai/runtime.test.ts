@@ -361,6 +361,49 @@ describe("AIRuntime.run — tasks that fan out (limitConcurrency)", () => {
     expect(peak).toBe(2);
   });
 
+  it("when every slot is taken, a low-priority task's calls wait behind the others' (performance audit 2026-12-09)", async () => {
+    const manager = new AIProviderManager();
+    const registry = createTaskRegistry();
+    registry.register(classifyTask({ task: "generate_visual_plan", policy: { limitConcurrency: true } }));
+    registry.register(classifyTask({ task: "check_card_meaning", policy: { limitConcurrency: true, lowPriority: true } }));
+    const started: string[] = [];
+    let releaseFirst!: () => void;
+    const first = new Promise<void>((r) => (releaseFirst = r));
+    manager.registerProvider(
+      createMockProvider({
+        id: "primary",
+        respond: async (req) => {
+          started.push(req.prompt);
+          if (req.prompt === "first") await first;
+          return okResponse("a");
+        },
+      }),
+    );
+    manager.setPrimary("primary");
+    const runtime = createAIRuntime({ manager, registry, maxConcurrent: 1 });
+    const holding = runtime.run<Input, Output>("generate_visual_plan", { text: "first" });
+    await new Promise((r) => setTimeout(r, 5));
+    // Queued while the one slot is held: a check first, then two generations.
+    const queued = [
+      runtime.run<Input, Output>("check_card_meaning", { text: "check" }),
+      runtime.run<Input, Output>("generate_visual_plan", { text: "gen 1" }),
+      runtime.run<Input, Output>("generate_visual_plan", { text: "gen 2" }),
+    ];
+    releaseFirst();
+    await Promise.all([holding, ...queued]);
+    expect(started).toEqual(["first", "gen 1", "gen 2", "check"]);
+  });
+
+  it("with nothing else waiting, a low-priority call runs at once", async () => {
+    const manager = new AIProviderManager();
+    const registry = createTaskRegistry();
+    registry.register(classifyTask({ task: "check_card_meaning", policy: { limitConcurrency: true, lowPriority: true } }));
+    manager.registerProvider(createMockProvider({ id: "primary", respond: async () => okResponse("a") }));
+    manager.setPrimary("primary");
+    const runtime = createAIRuntime({ manager, registry, maxConcurrent: 1 });
+    await expect(runtime.run<Input, Output>("check_card_meaning", { text: "x" })).resolves.toMatchObject({ data: { label: "a" } });
+  });
+
   it("retries a rate-limited call after a pause, on the same provider", async () => {
     let calls = 0;
     const runtime = fanOut({ rateLimitBackoffMs: [1] }, async () => {

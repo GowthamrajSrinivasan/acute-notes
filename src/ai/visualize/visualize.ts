@@ -21,7 +21,7 @@
  * neither does this module.
  */
 import { analyzeContent } from "@/ai/content/analyze";
-import { detectRevisions, withoutRevised, type Revision } from "@/ai/history/revisions";
+import { detectRevisions, revisionCandidates, withoutRevised, type Revision } from "@/ai/history/revisions";
 import { withChoiceNodes } from "@/ai/history/choiceNodes";
 import type { ChangeSet } from "@/ai/changes/changeSet";
 import { AIError } from "@/ai/errors";
@@ -42,7 +42,7 @@ import { groupByUnit } from "@/ai/visual-plan/groups";
 import { collapseFlowSections } from "@/ai/visual-plan/flowCards";
 import { withFlowCitations, withRenamedIdeas } from "./flowRun";
 import { stopwatch } from "./timing";
-import { visualizeOutlined, type OutlinedResult } from "./outlined";
+import { startOutline, visualizeOutlined, type OutlinedResult } from "./outlined";
 import { analysisUnits, headingOnlyReply } from "@/ai/reconcile/units";
 // Loads the Visualize tasks for its side effect: the module registers them with the task registry.
 import "./tasks";
@@ -117,9 +117,25 @@ export async function visualizeContent(input: VisualizeInput, runtime: AIRuntime
     // revisions found the first time instead of asking again. Asking again could also find others, and its reused sections
     // were analysed without the first answer's earlier statements.
     const known = options.reuse ? revisionsFound.get(input.text) : undefined;
-    revisions = known ?? (await detectRevisions(runtime, units, signal));
+    // The outline doesn't wait for the revision check (performance audit 2026-12-09: its cue matches everyday phrasing, so many
+    // runs paid for both, one after the other): when the check will ask the model, the outline of the text as it is starts too.
+    // Used when no revision changes the text, the usual answer; otherwise it is cancelled and the revised text is outlined.
+    const early = !known && !input.template && revisionCandidates(units).length ? new AbortController() : null;
+    const stopEarly = () => early?.abort();
+    signal?.addEventListener("abort", stopEarly, { once: true });
+    let pendingOutline = early ? startOutline(units, runtime, early.signal) : null;
+    try {
+      revisions = known ?? (await detectRevisions(runtime, units, signal));
+    } catch (err) {
+      stopEarly();
+      throw err;
+    } finally {
+      signal?.removeEventListener("abort", stopEarly);
+    }
     keepRevisions(input.text, revisions);
     if (revisions.length) {
+      stopEarly();
+      pendingOutline = null;
       const text = withoutRevised(input.text, revisions);
       const again = await analyzeContent(text, { format: input.format, signal });
       units = analysisUnits(again.parsed, text);
@@ -139,6 +155,7 @@ export async function visualizeContent(input: VisualizeInput, runtime: AIRuntime
           onProgress: analyzing,
           ...(options.reuse ? { reuse: options.reuse } : {}),
           ...(sourceUnits ? { sourceUnits } : {}),
+          ...(pendingOutline ? { pendingOutline } : {}),
         });
         outlinedRun = outlined;
         rawPlan = outlined.raw;

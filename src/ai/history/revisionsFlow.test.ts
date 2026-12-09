@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 import type { ChangeSet } from "@/ai/changes/changeSet";
 import type { AIRequest } from "@/ai/types";
 import { mergeIntoSource } from "@/ai/merge/merge";
+import { visualizeContent } from "@/ai/visualize/visualize";
+import type { AIRuntime } from "@/ai/runtime";
 import { accepted, context, firstRun, modelReply, parse, response, runtimeWith, update } from "@/testUtils/reconcileHarness";
 
 const DOC = `## Storage
@@ -72,3 +74,64 @@ describe("G3.3 — a document that changes its mind", () => {
     expect(tasks(spy)).not.toContain("find_revisions");
   });
 });
+
+describe("the outline doesn't wait for the revision check (performance audit 2026-12-09)", () => {
+  /** find_revisions answers `revisions` once an outline call has started (or after 2 s, when the two run one after the other). */
+  /** A new Visualize through the AI path (these notes are short enough for the local tier otherwise). */
+  const visualizeWithAI = async (text: string, runtime: AIRuntime) =>
+    (await visualizeContent({ text, operationId: "op_1", title: "Visualize", context, forceAI: true }, runtime, { parseMarkdown: parse })).changeSet;
+  function racing(revisions: unknown[]) {
+    let outlineStarted!: () => void;
+    const started = new Promise<boolean>((r) => (outlineStarted = () => r(true)));
+    const seen = { overlapped: undefined as boolean | undefined, outlines: [] as AIRequest[] };
+    const run = runtimeWith(async (req: AIRequest) => {
+      if (req.task === "outline_document") {
+        seen.outlines.push(req);
+        outlineStarted();
+        // A valid outline: one section per part (a plan here would be repaired with a second call).
+        const parts = [...new Set(req.prompt.match(/\[u\d+\]/g) ?? [])].map((p) => p.slice(1, -1));
+        return response(JSON.stringify({ summary: "S", sections: parts.map((p, i) => ({ id: `s${i + 1}`, label: `Part ${i + 1}`, kind: "notes", parts: [p] })), links: [] }));
+      }
+      if (req.task === "find_revisions") {
+        seen.overlapped = await Promise.race([started, new Promise<boolean>((r) => setTimeout(() => r(false), 2_000))]);
+        return response(JSON.stringify({ revisions }));
+      }
+      return modelReply(req);
+    });
+    return { ...run, seen };
+  }
+
+  it("no revision found: the outline started alongside the check is the one used, asked once", async () => {
+    const { runtime, seen } = racing([]);
+    const set = await visualizeWithAI(DOC, runtime);
+    expect(seen.overlapped).toBe(true);
+    expect(seen.outlines).toHaveLength(1);
+    expect(seen.outlines[0]!.prompt).toContain("in Firestore");
+    expect(set.changes.length).toBeGreaterThan(0);
+  });
+
+  it("a revision found: the early outline is cancelled and the revised text is outlined", async () => {
+    const { runtime, seen } = racing([PAIR]);
+    await visualizeWithAI(DOC, runtime);
+    expect(seen.overlapped).toBe(true);
+    expect(seen.outlines).toHaveLength(2);
+    expect(seen.outlines[0]!.signal?.aborted).toBe(true);
+    expect(seen.outlines[1]!.prompt).not.toContain("in Firestore");
+    expect(seen.outlines[1]!.prompt).toContain("we switched to Postgres");
+  });
+
+  it("a document with no revision cue starts no early outline", async () => {
+    const { runtime, seen } = racing([]);
+    await visualizeWithAI(`## Storage
+
+We store every workspace in Postgres. Attachments stay as blobs.
+
+## AI access
+
+Users bring their own AI. The app never ships a model key.
+`, runtime);
+    expect(seen.overlapped).toBeUndefined();
+    expect(seen.outlines).toHaveLength(1);
+  });
+});
+

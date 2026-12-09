@@ -17,6 +17,13 @@
 export interface TaskLimits {
   maxTokens: number;
   temperature: number;
+  /**
+   * How hard a reasoning model thinks before answering; absent: the model's own default. Measured 2026-12-09 on
+   * google/gemini-3.5-flash with prompts recorded 2026-11-17 (one call each, performance audit): by default the outline spent
+   * 2,775 reasoning tokens (13.0 s), the card check 1,125 (7.3 s); with "low", 1,346 (6.4 s) and 671 (6.3 s). A model without
+   * the setting refuses it once and is sent none after (`directChat.ts`).
+   */
+  reasoningEffort?: "low" | "medium" | "high";
 }
 
 /** Tasks with no measurement: a generous cap. */
@@ -32,7 +39,7 @@ const LIMITS: Record<string, TaskLimits> = {
   // Judgments
   classify: { maxTokens: UNMEASURED_MAX_TOKENS, temperature: JUDGE },
   decide: { maxTokens: 4_096, temperature: JUDGE },
-  check_card_meaning: { maxTokens: 4_096, temperature: JUDGE },
+  check_card_meaning: { maxTokens: 4_096, temperature: JUDGE, reasoningEffort: "low" },
   find_revisions: { maxTokens: 4_096, temperature: JUDGE },
   assign_to_topics: { maxTokens: UNMEASURED_MAX_TOKENS, temperature: JUDGE },
   match_statements: { maxTokens: UNMEASURED_MAX_TOKENS, temperature: JUDGE },
@@ -45,7 +52,7 @@ const LIMITS: Record<string, TaskLimits> = {
   lens_assess: { maxTokens: UNMEASURED_MAX_TOKENS, temperature: JUDGE },
   // Structured generation
   generate_visual_plan: { maxTokens: 16_384, temperature: STRUCTURED },
-  outline_document: { maxTokens: 13_312, temperature: STRUCTURED },
+  outline_document: { maxTokens: 13_312, temperature: STRUCTURED, reasoningEffort: "low" },
   generate_section_analysis: { maxTokens: 4_096, temperature: STRUCTURED },
   resend_cards: { maxTokens: 16_384, temperature: STRUCTURED },
   generate_openui_notes: { maxTokens: UNMEASURED_MAX_TOKENS, temperature: STRUCTURED },

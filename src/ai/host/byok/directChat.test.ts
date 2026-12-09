@@ -182,6 +182,27 @@ describe("#7: a model that refuses a parameter", () => {
     expect(f.body(1)).not.toHaveProperty("temperature");
     expect(f.body(1)).toHaveProperty("max_tokens", 2_000);
   });
+  it("a task's reasoning effort is sent (performance audit 2026-12-09)", async () => {
+    const f = fakeFetch(reply("ok"));
+    await directGenerate(input({ reasoningEffort: "low" }), f.fetch);
+    expect(f.body(0)).toHaveProperty("reasoning_effort", "low");
+  });
+  it("a model without a reasoning setting refuses it: sent once more without it, and every later call without it", async () => {
+    const f = fakeFetch(refusal("Unsupported parameter: 'reasoning_effort' is not supported with this model."), reply("ok"), reply("again"));
+    expect((await directGenerate(input({ reasoningEffort: "low", model: "gpt-4o-mini" }), f.fetch)).text).toBe("ok");
+    expect(f.body(0)).toHaveProperty("reasoning_effort", "low");
+    expect(f.body(1)).not.toHaveProperty("reasoning_effort");
+    expect(f.body(1)).toHaveProperty("max_tokens", 2_000);
+    expect(f.body(1)).toHaveProperty("temperature", 0.2);
+    expect((await directGenerate(input({ reasoningEffort: "low", model: "gpt-4o-mini" }), f.fetch)).text).toBe("again");
+    expect(f.calls).toHaveLength(3);
+    expect(f.body(2)).not.toHaveProperty("reasoning_effort");
+  });
+  it("\"Unrecognized request argument\" for the reasoning effort is a refusal too", async () => {
+    const f = fakeFetch(refusal("Unrecognized request argument supplied: reasoning_effort"), reply("ok"));
+    expect((await directGenerate(input({ reasoningEffort: "low", model: "some-old-model" }), f.fetch)).text).toBe("ok");
+    expect(f.body(1)).not.toHaveProperty("reasoning_effort");
+  });
   it("any other 400 is a refusal with fixed text, not retried", async () => {
     const f = fakeFetch(refusal("The model 'nope' does not exist. Your prompt was: secret"));
     await expect(directGenerate(input(), f.fetch)).rejects.toMatchObject({ kind: "model_unavailable", message: expect.not.stringContaining("secret") });
