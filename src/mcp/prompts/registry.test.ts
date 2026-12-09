@@ -116,6 +116,9 @@ describe("MCP prompts (§13.13)", () => {
       const messages = (await client.getPrompt({ name: def.name, arguments: {} })).messages as Message[];
       expect(messages[0]!.content.resource!.uri).toBe(def.context === "current" ? "acute://context/current" : "acute://canvas/cv_1");
       expect(texts(messages)).toContain(def.output);
+      // The result goes into Acute, never into a local file (reported 2026-12-09), and the agent reports the real status.
+      expect(texts(messages), def.name).toContain("never write it to a local file");
+      expect(texts(messages), def.name).toContain("report what the result's status says");
     }
   });
 

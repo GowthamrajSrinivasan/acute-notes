@@ -34,7 +34,7 @@ import { getEmbedRef } from "@/domain/canvas/adapter";
 import { CARD_LAYOUT_LANG_MAX, type RichContent } from "@/domain/types";
 import type { ContentSourceRepository } from "@/persistence/repositories/types";
 import { cut } from "../context/currentContext";
-import { AUTO_ACCEPT_NOTE, DESTRUCTIVE_ANNOTATIONS, entitlementResult, guarded, READ_ANNOTATIONS, ToolFailure, toolResult, WRITE_ANNOTATIONS } from "./common";
+import { AUTO_ACCEPT_NOTE, DESTRUCTIVE_ANNOTATIONS, entitlementResult, guarded, READ_ANNOTATIONS, ToolFailure, toolResult, WRITE_ANNOTATIONS, WRITE_HERE_NOTE } from "./common";
 import type { LiveCanvasActions } from "./liveCanvas";
 import { onePlan, PROPOSED_SHAPE, proposeChangeSet, renderPlan, sanitizeClientName, type WriteToolDeps } from "./writeTools";
 
@@ -156,7 +156,7 @@ export function registerLayoutTools(server: McpServer, deps: LayoutToolDeps): vo
     {
       title: "Create layout card",
       description:
-        "Adds a text card to the open canvas with its Markdown (the card's text, which search, export and study read) and an OpenUI layout (how the Cards view draws it). The canvas checks the layout (structure, limits, citations, numbers) and proposes the card for the user's review; nothing changes until they accept. Read get_layout_grammar first." + AUTO_ACCEPT_NOTE,
+        "Adds a text card to the open canvas with its Markdown (the card's text, which search, export and study read) and an OpenUI layout (how the Cards view draws it). The canvas checks the layout (structure, limits, citations, numbers) and proposes the card for the user's review; nothing changes until they accept. Read get_layout_grammar first." + AUTO_ACCEPT_NOTE + WRITE_HERE_NOTE,
       inputSchema: { markdown: markdown.describe("The card's text, GFM Markdown."), lang: langArg, title: z.string().trim().min(1).max(TEXT_LIMITS.title).optional(), sourceId: sourceIdArg, canvasId: canvasIdArg },
       outputSchema: { ...PROPOSED_SHAPE, layoutCheck: layoutCheckShape.optional() },
       annotations: WRITE_ANNOTATIONS,

@@ -58,7 +58,7 @@ import { COMPOSITE_SHAPES_DESCRIBED } from "@/domain/canvas/compositeShapes";
 import { newId } from "@/domain/ids";
 import { RELATION_TYPES } from "@/domain/types";
 import { cut, isStandalone } from "../context/currentContext";
-import { AUTO_ACCEPT_NOTE, DESTRUCTIVE_ANNOTATIONS, guarded, plural, ToolFailure, toolResult, WRITE_ANNOTATIONS, type ToolPolicy } from "./common";
+import { AUTO_ACCEPT_NOTE, DESTRUCTIVE_ANNOTATIONS, guarded, NO_FILE_FALLBACK, plural, ToolFailure, toolResult, WRITE_ANNOTATIONS, WRITE_HERE_NOTE, type ToolPolicy } from "./common";
 import type { LiveCanvasActions } from "./liveCanvas";
 
 export const WRITE_TOOL_NAMES = ["create_block", "create_page", "create_table", "create_todo", "create_connection", "move_object", "update_block", "render_visual_plan", "delete_object"] as const;
@@ -66,6 +66,8 @@ export const WRITE_TOOL_NAMES = ["create_block", "create_page", "create_table", 
 /** At most this many objects per `delete_object` proposal. */
 export const DELETE_LIMIT = 50;
 export type WriteToolName = (typeof WRITE_TOOL_NAMES)[number];
+/** The tools that write content an agent might otherwise put in a local file (their descriptions say not to). */
+const WRITES_CONTENT: ReadonlySet<WriteToolName> = new Set<WriteToolName>(["create_block", "create_page", "create_table", "create_todo", "update_block", "render_visual_plan"]);
 
 export interface WriteToolDeps {
   workspaceId: string;
@@ -88,10 +90,11 @@ export function sanitizeClientName(raw: unknown): string | undefined {
   return clean ? cut(clean, 40).text : undefined;
 }
 
+// The refusals the user can fix say not to route the content into a file meanwhile (`NO_FILE_FALLBACK`).
 export const MESSAGES = {
-  writesDisabled: "This workspace is read-only for MCP clients — change it in ⋮ → MCP access. Read tools still work.",
-  noCanvas: "No canvas of this workspace is open in Acute-Notes; ask the user to open one.",
-  reviewing: "The user is still reviewing this session's previous proposal on this canvas; ask them to accept or reject it first.",
+  writesDisabled: `This workspace is read-only for MCP clients — change it in ⋮ → MCP access. Read tools still work. Tell the user what you would have written.${NO_FILE_FALLBACK}`,
+  noCanvas: `No canvas of this workspace is open in Acute-Notes; ask the user to open one, then try again.${NO_FILE_FALLBACK}`,
+  reviewing: `The user is still reviewing this session's previous proposal on this canvas; ask them to accept or reject it first, then try again.${NO_FILE_FALLBACK}`,
   canvasChanged: "The open canvas changed while the proposal was being prepared; nothing was proposed.",
 } as const;
 
@@ -270,7 +273,7 @@ export function registerWriteTools(server: McpServer, deps: WriteToolDeps): void
       name,
       {
         title: meta.title,
-        description: `${meta.description} Proposes a change for the user's review; nothing changes until they accept it. Fails while other changes are under review.${meta.destructive ? "" : AUTO_ACCEPT_NOTE}`,
+        description: `${meta.description} Proposes a change for the user's review; nothing changes until they accept it. Fails while other changes are under review.${meta.destructive ? "" : AUTO_ACCEPT_NOTE}${WRITES_CONTENT.has(name) ? WRITE_HERE_NOTE : ""}`,
         inputSchema,
         outputSchema: proposedShape,
         annotations: meta.destructive ? DESTRUCTIVE_ANNOTATIONS : WRITE_ANNOTATIONS,

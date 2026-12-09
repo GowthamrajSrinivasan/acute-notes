@@ -29,6 +29,15 @@ export interface ToolPolicy {
 /** Appended to the description of a write tool the workspace's auto-accept may write (not one in `ALWAYS_REVIEWED_TOOLS`). */
 export const AUTO_ACCEPT_NOTE = ' If the user turned on auto-accept, an additive change is applied at once instead (status "applied").';
 
+/**
+ * Appended to the description of a tool that writes content (a block, page, table, to-do, plan or card): agents put
+ * write-ups in a local Markdown file instead of Acute when nothing told them not to (reported 2026-12-09).
+ */
+export const WRITE_HERE_NOTE = " Send the content here directly; never write it to a local file (Markdown or other) first or instead.";
+
+/** Said by a write refused for a reason the user can fix, so the agent doesn't route the content into a file. */
+export const NO_FILE_FALLBACK = " Don't save the content to a local file instead.";
+
 /** D49: the one shape every premium or limited operation refuses with. */
 export interface EntitlementRequired {
   error: "entitlement_required";

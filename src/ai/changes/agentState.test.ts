@@ -236,7 +236,7 @@ describe("workspaceAutoAcceptable (⋮ → MCP access → Auto-accept agent chan
     const changes: ProposedChange[] = [
       block,
       shape("decision"),
-      { kind: "connect", key: "c", from: "s1", to: "s2" },
+      { kind: "connect", key: "c", from: { existing: "s1" }, to: { existing: "s2" } },
       { kind: "move", target: "s1", to: { x: 1, y: 2 } },
       { kind: "group_objects", key: "g", title: "Group", targets: ["s1"] },
       { kind: "update_frame", target: "f1", add: ["b"] },

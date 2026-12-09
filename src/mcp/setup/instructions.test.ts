@@ -36,6 +36,12 @@ describe("setup artifact (MC11, setup plan §A4)", () => {
         expect(c).toMatch(/### When Acute and the code disagree\n[\s\S]*source of truth/);
         // (f) no fabrication.
         expect(c).toContain("### Never fabricate project state");
+        // (g) write-ups go into Acute, never into a file in the repository (reported 2026-12-09).
+        if (writesAllowed) {
+          const where = c.split("### Write into Acute, not into files")[1]!.split("###")[0]!;
+          for (const t of ["create_page", "create_block", "render_visual_plan"]) expect(where).toContain(`\`${t}\``);
+          expect(where).toMatch(/Do not create Markdown or other files/);
+        } else expect(c).toMatch(/tell the\s+user instead \(in the conversation, not in a file\)/);
         // Fence, budget, target.
         expect(c.indexOf(SETUP_FENCE.start)).toBeGreaterThanOrEqual(0);
         expect(c.trimEnd().endsWith(SETUP_FENCE.end)).toBe(true);

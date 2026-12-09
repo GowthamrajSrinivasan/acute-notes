@@ -12,6 +12,8 @@ import { describe, expect, it } from "vitest";
 import type { AIRuntime } from "@/ai/runtime";
 import { createMemoryServices } from "@/persistence/repositories/memory";
 import { createAcuteMcpServer, type AcuteMcpServerDeps } from "../server";
+import { SETUP_LIMITS } from "../setup/instructions";
+import { WRITE_HERE_NOTE } from "./common";
 import { MAX_TOOL_DESCRIPTION, publishedToolSchema } from "./publishedTools";
 
 const WS = "ws_published";
@@ -49,6 +51,55 @@ describe("published tool descriptions", () => {
     expect(tools.length).toBeGreaterThan(0);
     const tooLong = tools.filter((t) => (t.description ?? "").length > MAX_TOOL_DESCRIPTION).map((t) => `${t.name} (${t.description!.length})`);
     expect(tooLong).toEqual([]);
+  });
+
+  // A connected agent wrote its notes to a local Markdown file instead of the canvas (reported 2026-12-09).
+  it.each(PROFILES)("%s: the server instructions and every content tool say to write into Acute, never into a local file", async (_label, extra) => {
+    const services = createMemoryServices();
+    const server = createAcuteMcpServer({ services, workspaceId: WS, getCurrentContext: async () => null, getLiveCanvas: () => null, sessionId: `s-${Math.random()}`, ...extra });
+    const client = new Client({ name: "published-tools-test", version: "1" });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(a), client.connect(b)]);
+    const instructions = client.getInstructions() ?? "";
+    const { tools } = await client.listTools();
+    await client.close();
+    expect(instructions).toContain("put it in Acute with the write tools");
+    expect(instructions).toContain("Never write it to a Markdown or other file on disk");
+    for (const name of ["create_page", "create_block", "create_todo", "render_visual_plan"]) {
+      expect(instructions, name).toContain(name);
+      const tool = tools.find((t) => t.name === name);
+      expect(tool, `${name} is served to ${_label}`).toBeDefined();
+      expect(tool!.description, name).toContain(WRITE_HERE_NOTE.trim());
+    }
+  });
+
+  // The setup block had outgrown its budget for a server with every tool group, so the resource refused to build.
+  it("the setup instructions build for every client on a local server serving every tool group, and say to write into Acute", async () => {
+    const services = createMemoryServices();
+    const server = createAcuteMcpServer({
+      services,
+      workspaceId: WS,
+      getCurrentContext: async () => null,
+      getLiveCanvas: () => null,
+      agentState: services.agentState,
+      repoMap: { services: { store: services.repoMaps, contentSources: services.contentSources } },
+      ingest: { runtime: {} as AIRuntime, contentSources: services.contentSources, allowed: () => true },
+      layout: { allowed: () => true, contentSources: services.contentSources, check: async () => ({ check: {} as never, lines: [] }), grammar: async () => ({ grammar: "", examples: [] }) },
+      sessionId: `s-${Math.random()}`,
+    });
+    const client = new Client({ name: "published-tools-test", version: "1" });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await Promise.all([server.connect(a), client.connect(b)]);
+    try {
+      for (const name of ["claude", "codex", "cursor"]) {
+        const res = await client.readResource({ uri: `acute://setup/instructions/${name}` });
+        const artifact = JSON.parse((res.contents[0] as { text: string }).text) as { content: string };
+        expect(artifact.content, name).toContain("### Write into Acute, not into files");
+        expect(artifact.content.length, name).toBeLessThanOrEqual(SETUP_LIMITS.chars - 500); // room for a project style line and growth
+      }
+    } finally {
+      await client.close();
+    }
   });
 
   it("render_visual_plan keeps its guidance: the review sentence in the description, the formats on its plan fields", async () => {

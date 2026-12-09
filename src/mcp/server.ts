@@ -135,6 +135,17 @@ function restrictToProfile(server: McpServer, profile: RemoteProfile): void {
   };
 }
 
+/**
+ * Where an agent's write-ups go. A connected coding agent asked to write something for the user wrote it to a local
+ * Markdown file instead of the canvas (reported 2026-12-09); this says so up front, for every client. Every remote
+ * profile serves the tools it names.
+ */
+const WRITE_INTO_ACUTE =
+  "Acute is where the user wants this work: when they ask you to write, note, document, plan, summarise or draw something, put it in Acute " +
+  "with the write tools (create_page for a long write-up, create_block or create_todo for a short one, render_visual_plan for a diagram or several cards). " +
+  "Never write it to a Markdown or other file on disk instead (no notes, drafts or summaries as files, and no file as a staging step before writing here) " +
+  "unless the user asks for a file by name. If a write is refused, tell the user; don't save the content to a file. ";
+
 const SESSION_LOOP_FULL =
   "Session loop: before significant work call get_session_context with your task and honour its warnings (constraints and enforced decisions); " +
   "record durable knowledge as you go (record_decision, log_finding, update_progress); after the work call sync_session once with a summary and next. ";
@@ -164,6 +175,7 @@ export function createAcuteMcpServer(deps: AcuteMcpServerDeps): McpServer {
         (deps.remote
           ? ""
           : "When the user has turned on auto-accept, a change that only adds or arranges is applied at once and returns \"applied\" (they can undo or revert it); removals and rewrites always wait for review. ") +
+        WRITE_INTO_ACUTE +
         (profile === "restricted" ? SESSION_LOOP_RESTRICTED : SESSION_LOOP_FULL) +
         "Acute is the documented understanding of the project, not a substitute for the source code: when they disagree, the code wins — record the divergence. " +
         "Never fabricate project state. For a project file with these instructions, read acute://setup/instructions/{claude|codex|cursor}.",

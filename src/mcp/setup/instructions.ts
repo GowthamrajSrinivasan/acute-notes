@@ -17,7 +17,12 @@ import { TEMPLATE_L1 } from "@/domain/project/projectChanges";
 export const SETUP_CLIENTS = ["claude", "codex", "cursor"] as const;
 export type SetupClient = (typeof SETUP_CLIENTS)[number];
 
-export const SETUP_LIMITS = { chars: 7_000 } as const;
+/**
+ * S5's budget for the block. Was 7,000; by 2026-12-09 the live tool list (repo map, imports, layout cards, Lens) had
+ * grown it to 7,250–7,350 characters for a server serving every tool group, so the setup resource refused to build.
+ * 9,000 keeps it a small part of a project file (the fullest registry measures about 7,800 with a project style).
+ */
+export const SETUP_LIMITS = { chars: 9_000 } as const;
 export const SETUP_FENCE = { start: "<!-- acute-notes:start -->", end: "<!-- acute-notes:end -->" } as const;
 export const MCP_SERVER_KEY = "acute-notes";
 
@@ -90,9 +95,8 @@ const CORE_HEAD = `## Acute Notes (project memory and architecture, over MCP)
 Acute Notes is this project's shared, human-reviewed memory: its architecture (frames of components and how they
 relate, drilled from system level down to source in Lens), its decisions and constraints, findings, risks, open
 questions, milestones and progress. You reach it through the \`${MCP_SERVER_KEY}\` MCP server. Everything you write is a
-proposal the user reviews on their canvas; nothing changes until they accept it, unless they turned on auto-accept
-(on by default for local agents): then what only adds or arranges is applied at once, and removals, rewrites, reverts,
-constraints and enforced decisions still wait for them. Each result's \`status\` says which ("applied" or "proposed").
+proposal the user reviews on their canvas, unless their auto-accept (on by default for local agents) applies it at
+once; removals, rewrites, reverts, constraints and enforced decisions always wait. Each result's \`status\` says which.
 
 ### When to use it
 - At the start of any non-trivial task, and when resuming earlier work.
@@ -118,6 +122,11 @@ using \`deviatesFrom\` and a one-line reason, so the original stays in force eve
 `;
 
 const CORE_WRITE = `
+### Write into Acute, not into files
+Write what the user asks for into Acute ({{tool:create_page}} for long write-ups, {{tool:create_block}},
+{{tool:create_todo}}, {{tool:render_visual_plan}} for diagrams). Do not create Markdown or other files for it, even as
+drafts, unless they ask for a file. If a write is refused, tell the user.
+
 ### What to record (and what not to)
 Record durable knowledge only:
 - a decision between real alternatives that later work must respect: {{tool:record_decision}} (with \`options\` when
@@ -131,7 +140,7 @@ Record durable knowledge only:
 {{/if}}- a note on a specific node for the user: {{tool:annotate}}.
 Never record: your reasoning or chain of thought, command or test output, logs, every file you edited, routine
 refactors, restatements of the code, secrets, or speculation presented as fact. Keep each record to a short line;
-put longer write-ups on a page ({{tool:create_page}}) and reference it.
+put longer write-ups on a page and reference it.
 
 ### End of a session
 Call {{tool:sync_session}} once with a short \`summary\`, the \`changed\` paths (with a few words each), any decisions,
@@ -144,7 +153,7 @@ as {{tool:upsert_map_section}}'s input.
 const CORE_READ_ONLY = `
 ### Read-only workspace
 This workspace is read-only for agents. Use the read tools only; when you would have recorded something, tell the
-user instead.
+user instead (in the conversation, not in a file).
 `;
 
 const CORE_CONFLICT = `
@@ -157,7 +166,7 @@ affected node, or a repo-map update if the structure has changed. Tell the user 
 const CORE_REFUSED = `
 ### When a proposal is refused
 If a write fails because the user is reviewing your previous proposal, or another session's proposal changes the
-same objects, stop and tell the user; do not retry in a loop or route around it with other tools.
+same objects, stop and tell the user; do not retry in a loop or route around it with other tools or files.
 `;
 
 const CORE_NEVER = `

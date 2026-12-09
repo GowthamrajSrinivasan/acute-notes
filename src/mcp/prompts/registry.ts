@@ -35,7 +35,8 @@ export interface PromptDefinition {
 }
 
 const ONE_PROPOSAL =
-  "Propose the result with a single tool call (the user reviews it in Acute-Notes; only one proposal can be under review at a time). Never claim it was added: the result says \"proposed\".";
+  "Propose the result with a single tool call, straight into Acute-Notes: never write it to a local file (Markdown or other) first or instead. " +
+  "The user reviews it there (only one proposal can be under review at a time), unless their auto-accept applies it at once: report what the result's status says, and never claim it was added when it says \"proposed\".";
 const CHAT_ONLY = "This workspace is read-only for MCP clients: give the result in the chat and don't call write tools.";
 const IDS = "Refer to objects by their title or excerpt, and keep their ids for tool calls; don't invent objects that aren't in the context.";
 
