@@ -20,8 +20,9 @@ export interface TaskLimits {
   /**
    * How hard a reasoning model thinks before answering; absent: the model's own default. Measured 2026-12-09 on
    * google/gemini-3.5-flash with prompts recorded 2026-11-17 (one call each, performance audit): by default the outline spent
-   * 2,775 reasoning tokens (13.0 s), the card check 1,125 (7.3 s); with "low", 1,346 (6.4 s) and 671 (6.3 s). A model without
-   * the setting refuses it once and is sent none after (`directChat.ts`).
+   * 2,775 reasoning tokens (13.0 s), the card check 1,125 (7.3 s), a section's plan 1,884 (8.4 s); with "low", 1,346 (6.4 s),
+   * 671 (6.3 s) and 870 (5.4 s). "low" for plans too: the user's decision, 2026-12-09. A model without the setting refuses it
+   * once and is sent none after (`directChat.ts`).
    */
   reasoningEffort?: "low" | "medium" | "high";
 }
@@ -51,7 +52,7 @@ const LIMITS: Record<string, TaskLimits> = {
   relate_change: { maxTokens: 4_096, temperature: JUDGE },
   lens_assess: { maxTokens: UNMEASURED_MAX_TOKENS, temperature: JUDGE },
   // Structured generation
-  generate_visual_plan: { maxTokens: 16_384, temperature: STRUCTURED },
+  generate_visual_plan: { maxTokens: 16_384, temperature: STRUCTURED, reasoningEffort: "low" },
   outline_document: { maxTokens: 13_312, temperature: STRUCTURED, reasoningEffort: "low" },
   generate_section_analysis: { maxTokens: 4_096, temperature: STRUCTURED },
   resend_cards: { maxTokens: 16_384, temperature: STRUCTURED },

@@ -151,7 +151,7 @@ other sessions build on them.
     editing.
 
 **Phase 2 status (2026-12-09; the user chose "make checks cheaper", "prefer the small patch call", and a live run up to $1):**
-- **Built (uncommitted):**
+- **Built, committed `0adab4e`:**
   - **Limiter priority.** `check_card_meaning` is `lowPriority`: when every slot is taken, generations and retries go
     first.
   - **Outline alongside the revision check.** The create path starts the outline while `find_revisions` runs, and
@@ -183,8 +183,9 @@ other sessions build on them.
   reached (HTTP 402).
 - **Spend:** $0.53 of the approved $1 (probe $0.11, three runs $0.42).
 - **Still open:**
-  - `reasoningEffort: "low"` for `generate_visual_plan` too (the probe: 8.4 → 5.4 s) is not set. It is the largest
-    remaining model lever and changes every section's plan, so it needs a decision and a G1 run.
+  - `reasoningEffort: "low"` for `generate_visual_plan` (the probe: 8.4 → 5.4 s): **set 2026-12-09, the user's
+    decision; committed and pushed the same day.** Tested offline only (unit, golden). Its G1 run is still owed: the OpenRouter key's $10
+    limit has $0.38 left.
   - Phase 1's deferred three.
   - The analysis-retry rate on today's model, which needs more runs than the key allowed.
 
