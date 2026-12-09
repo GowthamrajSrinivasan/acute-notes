@@ -126,14 +126,34 @@ function remember(workspaceId: string, update: (c: WorkspaceCredentials) => Work
 type EnsureResult = ServerAccessState & { bearer: Held | null };
 
 /**
+ * The credentials this browser holds for `workspaceId` as stored now, not as this tab loaded them: another tab may have
+ * rotated the bearer or revoked the secret URL since, and what is handed back after a server restart is taken back, so
+ * a stale copy would bring a rotated-away token back to life.
+ */
+async function storedCredentials(workspaceId: string): Promise<WorkspaceCredentials | undefined> {
+  const stored = await getPersistence()
+    .meta.get<Partial<McpAccess>>(KEY)
+    .catch(() => undefined);
+  if (stored?.credentials && stored.credentials !== state.credentials) state = { ...state, credentials: stored.credentials };
+  return state.credentials[workspaceId];
+}
+
+/**
  * Claims the workspace with the server (first use) and makes sure this tab holds a bearer credential the server still
- * knows — after a server restart the old one is gone and a fresh one is issued. Also drops a secret URL the server no
- * longer has. Safe to call on every connect.
+ * knows. The server keeps credentials in memory, so after it restarts it has none: this hands back the bearer token
+ * and secret URL this tab holds, and the server takes them back (when it minted them for this owner), so the clients
+ * configured with them keep working; only when it can't (an older token, revoked, expired) does it issue a new one.
+ * Drops a secret URL the server no longer has. Safe to call on every connect.
  */
 export async function syncMcpCredentials(workspaceId: string): Promise<void> {
   await load();
-  const held = state.credentials[workspaceId];
-  const result = await accessCall<EnsureResult>(workspaceId, { action: "ensure", bearerId: held?.bearer?.id ?? null });
+  const held = await storedCredentials(workspaceId);
+  const result = await accessCall<EnsureResult>(workspaceId, {
+    action: "ensure",
+    bearerId: held?.bearer?.id ?? null,
+    ...(held?.bearer ? { bearer: held.bearer } : {}),
+    ...(held?.secretUrl ? { secretUrl: held.secretUrl } : {}),
+  });
   const secretStillValid = !held?.secretUrl || result.credentials.some((c) => c.id === held.secretUrl!.id);
   remember(
     workspaceId,
@@ -153,7 +173,12 @@ export async function setMcpAccess(workspaceId: string, on: boolean): Promise<vo
   else delete workspaces[workspaceId];
   save({ ...state, workspaces });
   if (on) await syncMcpCredentials(workspaceId).catch(() => undefined);
-  else await accessCall(workspaceId, { action: "revoke-all" }).then(() => forgetCredentials(workspaceId)).catch(() => undefined);
+  else {
+    await accessCall(workspaceId, { action: "revoke-all" }).catch(() => undefined);
+    // Forgotten here even when the server couldn't be reached: a token this browser no longer holds is never handed back
+    // (and taken back) after a restart, so switching access off always ends it.
+    forgetCredentials(workspaceId);
+  }
 }
 
 function forgetCredentials(workspaceId: string) {

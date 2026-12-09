@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { connectTab, initialize, OWNER_A, OWNER_B, ownerRequest, request, watchLogs } from "@/testUtils/mcpBridge";
+import { mintOwnerBoundToken, mintToken } from "./credentials";
 import { handleClientRequest, bearerOf } from "./http";
 import { ownerKey } from "./owner";
 import { createMcpServices, type McpServices } from "./store";
@@ -248,6 +249,74 @@ describe("owner routes (bridge + access)", () => {
     // Asking again with the id it holds doesn't mint another.
     const again = (await (await access("ws_a", OWNER_A, { action: "ensure", bearerId: bearer.id })).json()) as { bearer: unknown };
     expect(again.bearer).toBeNull();
+  });
+
+  describe("after a server restart", () => {
+    type Ensured = { bearer: { id: string; token: string } | null; credentials: { id: string; kind: string; scope: string; expiresAt: number | null }[] };
+    type Issued = { secretUrl: { id: string; token: string; expiresAt: number; scope: "read" | "propose" } };
+    const ensure = async (secret: string, body: Record<string, unknown> = {}) => (await (await access("ws_a", secret, { action: "ensure", ...body })).json()) as Ensured;
+    const restart = () => delete (globalThis as Record<string, unknown>).__acuteMcpServices;
+    const live = async () => (await import("./store")).getMcpServices().credentials;
+
+    it("takes back the bearer token and secret URL the owner's browser holds, so configured clients keep working", async () => {
+      const { bearer } = await ensure(OWNER_A);
+      const { secretUrl } = (await (await access("ws_a", OWNER_A, { action: "issue-secret-url", scope: "read" })).json()) as Issued;
+      restart();
+      expect((await live()).authenticate(bearer!.token)).toBeNull(); // the store is empty…
+      const after = await ensure(OWNER_A, { bearerId: bearer!.id, bearer, secretUrl });
+      expect(after.bearer).toBeNull(); // …and nothing new to copy
+      expect(after.credentials).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: bearer!.id, kind: "bearer", expiresAt: null }),
+          expect.objectContaining({ id: secretUrl.id, kind: "secret-url", scope: "read", expiresAt: secretUrl.expiresAt }),
+        ]),
+      );
+      const credentials = await live();
+      expect(credentials.authenticate(bearer!.token, ["bearer"])).toMatchObject({ workspaceId: keyOf("ws_a", OWNER_A), credentialId: bearer!.id, scope: "propose" });
+      expect(credentials.authenticate(secretUrl.token, ["secret-url"])).toMatchObject({ workspaceId: keyOf("ws_a", OWNER_A), credentialId: secretUrl.id, scope: "read" });
+    });
+
+    it("never registers a token for anyone but the owner it was minted for", async () => {
+      const { bearer } = await ensure(OWNER_A);
+      const { secretUrl } = (await (await access("ws_a", OWNER_A, { action: "issue-secret-url" })).json()) as Issued;
+      restart();
+      // Someone holding A's token and secret URL presents them as their own: they get a fresh token, A's stay dead…
+      const b = await ensure(OWNER_B, { bearerId: bearer!.id, bearer, secretUrl });
+      expect(b.bearer).not.toBeNull();
+      expect(b.bearer!.token).not.toBe(bearer!.token);
+      expect(b.credentials.map((c) => c.id)).toEqual([b.bearer!.id]);
+      const credentials = await live();
+      expect(credentials.authenticate(bearer!.token)).toBeNull();
+      expect(credentials.authenticate(secretUrl.token)).toBeNull();
+      // …and the same holds for another workspace of A's own.
+      expect((await (await access("ws_other", OWNER_A, { action: "ensure", bearer, secretUrl })).json()) as Ensured).toMatchObject({ bearer: expect.objectContaining({ id: expect.any(String) }) });
+      expect(credentials.authenticate(bearer!.token)).toBeNull();
+      // A, when its tab reconnects, still gets its own back.
+      expect((await ensure(OWNER_A, { bearer, secretUrl })).bearer).toBeNull();
+      expect(credentials.authenticate(bearer!.token)?.workspaceId).toBe(keyOf("ws_a", OWNER_A));
+    });
+
+    it("issues a new token instead when the held one can't be taken back: an older random token, an expired or revoked one", async () => {
+      // A token from before owner-bound tokens (random): replaced, once.
+      const old = { id: "AAAAAAAAAAAA", token: mintToken() };
+      const replaced = await ensure(OWNER_A, { bearerId: old.id, bearer: old });
+      expect(replaced.bearer).not.toBeNull();
+      expect((await live()).authenticate(old.token)).toBeNull();
+      // An expired secret URL is dropped, not revived.
+      const expired = { id: "BBBBBBBBBBBB", token: mintOwnerBoundToken(OWNER_A, keyOf("ws_a", OWNER_A), "secret-url"), expiresAt: Date.now() - 1, scope: "propose" };
+      expect((await ensure(OWNER_A, { bearer: replaced.bearer, secretUrl: expired })).credentials.map((c) => c.id)).not.toContain(expired.id);
+      // A secret URL's lifetime is capped as at issue, whatever the browser sends.
+      const forever = { id: "CCCCCCCCCCCC", token: mintOwnerBoundToken(OWNER_A, keyOf("ws_a", OWNER_A), "secret-url"), expiresAt: Date.now() + 365 * 24 * 3600 * 1000, scope: "propose" };
+      const capped = (await ensure(OWNER_A, { bearer: replaced.bearer, secretUrl: forever })).credentials.find((c) => c.id === forever.id);
+      expect(capped!.expiresAt! - Date.now()).toBeLessThanOrEqual(7 * 24 * 3600 * 1000 + 5000);
+      // Rotated away in this server's lifetime: the old token stays dead even if a stale tab hands it back.
+      const rotated = (await (await access("ws_a", OWNER_A, { action: "rotate-bearer" })).json()) as Ensured;
+      const stale = await ensure(OWNER_A, { bearerId: replaced.bearer!.id, bearer: replaced.bearer });
+      expect(stale.bearer).not.toBeNull();
+      const credentials = await live();
+      expect(credentials.authenticate(replaced.bearer!.token)).toBeNull();
+      expect(credentials.authenticate(rotated.bearer!.token)).not.toBeNull();
+    });
   });
 
   it("two browsers with the same workspace id get separate namespaces: neither can see, take over or lock out the other", async () => {

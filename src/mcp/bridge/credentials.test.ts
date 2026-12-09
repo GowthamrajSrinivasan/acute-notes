@@ -1,6 +1,56 @@
 import { describe, expect, it, vi } from "vitest";
-import { CredentialStore, DEFAULT_SECRET_URL_TTL_MS, PAIRING_CODE_TTL_MS, TOKEN_PREFIX, mintPairingCode, mintToken } from "./credentials";
+import { CredentialStore, DEFAULT_SECRET_URL_TTL_MS, PAIRING_CODE_TTL_MS, TOKEN_PREFIX, isOwnerBound, mintOwnerBoundToken, mintPairingCode, mintToken } from "./credentials";
 import { RateLimiter } from "./rateLimit";
+
+const SECRET_A = "a".repeat(64);
+const SECRET_B = "b".repeat(64);
+
+describe("owner-bound tokens (taken back after a server restart)", () => {
+  it("look like any other token, and prove only the owner, workspace and kind they were minted for", () => {
+    const tokens = new Set(Array.from({ length: 100 }, () => mintOwnerBoundToken(SECRET_A, "ns_a", "bearer")));
+    expect(tokens.size).toBe(100);
+    const token = [...tokens][0]!;
+    expect(token).toMatch(new RegExp(`^${TOKEN_PREFIX}[A-Za-z0-9_-]{43}$`));
+    expect(isOwnerBound(token, SECRET_A, "ns_a", "bearer")).toBe(true);
+    expect(isOwnerBound(token, SECRET_B, "ns_a", "bearer")).toBe(false); // another owner
+    expect(isOwnerBound(token, SECRET_A, "ns_b", "bearer")).toBe(false); // another workspace
+    expect(isOwnerBound(token, SECRET_A, "ns_a", "secret-url")).toBe(false); // another kind
+    expect(isOwnerBound(mintToken(), SECRET_A, "ns_a", "bearer")).toBe(false); // a random (older) token
+    const tampered = token.slice(0, -2) + (token.endsWith("AA") ? "BB" : "AA");
+    for (const bad of [tampered, token.slice(0, -1), `${token}x`, "", null, 42]) expect(isOwnerBound(bad, SECRET_A, "ns_a", "bearer")).toBe(false);
+  });
+
+  it("adopt: a restarted store takes back its owner's credential, with its id, scope and expiry", () => {
+    const before = new CredentialStore();
+    const bearer = before.issue("ns_a", { kind: "bearer", scope: "propose", ttlMs: null, token: mintOwnerBoundToken(SECRET_A, "ns_a", "bearer") });
+    const after = new CredentialStore(); // the restart
+    expect(after.authenticate(bearer.token)).toBeNull();
+    expect(after.adopt("ns_a", { id: bearer.id, token: bearer.token, kind: "bearer", scope: "propose", expiresAt: null })).toMatchObject({ id: bearer.id, kind: "bearer" });
+    expect(after.authenticate(bearer.token)).toEqual({ workspaceId: "ns_a", credentialId: bearer.id, kind: "bearer", scope: "propose" });
+    expect(after.isValid("ns_a", bearer.id)).toBe(true);
+    // Again: the same one, nothing new.
+    expect(after.adopt("ns_a", { id: bearer.id, token: bearer.token, kind: "bearer", scope: "propose", expiresAt: null })?.id).toBe(bearer.id);
+    expect(after.list("ns_a")).toHaveLength(1);
+  });
+
+  it("adopt refuses an expired, revoked, malformed or colliding credential", () => {
+    const now = 1_000_000;
+    const store = new CredentialStore(() => now);
+    const held = (id: string, extra: { expiresAt?: number | null; token?: string } = {}) => ({ id, token: extra.token ?? mintOwnerBoundToken(SECRET_A, "ns_a", "bearer"), kind: "bearer" as const, scope: "propose" as const, expiresAt: extra.expiresAt ?? null });
+    expect(store.adopt("ns_a", held("AAAAAAAAAAAA", { expiresAt: now }))).toBeNull(); // expired
+    expect(store.adopt("ns_a", held("short"))).toBeNull(); // malformed id
+    expect(store.adopt("ns_a", held("AAAAAAAAAAAA", { token: "acm_nope" }))).toBeNull(); // malformed token
+    // Revoked since this store started: never taken back.
+    const revoked = store.issue("ns_a", { kind: "bearer", scope: "propose", token: mintOwnerBoundToken(SECRET_A, "ns_a", "bearer") });
+    store.revoke("ns_a", revoked.id);
+    expect(store.adopt("ns_a", { id: revoked.id, token: revoked.token, kind: "bearer", scope: "propose", expiresAt: null })).toBeNull();
+    // A token another workspace holds, or an id another credential has: refused, and the holder is untouched.
+    const other = store.issue("ns_b", { kind: "bearer", scope: "propose" });
+    expect(store.adopt("ns_a", { id: "BBBBBBBBBBBB", token: other.token, kind: "bearer", scope: "propose", expiresAt: null })).toBeNull();
+    expect(store.adopt("ns_a", held(other.id))).toBeNull();
+    expect(store.authenticate(other.token)?.workspaceId).toBe("ns_b");
+  });
+});
 
 describe("CredentialStore", () => {
   it("mints unpredictable, distinct tokens from the CSPRNG (32 bytes, base64url)", () => {
