@@ -648,16 +648,24 @@ async function updateOutlined(
         .filter((u) => !taken.has(u.key) && before.has(u.key) && !HEADINGS_ONLY.test(before.get(u.key)!))
         .map((u) => ({ key: u.key, units: [u.key], was: [u.key], label: u.key.split(" › ").at(-1)!, kind: "notes" as const, prominence: "primary" as const, arrangement: sectionKind("notes").arrangement }))
     : [];
-  const sections = [...known, ...orphans];
+  // A section none of whose parts is left was removed from the text: it is dropped here, so its objects are proposed for removal in
+  // the review like any other, and the rest of the document is updated section by section as usual. Before 2026-11-22 (performance
+  // audit) a removed section re-outlined and regenerated the WHOLE document, every unchanged section included.
+  const sections = [...known, ...orphans].filter((s) => s.units.length > 0);
   const covered = new Set(sections.flatMap((s) => s.units));
   const unchanged = (u: AnalysisUnit) => before.get(u.key) === normalizeUnitText(u.text);
-  // Parts only added (G2.3: a merge's new topics, or a new section written into the text): every existing section is kept,
-  // and only the new parts are outlined and generated, as new sections. A part removed or regrouped re-outlines the whole.
-  const keptAll = sections.length > 0 && sections.every((s) => s.units.length > 0);
+  // Parts added (G2.3: a merge's new topics, or a new section written into the text): every surviving section is kept or regenerated
+  // on its own, and only the new parts are outlined and generated, as new sections. Only when no section survives (or the plan had
+  // none) is the whole document outlined again.
+  const keptAll = sections.length > 0;
   // A selection's re-run (`regenerate`) never adds or re-outlines: its sections are regenerated in place and nothing else is looked at.
   const forced = new Set(options.regenerate ?? []);
   const added = keptAll && !forced.size ? content.filter((u) => !covered.has(u.key)) : [];
   const sameParts = (keptAll && !added.length) || forced.size > 0;
+  /** Cancels the new parts' generation when it was started early (below) and the rest of the update fails or is cancelled. */
+  const addedRun = new AbortController();
+  if (signal?.aborted) addedRun.abort();
+  else signal?.addEventListener("abort", () => addedRun.abort(), { once: true });
   try {
     if (!sameParts && !added.length) {
       const r = await visualizeOutlined(units, runtime, { signal, idPrefix: prefix, flat: true, onProgress: (label) => onProgress?.({ stage: "analyzing", label }), ...(sourceUnits ? { sourceUnits } : {}) });
@@ -727,6 +735,17 @@ async function updateOutlined(
     let editedSectionsKnowledge: NonNullable<OutlinedResult["knowledge"]>["sections"] = [];
     /** U8: a regenerated section's takeaway, where the update changed it (`takeaways.ts`); every other section keeps its own. */
     const takeaways = new Map<string, string>();
+    // The new parts (G2.3): which are shown as plain cards and which are generated. Worked out from the text alone, before any reply.
+    const addedParts = added.length ? splitAdded(added, content, input.text, options) : null;
+    // Generating the new parts needs nothing from the changed sections' replies — unless this is an economy merge, which first asks
+    // whether the plan still has room once those replies are in. Otherwise it starts now, alongside them, instead of after them
+    // (performance audit 2026-11-22: an update that edits one section and adds another waited for both, one after the other).
+    const early =
+      addedParts?.generated.length && !(options.economy && options.appendOnly)
+        ? visualizeOutlined(addedParts.generated, runtime, { signal: addedRun.signal, idPrefix: `${prefix}n_`, flat: true, onProgress: (label) => onProgress?.({ stage: "analyzing", label }), ...(sourceUnits ? { sourceUnits } : {}) })
+        : null;
+    // Awaited below; a failure before then (the changed sections') aborts it, and must not leave its rejection unhandled.
+    early?.catch(() => undefined);
     if (changedSections.length || titleChanged) {
       onProgress?.({ stage: "analyzing", label: "Analyzing changes…" });
       const failures: string[] = [];
@@ -862,20 +881,9 @@ async function updateOutlined(
     let addedKnowledge: OutlinedUpdate["knowledge"];
     let plainSections: OutlineSection[] = [];
     let plainMissed: UpdateResult["plainMissed"] = [];
-    if (added.length) {
-      // Plain cards (a merge's unplaced parts) are shown as they are: no outline, plan or analysis call.
-      // Found by position when the merge says where they are (`plainSpans`), else by matching their text; whatever the first leaves is
-      // matched by text too. An unplaced section never costs a model call because its text read differently from the merge's.
-      const bySpan = plainRunsBySpans(added, options.plainSpans ?? []);
-      const rest = added.filter((u) => !bySpan.some((r) => r.includes(u)));
-      const runs = [...bySpan, ...(options.plainUnits?.size ? plainRuns(rest, options.plainUnits) : [])];
-      const plain = new Set(runs.flat());
-      plainMissed = (options.plainSpans ?? []).flatMap((s) =>
-        runs.some((r) => r[0]!.span.start >= s.start && r[0]!.span.start < s.end)
-          ? []
-          : [{ text: input.text.slice(s.start, s.start + 60), why: content.some((u) => u.span.start >= s.start && u.span.start < s.end) ? "its units are covered by a stored section" : "no unit lies in it" }],
-      );
-      const generated = added.filter((u) => !plain.has(u));
+    if (addedParts) {
+      const { runs, generated } = addedParts;
+      plainMissed = addedParts.plainMissed;
       // Before the replies the check could only count what was certain. Now every changed section's reply is in (an orphan's too, unless it was
       // skipped, which needs the full plan already), so the plan so far is asked as it will be validated: the exact answer, no estimate.
       let fullNow = noRoom;
@@ -895,7 +903,7 @@ async function updateOutlined(
         addedSections = cards.sections;
         for (const sec of cards.sections) planSkips.push({ section: sec.key, path: "added", units: sec.units.length, cards: 1 });
       } else if (generated.length) {
-        const r = await visualizeOutlined(generated, runtime, { signal, idPrefix: `${prefix}n_`, flat: true, onProgress: (label) => onProgress?.({ stage: "analyzing", label }), ...(sourceUnits ? { sourceUnits } : {}) });
+        const r = await (early ?? visualizeOutlined(generated, runtime, { signal, idPrefix: `${prefix}n_`, flat: true, onProgress: (label) => onProgress?.({ stage: "analyzing", label }), ...(sourceUnits ? { sourceUnits } : {}) }));
         failIfIncomplete(r.failed, options);
         if (r.knowledge) addedKnowledge = { sections: r.knowledge.sections, partial: true };
         const own = r.raw as { nodes?: VisualNode[]; relationships?: VisualPlan["relationships"] };
@@ -926,9 +934,30 @@ async function updateOutlined(
       ...(editedSectionsKnowledge.length || addedKnowledge ? { knowledge: { sections: [...editedSectionsKnowledge, ...(addedKnowledge?.sections ?? [])], partial: true } } : {}),
     };
   } catch (err) {
+    // A new-parts generation started early is not left running for an update that failed.
+    addedRun.abort();
     if (err instanceof AIError && err.kind === "model_unavailable" && err.message === NO_PROVIDER_CONFIGURED_MESSAGE) throw new NoProviderConfiguredError(false);
     throw err;
   }
+}
+
+/**
+ * The new parts of an update (G2.3), from the text alone: the runs shown as plain cards (a merge's unplaced parts, no outline, plan or
+ * analysis call), found by position when the merge says where they are (`plainSpans`), else by matching their text, whatever the first
+ * leaves matched by text too, so an unplaced section never costs a model call because its text read differently from the merge's; the
+ * spans that found no unit; and the parts to generate.
+ */
+function splitAdded(added: readonly AnalysisUnit[], content: readonly AnalysisUnit[], text: string, options: UpdateOptions): { runs: AnalysisUnit[][]; plainMissed: UpdateResult["plainMissed"]; generated: AnalysisUnit[] } {
+  const bySpan = plainRunsBySpans(added, options.plainSpans ?? []);
+  const rest = added.filter((u) => !bySpan.some((r) => r.includes(u)));
+  const runs = [...bySpan, ...(options.plainUnits?.size ? plainRuns(rest, options.plainUnits) : [])];
+  const plain = new Set(runs.flat());
+  const plainMissed = (options.plainSpans ?? []).flatMap((s) =>
+    runs.some((r) => r[0]!.span.start >= s.start && r[0]!.span.start < s.end)
+      ? []
+      : [{ text: text.slice(s.start, s.start + 60), why: content.some((u) => u.span.start >= s.start && u.span.start < s.end) ? "its units are covered by a stored section" : "no unit lies in it" }],
+  );
+  return { runs, plainMissed, generated: added.filter((u) => !plain.has(u)) };
 }
 
 async function buildChangeSet(

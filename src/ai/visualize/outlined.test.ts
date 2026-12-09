@@ -9,6 +9,7 @@ import { parseChangeSet, type ChangeSet } from "@/ai/changes/changeSet";
 import { AIProviderManager } from "@/ai/providerManager";
 import { createMockProvider } from "@/ai/providers/mock/mockProvider";
 import type { ExistingObject } from "@/ai/reconcile/classify";
+import { unitOfKey } from "@/ai/reconcile/keys";
 import { nodeFingerprint, nodeKind } from "@/ai/reconcile/nodes";
 import { updateFromNewContent } from "@/ai/reconcile/update";
 import { createAIRuntime } from "@/ai/runtime";
@@ -413,7 +414,8 @@ describe("Visualize — routing a structured document to AI (F42)", () => {
     });
     const result = await run(byRef.runtime, text);
     expect(result.usedLocalTier).toBe(false);
-    expect(byRef.tasks()).toEqual(["outline_document", "generate_visual_plan"]);
+    // One part: not outlined (SKIP_OUTLINE_FOR_ONE_PART).
+    expect(byRef.tasks()).toEqual(["generate_visual_plan"]);
     // The model sees the table numbered, as a pipe table with its corner column.
     expect(byRef.prompts("generate_visual_plan")[0]).toContain("[T1] |   | Decision | My proposal |");
     expect(byRef.prompts("generate_visual_plan")[0]).toContain('"type":"source","ref":"T1"');
@@ -438,7 +440,7 @@ describe("Visualize — routing a structured document to AI (F42)", () => {
     const repaired = await run(retyped.runtime, text);
     expect(columnsOf(repaired.changeSet)).toBe(1);
     expect(repaired.changeSet.changes.some((c) => c.kind === "create_page")).toBe(false); // nothing left for "Source details"
-    expect(retyped.tasks()).toEqual(["outline_document", "generate_visual_plan", "generate_section_analysis"]);
+    expect(retyped.tasks()).toEqual(["generate_visual_plan", "generate_section_analysis"]);
     expect(retyped.prompts("generate_section_analysis")[0]).toContain("it lacks an analysis line for D2, D3");
     expect(repaired.changeSet.analysis).toEqual({ mode: "ai", fallbacks: [] });
   });
@@ -603,10 +605,60 @@ describe("Update from new content — an outlined document is updated section by
     expect(new Set(flat.map((x) => x.kind))).toEqual(new Set(["notes"]));
   });
 
-  it("a removed heading still re-outlines the whole document", async () => {
+  it("a removed heading drops only its own section: no outline, no call for the sections left, and only its objects proposed for removal", async () => {
+    // Before the 2026-11-22 performance audit a removed section re-outlined and regenerated the whole document.
     const s = await setup();
-    await s.update(DOC.replace(/## Measure first[\s\S]*$/, ""));
-    const outline = s.spy.mock.calls.map((c) => c[0]!).find((q) => q.task === "outline_document");
-    expect(outline).toBeDefined();
+    const removedSection = "Acute pricing › Measure first";
+    const r = await s.update(DOC.replace(/## Measure first[\s\S]*$/, ""));
+    expect(s.tasks()).toEqual([]);
+    expect(r.reanalyzedUnits).toEqual([]);
+    expect(r.reusedUnits.length).toBeGreaterThan(0);
+    expect(r.reusedUnits).not.toContain(removedSection);
+    expect(r.removals.length).toBeGreaterThan(0);
+    for (const removal of r.removals) expect(unitOfKey(removal.key), removal.key).toBe(removedSection);
+    expect(r.changeSet!.changes.filter((c) => c.kind === "remove")).toHaveLength(r.removals.length);
+  });
+
+  it("a section edited and a new one added: the new one is generated alongside the edited one, not after it", async () => {
+    const s = await setup();
+    let releaseEdited!: () => void;
+    const editedHeld = new Promise<boolean>((r) => (releaseEdited = () => r(true)));
+    let releasedByNew: boolean | undefined;
+    const manager = new AIProviderManager();
+    const registry = createTaskRegistry();
+    registerVisualizeTasks(registry);
+    manager.registerProvider(
+      createMockProvider({
+        id: "mock",
+        respond: async (req: AIRequest) => {
+          const edited = req.task === "generate_visual_plan" && req.prompt.includes("How this section's text changed");
+          // The edited section's reply waits for the new section's generation to start (or 2 s, when they run one after the other).
+          if (edited) releasedByNew = await Promise.race([editedHeld, new Promise<boolean>((r) => setTimeout(() => r(false), 2_000))]);
+          else if (req.task === "generate_visual_plan") releaseEdited();
+          return response(JSON.stringify(req.task === "outline_document" ? OUTLINE : sectionReply(req)));
+        },
+      }),
+    );
+    manager.setPrimary("mock");
+    const text = `${DOC.replace("- Pay once", "- Pay once, then never again")}
+## Support
+
+Support answers within one working day.
+`;
+    const r = await updateFromNewContent({ ...s.accepted, text, operationId: "op_3", title: "Update", context }, createAIRuntime({ manager, registry }), { parseMarkdown: parse });
+    expect(releasedByNew).toBe(true);
+    expect(r.reanalyzedUnits).toEqual(["Acute pricing › Free ⨁ Acute pricing › Pro ⨁ Acute pricing › Lifetime", "Acute pricing › Support"]);
+  });
+
+  it("a removed heading and an edit elsewhere: only the edited section is regenerated", async () => {
+    const s = await setup();
+    const r = await s.update(DOC.replace("- Pay once", "- Pay once, then never again").replace(/## Measure first[\s\S]*$/, ""));
+    expect(s.tasks()).toEqual(["generate_visual_plan"]);
+    // The outline put the three plans in one comparison section: that section, and nothing else, is regenerated.
+    expect(r.reanalyzedUnits).toEqual(["Acute pricing › Free ⨁ Acute pricing › Pro ⨁ Acute pricing › Lifetime"]);
+    // Outside the regenerated section, only the removed section's objects go.
+    const outside = r.removals.filter((x) => unitOfKey(x.key) !== r.reanalyzedUnits[0]);
+    expect(outside.length).toBeGreaterThan(0);
+    for (const removal of outside) expect(unitOfKey(removal.key), removal.key).toBe("Acute pricing › Measure first");
   });
 });

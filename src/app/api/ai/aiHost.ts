@@ -10,16 +10,21 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { withDirectByok } from "@/ai/host/byok/directChat";
 import { createCopilotHostRuntime } from "@/ai/host/copilot/CopilotHostRuntime";
+import { CLIENT_IDLE_MS, pooledCopilotClients } from "@/ai/host/copilot/clientPool";
 import type { HostAuth, HostByokProvider, HostGenerateInput, HostRuntime } from "@/ai/host/hostRuntime";
 import { AIError } from "@/ai/errors";
 import { NON_LOCAL_MESSAGE, nonLocalReason } from "./localTrust";
 
 let hostRuntime: HostRuntime | null = null;
 
-/** The one AI host runtime this deployment uses. Becomes a lookup by connection id once a second HostRuntime exists (PRD §13.15.12 point 5). */
+/**
+ * The one AI host runtime this deployment uses. Becomes a lookup by connection id once a second HostRuntime exists (PRD §13.15.12 point 5).
+ * Local mode borrows warm Copilot clients (`clientPool.ts`: ~1.2 s less setup per model call); a server deployment keeps a client per
+ * call, so no client process is shared between users.
+ */
 export function getHostRuntime(): HostRuntime {
   // #7 (2026-11-23): a plain chat-completions BYOK call is sent directly, with its own output cap and temperature (`byok/directChat.ts`).
-  if (!hostRuntime) hostRuntime = withDirectByok(createCopilotHostRuntime());
+  if (!hostRuntime) hostRuntime = withDirectByok(getHostMode() === "local" ? createCopilotHostRuntime({ createClient: pooledCopilotClients({ idleMs: CLIENT_IDLE_MS }) }) : createCopilotHostRuntime());
   return hostRuntime;
 }
 

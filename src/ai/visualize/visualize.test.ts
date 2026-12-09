@@ -109,19 +109,19 @@ describe("visualizeContent — AI tier", () => {
   });
 
 
-  it("outlines the content (even a single section), then generates it, and stamps provenance from the generation call", async () => {
+  it("generates a one-part note without an outline call (SKIP_OUTLINE_FOR_ONE_PART), and stamps provenance from the generation call", async () => {
     const { runtime, spy } = setup((req) => response(req.task === "outline_document" ? ONE_SECTION_OUTLINE : ARCHITECTURE_PLAN));
     const progress: VisualizeProgress[] = [];
     const result = await visualizeContent(baseInput("Our system has a web client that depends on an API."), runtime, {
       onProgress: (p) => progress.push(p),
     });
-    expect(spy.mock.calls.map((c) => c[0]!.task)).toEqual(["outline_document", "generate_visual_plan"]);
+    expect(spy.mock.calls.map((c) => c[0]!.task)).toEqual(["generate_visual_plan"]);
     expect(result.usedLocalTier).toBe(false);
     expect(result.provenance).toMatchObject({ providerId: "mock", role: "primary", model: "model-x" });
     // The three stages, in order; within a stage the label says which step is running.
     expect(progress.map((p) => p.stage).filter((s, i, all) => s !== all[i - 1])).toEqual(["parsing", "analyzing", "planning_layout"]);
     const labels = progress.map((p) => p.label);
-    expect(labels).toContain("Outlining the document…");
+    expect(labels).not.toContain("Outlining the document…");
     expect(labels.some((l) => /^Analyzing “.+”…$/.test(l))).toBe(true);
     expect(labels.at(-1)).toBe("Drawing the canvas…");
     // One section: its frame (and title), holding the plan's two components.

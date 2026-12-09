@@ -141,7 +141,7 @@ export async function generateSection(
   input: GenerateVisualPlanInput,
   warnings: string[],
   signal?: AbortSignal,
-): Promise<{ data: unknown; result: AIRuntimeResult<unknown> | null; cause?: string }> {
+): Promise<{ data: unknown; result: AIRuntimeResult<unknown> | null; cause?: string; error?: unknown }> {
   try {
     const result = await runtime.run<GenerateVisualPlanInput, unknown>("generate_visual_plan", input, { signal });
     return { data: result.data, result };
@@ -151,9 +151,19 @@ export async function generateSection(
     const cause = failureCause(err);
     warnings.push(`Section "${label}" couldn't be analysed (${cause}), so its own structure is shown.`);
     console.warn(`[acute-notes] Visualize: section "${label}" fell back to its own structure (${cause})`);
-    return { data: await sectionFallbackReply(input.text, input.section?.label), result: null, cause };
+    // `error`: the failure itself, so a caller that asked nothing else first can surface an unavailable provider as such.
+    return { data: await sectionFallbackReply(input.text, input.section?.label), result: null, cause, error: err };
   }
 }
+
+/**
+ * A new note of one part isn't outlined: the outline would only classify it (its label is the part's own heading, or
+ * "Overview", either way), and it is the one call every section waits for (~4 s in the live runs, audit 2026-11-22).
+ * The part is a "notes" section: every node type allowed, so the model still draws a table, flow or tree when it fits.
+ * Only a new Visualize: an update or merge (`flat`) and a regeneration (`reuse`) are unchanged, since their callers'
+ * reports of failed sections assume the outline was asked.
+ */
+export const SKIP_OUTLINE_FOR_ONE_PART = true;
 
 export interface OutlinedResult {
   raw: unknown;
@@ -332,7 +342,9 @@ export async function visualizeOutlined(units: readonly AnalysisUnit[], runtime:
   const docUnits: UnitSet | null = distil ? (options.sourceUnits ?? (await splitUnits(units.map((u) => u.text).join("\n\n")).catch(() => null))) : null;
   const unitById = new Map((docUnits?.units ?? []).map((u) => [u.id, u] as const));
   const unitOrder = new Map((docUnits?.units ?? []).map((u, i) => [u.id, i] as const));
-  report(reuse ? "Preparing to regenerate…" : content.length > 1 ? `Outlining the document (${content.length} parts)…` : "Outlining the document…");
+  // A new note of one part: no outline call (`SKIP_OUTLINE_FOR_ONE_PART`); `validateOutline` gives it its section below.
+  const skipOutline = SKIP_OUTLINE_FOR_ONE_PART && content.length === 1 && !reuse && !flat;
+  if (!skipOutline) report(reuse ? "Preparing to regenerate…" : content.length > 1 ? `Outlining the document (${content.length} parts)…` : "Outlining the document…");
   // An outline whose reply was unusable still generates every part: each becomes a section of its own ("notes", every
   // node type allowed), so nothing is lost to a narrower template. A provider that is unavailable (auth, quota,
   // network…) fails the same way for every section, so that error is surfaced as is instead.
@@ -340,7 +352,7 @@ export async function visualizeOutlined(units: readonly AnalysisUnit[], runtime:
   const outlineStart = startTimer();
   let outlineError: unknown = null;
   const notes: string[] = [];
-  if (content.length && !reuse) {
+  if (content.length && !reuse && !skipOutline) {
     try {
       outlined = await runtime.run<OutlineInput, unknown>("outline_document", { units: content.map((u) => ({ key: u.key, text: u.text })) }, { signal });
     } catch (err) {
@@ -368,7 +380,7 @@ export async function visualizeOutlined(units: readonly AnalysisUnit[], runtime:
   };
   const replies = await Promise.all(
     sections.map(
-      async (s): Promise<{ data: unknown; result: AIRuntimeResult<unknown> | null; cause?: string; coverage: SectionCoverage | null; keptEarlier?: true; shallow?: true; knowledge?: SectionKnowledge }> => {
+      async (s): Promise<{ data: unknown; result: AIRuntimeResult<unknown> | null; cause?: string; error?: unknown; coverage: SectionCoverage | null; keptEarlier?: true; shallow?: true; knowledge?: SectionKnowledge }> => {
       const previous = reuse?.replies.get(s.key);
       const retry = reuse?.retry.get(s.key);
       if (previous && !retry) {
@@ -451,7 +463,7 @@ export async function visualizeOutlined(units: readonly AnalysisUnit[], runtime:
         );
         const done = parts.filter((p) => p.result);
         // Every piece failed: the section shows its own structure, as a section that failed whole does.
-        if (!done.length) return { data: await sectionFallbackReply(text, s.label), result: null, cause: parts[0]?.cause };
+        if (!done.length) return { data: await sectionFallbackReply(text, s.label), result: null, cause: parts[0]?.cause, error: parts[0]?.error };
         if (done.length < parts.length) warnings.push(`Section "${s.label}": ${parts.length - done.length} of ${parts.length} parts couldn't be analysed, so their own structure is shown.`);
         // Distil: a piece that failed shows its own structure; its units are cited by no card, so they are Needs review.
         const distilOfParts = labelled ? joinDistil(parts.map((p) => ("distil" in p ? (p.distil as DistilReply | undefined) : undefined))) : undefined;
@@ -686,7 +698,8 @@ export async function visualizeOutlined(units: readonly AnalysisUnit[], runtime:
   // Content that no model could analyse at all (the outline and every section failed) falls back like any other AI
   // failure — with the outline's own error, so the cause isn't hidden behind a generic one. (A regeneration reuses
   // its other sections, so it only fails when a regenerated one does.)
-  if (!last && content.length && !reuse) throw outlineError ?? new AIError("invalid_output", "AI couldn't analyse any section of the document.");
+  // Not outlined, the only section's own error is that cause (an unavailable provider is surfaced as such, as the outline call would have).
+  if (!last && content.length && !reuse) throw outlineError ?? replies[0]?.error ?? new AIError("invalid_output", "AI couldn't analyse any section of the document.");
   return {
     raw,
     sections,
@@ -697,7 +710,7 @@ export async function visualizeOutlined(units: readonly AnalysisUnit[], runtime:
     fidelity,
     outline,
     replies: replyMap,
-    ...(content.length && !outlined && !reuse ? { outlineFailed: true, ...(outlineError ? { outlineCause: failureCause(outlineError) } : {}) } : {}),
+    ...(content.length && !outlined && !reuse && !skipOutline ? { outlineFailed: true, ...(outlineError ? { outlineCause: failureCause(outlineError) } : {}) } : {}),
     ...(last ? { provenance: { providerId: last.providerId, role: last.role, model: last.usage.model } } : {}),
     // Distil: each section's knowledge with its node ids as `mergeUnitPlans` gives them (`<prefix>u<i>_<id>`, the title first).
     ...(docUnits

@@ -3,7 +3,8 @@
 /**
  * The live canvas's side of the shared commit (intelligent-update-engine-plan Stage 4a–4b, §12.1): every accepted change
  * set is written here — `commitSetOnCanvas` for a whole set, `commitPartsOnCanvas` for parts of a merged one — through
- * `ai/changes/commit.ts` (idempotent, journalled), and then `afterCommit` runs, in this order, each step isolated:
+ * `ai/changes/commit.ts` (idempotent, journalled), and then — once the browser has painted the commit (`deferAfterCommit`) —
+ * `afterCommit` runs, in this order, each step isolated:
  *
  * 1. **index sync** — the live index brings the committed scene in now and verifies it (`syncCommitted`); a failure
  *    makes the canvas's index `stale` and rebuilds it, visibly (`IndexStatusBadge`), and is never thrown;
@@ -28,6 +29,26 @@ import { syncCommitted, whenIndexFresh, type CommitIndexState } from "@/search/l
 
 type Listener = (revision: CommittedRevision, home: DocumentHome) => void | Promise<void>;
 const listeners = new Set<Listener>();
+/** Revisions whose `afterCommit` is scheduled (`deferAfterCommit`) but hasn't run yet: a resume leaves them to it. */
+const scheduled = new Set<string>();
+/** Revisions whose post-commit steps are running: never started a second time meanwhile (a resume on an index turning fresh). */
+const running = new Set<string>();
+
+/**
+ * Runs `afterCommit` once the browser has painted the commit, not inside the Accept click: its index sync plans and verifies
+ * the whole scene (performance audit 2026-11-22), which held the canvas's repaint after every Accept. The index work is
+ * unchanged (it already re-indexes only what changed); the check job waits for it exactly as before.
+ */
+export function deferAfterCommit(home: DocumentHome, revision: CommittedRevision): void {
+  scheduled.add(revision.id);
+  const run = () => {
+    scheduled.delete(revision.id);
+    afterCommit(home, revision);
+  };
+  // After the next frame is painted (a timeout queued from the frame callback); a plain timeout where there are no frames.
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(run, 0));
+  else setTimeout(run, 0);
+}
 
 /** Runs after every commit, once its index sync is done (Stage 4d's checker registers here). */
 export function onCommitted(listener: Listener): () => void {
@@ -53,7 +74,7 @@ export function commitSetOnCanvas(api: ExcalidrawImperativeAPI, home: DocumentHo
   const result = commitChangeSet(set, changeSetCanvas(api, home), history, { canvasId: home.canvasId });
   if (result?.revision) {
     recordClaims(api, result.revision, before, options);
-    afterCommit(home, result.revision);
+    deferAfterCommit(home, result.revision);
   }
   return result;
 }
@@ -90,7 +111,7 @@ export function commitPartsOnCanvas(
   const result = commitParts(set, keys, decisions, () => changeSetCanvas(api, home), history, { canvasId: home.canvasId });
   if (result?.revision) {
     recordClaims(api, result.revision, before, {});
-    afterCommit(home, result.revision);
+    deferAfterCommit(home, result.revision);
   }
   return result;
 }
@@ -128,7 +149,8 @@ export function afterCommit(home: DocumentHome, revision: CommittedRevision): Co
 function runListeners(home: DocumentHome, revision: CommittedRevision): Promise<void> {
   const journal = getCommitJournal();
   const steps = [...listeners];
-  if (!steps.length) return Promise.resolve();
+  if (!steps.length || running.has(revision.id)) return Promise.resolve();
+  running.add(revision.id);
   journal.updateCheck(revision.id, { status: "pending" });
   const runs = steps.map((listener) => {
     try {
@@ -138,6 +160,7 @@ function runListeners(home: DocumentHome, revision: CommittedRevision): Promise<
     }
   });
   return Promise.allSettled(runs).then((results) => {
+    running.delete(revision.id);
     const failed = results.find((r): r is PromiseRejectedResult => r.status === "rejected");
     const attempts = (journal.get(revision.id)?.check.attempts ?? 0) + 1;
     if (!failed) return journal.updateCheck(revision.id, { status: "done", attempts, lastError: undefined });
@@ -160,6 +183,7 @@ export async function resumeCheckJobs(home: DocumentHome, options: { force?: boo
   if (!(await whenIndexFresh(home.workspaceId, home.canvasId, 0).catch(() => false))) return 0;
   const due = getCommitJournal()
     .list(home.canvasId)
+    .filter((r) => !scheduled.has(r.id) && !running.has(r.id))
     .filter((r) => r.check.status === "waiting_for_index" || r.check.status === "awaiting_checker" || r.check.status === "pending" || (r.check.status === "failed" && (options.force || r.check.attempts < MAX_JOB_ATTEMPTS)));
   for (const r of due) await runListeners(home, r);
   return due.length;

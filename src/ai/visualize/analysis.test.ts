@@ -208,9 +208,10 @@ describe("the analysis check in a run: one retry, then reported (Wave B1)", () =
     const { runtime, spy } = setup([bare], PATCH);
     const result = await run(runtime);
     const calls = spy.mock.calls.map((c) => c[0]!);
-    expect(calls.map((c) => c.task)).toEqual(["outline_document", "generate_visual_plan", "generate_section_analysis"]);
-    expect(calls[2]!.prompt).toContain("it lacks a takeaway and its own analysis");
-    expect(calls[2]!.prompt).toContain("- n2 (shape): D1");
+    // A one-part note isn't outlined (SKIP_OUTLINE_FOR_ONE_PART).
+    expect(calls.map((c) => c.task)).toEqual(["generate_visual_plan", "generate_section_analysis"]);
+    expect(calls[1]!.prompt).toContain("it lacks a takeaway and its own analysis");
+    expect(calls[1]!.prompt).toContain("- n2 (shape): D1");
     expect(JSON.stringify(result.changeSet.changes)).toContain("D2 needs the engineer");
     expect(result.changeSet.analysis).toEqual({ mode: "ai", fallbacks: [] });
     expect(JSON.stringify(result.changeSet.changes)).toContain("Gate on submit_answer; D2 waits on the engineer");
@@ -220,8 +221,8 @@ describe("the analysis check in a run: one retry, then reported (Wave B1)", () =
     const { runtime, spy } = setup([bare, analysed]);
     const result = await run(runtime);
     const calls = spy.mock.calls.map((c) => c[0]!);
-    expect(calls.map((c) => c.task)).toEqual(["outline_document", "generate_visual_plan", "generate_section_analysis", "generate_visual_plan"]);
-    expect(calls[3]!.prompt).toContain("it lacked a takeaway and its own analysis");
+    expect(calls.map((c) => c.task)).toEqual(["generate_visual_plan", "generate_section_analysis", "generate_visual_plan"]);
+    expect(calls[2]!.prompt).toContain("it lacked a takeaway and its own analysis");
     expect(result.changeSet.analysis).toEqual({ mode: "ai", fallbacks: [] });
     expect(JSON.stringify(result.changeSet.changes)).toContain("Gate on submit_answer; D2 waits on the engineer");
   });
@@ -229,7 +230,7 @@ describe("the analysis check in a run: one retry, then reported (Wave B1)", () =
   it("a plan that is already analysed costs no extra call", async () => {
     const { runtime, spy } = setup([analysed]);
     await run(runtime);
-    expect(spy.mock.calls.map((c) => c[0]!.task)).toEqual(["outline_document", "generate_visual_plan"]);
+    expect(spy.mock.calls.map((c) => c[0]!.task)).toEqual(["generate_visual_plan"]);
   });
 
   it("a one-section document longer than a note, written out as text only, is asked once for its structure", async () => {
@@ -254,15 +255,16 @@ describe("the analysis check in a run: one retry, then reported (Wave B1)", () =
     manager.registerProvider(createMockProvider({ id: "mock", respond: spy }));
     manager.setPrimary("mock");
     const result = await visualizeContent({ text: incident, operationId: "op_s", title: "Visualize", context }, createAIRuntime({ manager, registry }), { parseMarkdown: parse });
-    expect(spy.mock.calls.map((c) => c[0]!.task)).toEqual(["outline_document", "generate_visual_plan", "generate_visual_plan"]);
-    expect(spy.mock.calls[2]![0]!.prompt).toContain("it lacked a visual structure");
+    expect(spy.mock.calls.map((c) => c[0]!.task)).toEqual(["generate_visual_plan", "generate_visual_plan"]);
+    expect(spy.mock.calls[1]![0]!.prompt).toContain("it lacked a visual structure");
     expect(result.changeSet.changes.filter((c) => c.kind === "create_shape")).toHaveLength(2);
   });
 
   it("still only restated after the retry: reported in the review, never hidden", async () => {
     const { runtime } = setup([bare, bare]);
     const result = await run(runtime);
-    expect(result.changeSet.analysis).toEqual({ mode: "ai", fallbacks: [], shallow: ["Decisions"] });
+    // Not outlined: the one part is its own section, labelled as its lead ("Overview").
+    expect(result.changeSet.analysis).toEqual({ mode: "ai", fallbacks: [], shallow: ["Overview"] });
   });
 });
 
