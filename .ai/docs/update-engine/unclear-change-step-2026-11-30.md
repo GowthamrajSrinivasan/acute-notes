@@ -81,18 +81,40 @@ approved in this session. To score it:
 
     PLACE_SET=heldout PLACE_BASE=router PLACE_MODELS=google/gemini-2.5-flash npx vitest run --config vitest.contract.config.ts relatePlacement
 
-**2026-12-08: approved by the owner, still not scored.**
+**2026-12-08: approved by the owner. Three attempts stopped before any score; the fourth scored (below).**
 - **`gemini-2.5-flash` is retired on AICredits.** It is still listed, but every call answers HTTP 404 "no longer available on
   the upstream provider", so the run stopped at its first call.
 - **The owner chose `gemini-3.5-flash` instead**, scored on the held-out directly with no dev run first. That run stopped after
   about 27 s on HTTP 402: the AICredits wallet is empty.
-- Nothing was computed, written or read, so the score is still unseen (#21 records both attempts).
-- To finish, once the wallet is topped up:
+- After the owner topped the wallet up, a third run stopped after about 148 s on HTTP 402 "API Key Budget Exceeded": the
+  API key has its own spending cap, set separately at aicredits.in/dashboard/keys.
+- Nothing was computed, written or read, so the score is still unseen (#21 records all three attempts).
+- To finish, once the key's cap is raised. `PLACE_REPLY_CACHE` keeps each reply as it arrives, outside the repo, so a run
+  stopped part-way resumes without paying twice. The either-label report then re-scores the same answers, about 40 calls in
+  all:
 
-      PLACE_SET=heldout PLACE_BASE=router PLACE_MODELS=google/gemini-3.5-flash npx vitest run --config vitest.contract.config.ts relatePlacement
+      PLACE_SET=heldout PLACE_BASE=router PLACE_MODELS=google/gemini-3.5-flash PLACE_REPLY_CACHE=<scratch file> npx vitest run --config vitest.contract.config.ts relatePlacement
 
-**Every measurement on this page, and all of #20's, used `gemini-2.5-flash`.** Its successors have not been measured on any
-dev set yet.
+**Scored 2026-12-08, once, after the owner raised the key's cap.** The SHA-256 was checked first. One call per case, 40 in
+all; the either-label report re-scored the same answers. Results are in
+`placement-runs/heldout-router-2026-12-08T16-39-08-030Z.*`.
+
+| held-out, 40 cases | Placed | Into card | Action | Item | Nowhere | Duplicate | Trapped ↓ |
+|---|---|---|---|---|---|---|---|
+| Router alone (the web default) | 5 (12.5%) | 0/32 | 6 | — | 1/3 | 0/5 | 10/13 |
+| Router top 3 + `gemini-3.5-flash` | **20 (50%)** | 20/32 | 22 | 16/17 | 3/3 | 4/5 | **1/13** |
+
+- **Either label on #21's 5 disputed cases:** 5/40 for the router alone, and 21/40 with the model.
+- **Against the Phase C bar:** that bar was written for the local path (placed at least 15 points above the step's base,
+  and no more traps). No bar was set for this path in advance. Applied here, it passes: +37.5 points placed, and 1/13
+  trapped against 10/13.
+- **Against the local path:** with the local model and `gemini-2.5-flash` the score was 21/40, trapped 1/13. The router's
+  top three hold the right card less often (22/32, against 31/32 for the descent), but its placement scored about the same.
+  The models differ, so this doesn't separate the two paths.
+
+**Every other measurement on this page, and the rest of #20's, used `gemini-2.5-flash`**, which is retired. Its successors
+haven't been measured on any dev set yet. This held-out score is the only `gemini-3.5-flash` measurement so far, and it was
+taken without a dev run first (the owner's choice).
 
 ## 4. In the app (2026-11-30)
 

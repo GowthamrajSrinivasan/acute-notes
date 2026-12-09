@@ -6,14 +6,16 @@
  *
  *   PLACE_SET=dev     npx vitest run --config vitest.contract.config.ts relatePlacement     (tuning)
  *   PLACE_SET=heldout npx vitest run --config vitest.contract.config.ts relatePlacement     (once per decision, on the final prompt; #21)
- *   PLACE_MODELS=a,b  overrides the models (default: gemini-2.5-flash)
+ *   PLACE_MODELS=a,b  overrides the models (default: gemini-2.5-flash — retired on AICredits 2026-12-08: name another)
+ *   PLACE_REPLY_CACHE=<file outside the repo>  keeps each model reply as it arrives and reuses it: a run stopped part-way (a spending
+ *     cap) resumes without paying twice, and the either-label report re-scores the same answers instead of asking again
  *
  * Needs the MiniLM-L6 weights cached (`node_modules/.cache/acute-embedding-models`). Held-out is checked against its sealed SHA-256
  * before it is read, scored with the author's key and — for the cases the blind labeller answered differently (#21, a reviewer's
  * decision still open) — also with either label accepted. Reports go to `.ai/docs/update-engine/placement-runs/`.
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseJsonReply } from "@/ai/runtime";
@@ -58,6 +60,31 @@ function eitherLabel(set: LocateSet): { set: LocateSet; disputed: string[] } {
   return { set: { ...set, cases }, disputed };
 }
 
+/** `PLACE_REPLY_CACHE` (see module doc): replies by model, prompt and attempt, one JSON line each. It holds the set's prompts: keep it outside the repo. */
+const REPLY_CACHE = process.env.PLACE_REPLY_CACHE;
+const replies = new Map<string, string>(
+  REPLY_CACHE && existsSync(REPLY_CACHE)
+    ? readFileSync(REPLY_CACHE, "utf8")
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => {
+          const r = JSON.parse(line) as { key: string; text: string };
+          return [r.key, r.text] as const;
+        })
+    : [],
+);
+async function cachedChat(model: string, prompt: string, systemPrompt: string | undefined, attempt: number): Promise<{ text: string; ms: number }> {
+  const key = createHash("sha256").update(JSON.stringify([model, systemPrompt, prompt, attempt])).digest("hex");
+  const kept = replies.get(key);
+  if (kept !== undefined) return { text: kept, ms: 0 };
+  const reply = await chat(model, prompt, systemPrompt);
+  if (REPLY_CACHE) {
+    replies.set(key, reply.text);
+    appendFileSync(REPLY_CACHE, `${JSON.stringify({ key, text: reply.text })}\n`);
+  }
+  return reply;
+}
+
 /** The descent's top cards, asked of the model (see module doc). */
 function relatePredictor(model: string, base: LocatePredictor, log: unknown[], keepNowhere = true): LocatePredictor {
   return async (c, w) => {
@@ -80,7 +107,7 @@ function relatePredictor(model: string, base: LocatePredictor, log: unknown[], k
     let data: unknown = null;
     let ms = 0;
     for (let attempt = 0; attempt < 2 && !data; attempt++) {
-      const reply = await chat(model, prompt, systemPrompt);
+      const reply = await cachedChat(model, prompt, systemPrompt, attempt);
       ms += reply.ms;
       try {
         data = parseJsonReply(reply.text);

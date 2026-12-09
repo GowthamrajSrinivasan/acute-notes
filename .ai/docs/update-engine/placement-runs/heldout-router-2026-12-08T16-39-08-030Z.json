@@ -1,0 +1,148 @@
+{
+ "split": "heldout",
+ "base": "router",
+ "cases": 40,
+ "descent": {
+  "placed": {
+   "n": 5,
+   "d": 40
+  },
+  "found3": {
+   "n": 22,
+   "d": 32
+  },
+  "card": {
+   "n": 0,
+   "d": 32
+  },
+  "actionRight": {
+   "n": 6,
+   "d": 40
+  },
+  "item": {
+   "n": 0,
+   "d": 0
+  },
+  "nowhere": {
+   "n": 1,
+   "d": 3
+  },
+  "duplicate": {
+   "n": 0,
+   "d": 5
+  },
+  "trapped": {
+   "n": 10,
+   "d": 13
+  }
+ },
+ "disputed": [
+  "H019",
+  "H020",
+  "H027",
+  "H038",
+  "H040"
+ ],
+ "descentEither": {
+  "placed": {
+   "n": 5,
+   "d": 40
+  },
+  "found3": {
+   "n": 23,
+   "d": 33
+  },
+  "card": {
+   "n": 0,
+   "d": 33
+  },
+  "actionRight": {
+   "n": 7,
+   "d": 40
+  },
+  "item": {
+   "n": 0,
+   "d": 0
+  },
+  "nowhere": {
+   "n": 1,
+   "d": 3
+  },
+  "duplicate": {
+   "n": 0,
+   "d": 5
+  },
+  "trapped": {
+   "n": 10,
+   "d": 13
+  }
+ },
+ "google/gemini-3.5-flash": {
+  "placed": {
+   "n": 20,
+   "d": 40
+  },
+  "found3": {
+   "n": 22,
+   "d": 32
+  },
+  "card": {
+   "n": 20,
+   "d": 32
+  },
+  "actionRight": {
+   "n": 22,
+   "d": 40
+  },
+  "item": {
+   "n": 16,
+   "d": 17
+  },
+  "nowhere": {
+   "n": 3,
+   "d": 3
+  },
+  "duplicate": {
+   "n": 4,
+   "d": 5
+  },
+  "trapped": {
+   "n": 1,
+   "d": 13
+  }
+ },
+ "google/gemini-3.5-flash (either label)": {
+  "placed": {
+   "n": 21,
+   "d": 40
+  },
+  "found3": {
+   "n": 23,
+   "d": 33
+  },
+  "card": {
+   "n": 20,
+   "d": 33
+  },
+  "actionRight": {
+   "n": 24,
+   "d": 40
+  },
+  "item": {
+   "n": 17,
+   "d": 18
+  },
+  "nowhere": {
+   "n": 3,
+   "d": 3
+  },
+  "duplicate": {
+   "n": 4,
+   "d": 5
+  },
+  "trapped": {
+   "n": 1,
+   "d": 13
+  }
+ }
+}

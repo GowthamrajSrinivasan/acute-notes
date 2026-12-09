@@ -1,0 +1,802 @@
+[
+ {
+  "id": "H001",
+  "ms": 5188,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s1",
+   "item": 1,
+   "column": null,
+   "evidence": "Runs use 96-well plates at 25 °C."
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Runs use 96-well plates at 25 °C."
+  }
+ },
+ {
+  "id": "H002",
+  "ms": 4592,
+  "answer": {
+   "action": "cell",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": "Slot",
+   "evidence": "Plate reader B210 Tom Tue 14-17"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "cell",
+   "item": 1,
+   "column": "Slot",
+   "section": null,
+   "evidence": "Plate reader B210 Tom Tue 14-17"
+  }
+ },
+ {
+  "id": "H003",
+  "ms": 3684,
+  "answer": {
+   "action": "table_row",
+   "card": "c2",
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "Grant | Funder | Deadline | Owner"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "table_row",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Grant | Funder | Deadline | Owner"
+  }
+ },
+ {
+  "id": "H004",
+  "ms": 4460,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 0,
+   "column": null,
+   "evidence": "Draft specific aims for R01"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Draft specific aims for R01"
+  }
+ },
+ {
+  "id": "H005",
+  "ms": 3930,
+  "answer": {
+   "action": "duplicate",
+   "card": "c1",
+   "section": "s4",
+   "item": 1,
+   "column": null,
+   "evidence": "No food or drink past the yellow line"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "duplicate",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "No food or drink past the yellow line"
+  }
+ },
+ {
+  "id": "H006",
+  "ms": 4393,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s4",
+   "item": 1,
+   "column": null,
+   "evidence": "Malik, extension 4471."
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Malik, extension 4471."
+  }
+ },
+ {
+  "id": "H007",
+  "ms": 20093,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "Equipment booking"
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s2",
+   "evidence": "Equipment booking"
+  }
+ },
+ {
+  "id": "H008",
+  "ms": 6578,
+  "answer": {
+   "action": "new_section",
+   "card": null,
+   "section": null,
+   "item": null,
+   "column": null,
+   "evidence": "None of the sections cover journal club or lab meetings."
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_section",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "None of the sections cover journal club or lab meetings."
+  }
+ },
+ {
+  "id": "H009",
+  "ms": 5762,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s4",
+   "item": 3,
+   "column": null,
+   "evidence": "Eyewash station checked weekly"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 3,
+   "column": null,
+   "section": null,
+   "evidence": "Eyewash station checked weekly"
+  }
+ },
+ {
+  "id": "H010",
+  "ms": 10526,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "Equipment supplement NSF MRI Jan 20 Tom Becker"
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s3",
+   "evidence": "Equipment supplement NSF MRI Jan 20 Tom Becker"
+  }
+ },
+ {
+  "id": "H011",
+  "ms": 3447,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s1",
+   "item": 0,
+   "column": null,
+   "evidence": "Autumn menu launches on 3 October."
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Autumn menu launches on 3 October."
+  }
+ },
+ {
+  "id": "H012",
+  "ms": 4481,
+  "answer": {
+   "action": "cell",
+   "card": "c1",
+   "section": "s1",
+   "item": 1,
+   "column": "Price",
+   "evidence": "Mushroom risotto £16 28%"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "cell",
+   "item": 1,
+   "column": "Price",
+   "section": null,
+   "evidence": "Mushroom risotto £16 28%"
+  }
+ },
+ {
+  "id": "H013",
+  "ms": 7249,
+  "answer": {
+   "action": "append",
+   "card": "c1",
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "Minimum order with Coastline is £150"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Minimum order with Coastline is £150"
+  }
+ },
+ {
+  "id": "H014",
+  "ms": 5004,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "Chase Coastline about short-weight salmon on 12 Sept"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Chase Coastline about short-weight salmon on 12 Sept"
+  }
+ },
+ {
+  "id": "H015",
+  "ms": 4981,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "s4: Health inspection"
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s4",
+   "evidence": "s4: Health inspection"
+  }
+ },
+ {
+  "id": "H016",
+  "ms": 5831,
+  "answer": {
+   "action": "after_item",
+   "card": "c2",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "Leon: max 4 shifts a week"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Leon: max 4 shifts a week"
+  }
+ },
+ {
+  "id": "H017",
+  "ms": 31365,
+  "answer": {
+   "action": "append",
+   "card": "c1",
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "Inspector flagged the handwash sink near pastry."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "append",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": "Inspector flagged the handwash sink near pastry."
+  }
+ },
+ {
+  "id": "H018",
+  "ms": 6390,
+  "answer": {
+   "action": "new_section",
+   "card": null,
+   "section": null,
+   "item": null,
+   "column": null,
+   "evidence": ""
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_section",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": ""
+  }
+ },
+ {
+  "id": "H019",
+  "ms": 9385,
+  "answer": {
+   "action": "after_item",
+   "card": "c2",
+   "section": "s4",
+   "item": 1,
+   "column": null,
+   "evidence": "Update allergen matrix for autumn menu"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Update allergen matrix for autumn menu"
+  }
+ },
+ {
+  "id": "H020",
+  "ms": 9598,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s1",
+   "item": null,
+   "column": null,
+   "evidence": "s1: Menu changes"
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s1",
+   "evidence": "s1: Menu changes"
+  }
+ },
+ {
+  "id": "H021",
+  "ms": 8045,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s1",
+   "item": null,
+   "column": null,
+   "evidence": "Maintainers"
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s1",
+   "evidence": "Maintainers"
+  }
+ },
+ {
+  "id": "H022",
+  "ms": 14662,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s2",
+   "item": 0,
+   "column": null,
+   "evidence": "2.4.0 15 Jan Raj Mehta"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "2.4.0 15 Jan Raj Mehta"
+  }
+ },
+ {
+  "id": "H023",
+  "ms": 4856,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "s4: Funding"
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s4",
+   "evidence": "s4: Funding"
+  }
+ },
+ {
+  "id": "H024",
+  "ms": 5081,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s2",
+   "item": null,
+   "column": null,
+   "evidence": "Release process"
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s2",
+   "evidence": "Release process"
+  }
+ },
+ {
+  "id": "H025",
+  "ms": 5886,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s2",
+   "item": 2,
+   "column": null,
+   "evidence": "Tag rc1 and announce on the forum"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 2,
+   "column": null,
+   "section": null,
+   "evidence": "Tag rc1 and announce on the forum"
+  }
+ },
+ {
+  "id": "H026",
+  "ms": 6098,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s3",
+   "item": null,
+   "column": null,
+   "evidence": "Contribution rules"
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s3",
+   "evidence": "Contribution rules"
+  }
+ },
+ {
+  "id": "H027",
+  "ms": 14587,
+  "answer": {
+   "action": "replace_item",
+   "card": "c2",
+   "section": "s4",
+   "item": 0,
+   "column": null,
+   "evidence": "Funds pay for CI minutes and the docs host"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "replace_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Funds pay for CI minutes and the docs host"
+  }
+ },
+ {
+  "id": "H028",
+  "ms": 5291,
+  "answer": {
+   "action": "duplicate",
+   "card": "c2",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "Sign off commits under the DCO"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "duplicate",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Sign off commits under the DCO"
+  }
+ },
+ {
+  "id": "H029",
+  "ms": 7242,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s1",
+   "item": 0,
+   "column": null,
+   "evidence": "New maintainers are nominated by an existing maintainer and need a two-thirds vote."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "New maintainers are nominated by an existing maintainer and need a two-thirds vote."
+  }
+ },
+ {
+  "id": "H030",
+  "ms": 7577,
+  "answer": {
+   "action": "new_section",
+   "card": null,
+   "section": null,
+   "item": null,
+   "column": null,
+   "evidence": ""
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_section",
+   "item": null,
+   "column": null,
+   "section": null,
+   "evidence": ""
+  }
+ },
+ {
+  "id": "H031",
+  "ms": 9950,
+  "answer": {
+   "action": "after_item",
+   "card": "c2",
+   "section": "s3",
+   "item": 2,
+   "column": null,
+   "evidence": "Countertop: quartz, Calacatta look"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "after_item",
+   "item": 2,
+   "column": null,
+   "section": null,
+   "evidence": "Countertop: quartz, Calacatta look"
+  }
+ },
+ {
+  "id": "H032",
+  "ms": 10777,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "Drywall 27 Oct 31 Oct"
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s4",
+   "evidence": "Drywall 27 Oct 31 Oct"
+  }
+ },
+ {
+  "id": "H033",
+  "ms": 6702,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s3",
+   "item": 1,
+   "column": null,
+   "evidence": "Cabinets: shaker style, sage green"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Cabinets: shaker style, sage green"
+  }
+ },
+ {
+  "id": "H034",
+  "ms": 5261,
+  "answer": {
+   "action": "after_item",
+   "card": "c2",
+   "section": "s1",
+   "item": 2,
+   "column": null,
+   "evidence": "Omar brings his own wet saw"
+  },
+  "raw": {
+   "card": "c2",
+   "action": "after_item",
+   "item": 2,
+   "column": null,
+   "section": null,
+   "evidence": "Omar brings his own wet saw"
+  }
+ },
+ {
+  "id": "H035",
+  "ms": 5789,
+  "answer": {
+   "action": "new_block",
+   "card": null,
+   "section": "s4",
+   "item": null,
+   "column": null,
+   "evidence": "s4: Schedule and budget"
+  },
+  "raw": {
+   "card": "none",
+   "action": "new_block",
+   "item": null,
+   "column": null,
+   "section": "s4",
+   "evidence": "s4: Schedule and budget"
+  }
+ },
+ {
+  "id": "H036",
+  "ms": 4608,
+  "answer": {
+   "action": "duplicate",
+   "card": "c1",
+   "section": "s2",
+   "item": 0,
+   "column": null,
+   "evidence": "Building permit BP-2026-0817 was issued on 2 September."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "duplicate",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "Building permit BP-2026-0817 was issued on 2 September."
+  }
+ },
+ {
+  "id": "H037",
+  "ms": 6119,
+  "answer": {
+   "action": "duplicate",
+   "card": "c3",
+   "section": "s4",
+   "item": 1,
+   "column": null,
+   "evidence": "Cabinets: $7,200 paid in full"
+  },
+  "raw": {
+   "card": "c3",
+   "action": "duplicate",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Cabinets: $7,200 paid in full"
+  }
+ },
+ {
+  "id": "H038",
+  "ms": 9453,
+  "answer": {
+   "action": "after_item",
+   "card": "c3",
+   "section": "s2",
+   "item": 1,
+   "column": null,
+   "evidence": "It expires after 180 days if no inspection passes."
+  },
+  "raw": {
+   "card": "c3",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "It expires after 180 days if no inspection passes."
+  }
+ },
+ {
+  "id": "H039",
+  "ms": 16660,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s1",
+   "item": 0,
+   "column": null,
+   "evidence": "General contractor is Dunmore Builds, led by Kate Dunmore."
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 0,
+   "column": null,
+   "section": null,
+   "evidence": "General contractor is Dunmore Builds, led by Kate Dunmore."
+  }
+ },
+ {
+  "id": "H040",
+  "ms": 9945,
+  "answer": {
+   "action": "after_item",
+   "card": "c1",
+   "section": "s1",
+   "item": 1,
+   "column": null,
+   "evidence": "Mia wants the panel cleared of boxes"
+  },
+  "raw": {
+   "card": "c1",
+   "action": "after_item",
+   "item": 1,
+   "column": null,
+   "section": null,
+   "evidence": "Mia wants the panel cleared of boxes"
+  }
+ }
+]

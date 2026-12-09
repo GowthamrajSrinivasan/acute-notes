@@ -4746,9 +4746,12 @@ and web versions now answer the same way.
   `route_content` is only the fallback.
   - **5f dev:** placed 24/60, against 8/60 for the router alone; trapped 6/20, against 16/20. Retrieval is the gap: the right
     card is in the top three for 27/47, against 38/47 for the descent.
-  - **The router-path held-out is not scored.** It is the owner's call (#21). Approved 2026-12-08, but blocked: `gemini-2.5-flash`
-    is retired on AICredits (HTTP 404), and the run on the owner's replacement, `gemini-3.5-flash`, stopped on an empty wallet
-    (HTTP 402) before any score. Every #20 measurement used `gemini-2.5-flash`; no successor is measured yet.
+  - **Router-path held-out, scored once on 2026-12-08** (owner-approved, #21). `gemini-2.5-flash` is retired on AICredits,
+    so the owner chose `gemini-3.5-flash`, with no dev run. Placed 20/40 against 5/40 for the router alone (either label:
+    21/40), and trapped 1/13 against 10/13. The Phase C bar (+15 points, no more traps) passes when applied to this path,
+    though no bar was set for it in advance.
+  - Three earlier attempts that day stopped before any score: the retired model, an empty wallet, then the key's own cap.
+  - Every other #20 measurement used `gemini-2.5-flash`; no successor is measured on dev.
 - **The banner:** an AI answer of "a new card" now shows as "Suggested: AI: …" on both paths. The web path used to say "no card
   is close".
 - **In the app** (write-up §4): on a web-default worktree,
