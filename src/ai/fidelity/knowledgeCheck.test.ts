@@ -10,6 +10,7 @@ import {
   BY_REFERENCE,
   cardReviews,
   CITES,
+  CITES_SHARED,
   checkItems,
   explainedByOf,
   ideasOf,
@@ -58,6 +59,43 @@ describe("citations on the raw reply", () => {
     // An explicit empty list is the model saying the node represents no unit (structure); analysis may infer.
     expect(raw.nodes[3]!.__uncited).toBeUndefined();
     expect(raw.nodes[4]!.__uncited).toBeUndefined();
+  });
+
+  it("annotateDistil: an uncited node paired by explained_by takes its partner's units (annotated prose + notes, C1c fixture 5)", () => {
+    const reply: DistilReply = { cites: { prose: ["u1", "u2"], notes2: ["u3"] }, omitted: [], problems: [], needsReview: false };
+    const raw = annotateDistil(
+      {
+        ...plan(
+          // The notes card gave no cites; its prose card did.
+          { id: "prose", type: "text", cites: ["P1.1", "P1.2"], content: { markdown: "Logs go to a file¹." } },
+          { id: "notes", type: "text", content: { markdown: "¹ /var/log/worker.log" } },
+          // The other way round: the prose gave none, its notes did.
+          { id: "prose2", type: "text", content: { markdown: "Batches are capped²." } },
+          { id: "notes2", type: "text", cites: ["P1.3"], content: { markdown: "² at most 500" } },
+          // Not paired: stays uncited. An explicit empty list stays as the model said. Analysis never shares.
+          { id: "alone", type: "text", content: { markdown: "x" } },
+          { id: "empty", type: "text", cites: [], content: { markdown: "y" } },
+          { id: "a1", type: "text", origin: "analysis", content: { markdown: "So what" } },
+        ),
+        relationships: [
+          { type: "explained_by", from: "prose", to: "notes" },
+          { type: "explained_by", from: "prose2", to: "notes2" },
+          { type: "explained_by", from: "empty", to: "prose" },
+          { type: "explained_by", from: "a1", to: "alone" },
+          { type: "flows_to", from: "prose", to: "alone" },
+        ],
+      },
+      reply,
+    ) as { nodes: Record<string, unknown>[] };
+    const node = (id: string) => raw.nodes.find((n) => n.id === id)!;
+    expect(node("notes")).toMatchObject({ [CITES]: ["u1", "u2"], [CITES_SHARED]: true });
+    expect(node("notes").__uncited).toBeUndefined();
+    expect(node("prose2")).toMatchObject({ [CITES]: ["u3"], [CITES_SHARED]: true });
+    expect(node("prose")[CITES_SHARED]).toBeUndefined();
+    expect(node("alone").__uncited).toBe(true);
+    expect(node("alone")[CITES]).toBeUndefined();
+    expect(node("empty")[CITES]).toBeUndefined();
+    expect(node("empty")[CITES_SHARED]).toBeUndefined();
   });
 
   it("ideasOf reads the cards (frames and headings hold no idea), their text per node type, and their citations", () => {

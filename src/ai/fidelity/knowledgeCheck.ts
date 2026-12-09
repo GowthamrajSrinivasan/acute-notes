@@ -48,6 +48,14 @@ function refOf(n: Record<string, unknown>): string | undefined {
  * `raw` with each node's citations (`DistilReply.cites`, already unit ids) on the node itself, a block placed by reference
  * marked as such (verbatim by construction), and a content node that gave no `cites` at all marked uncited. Run on the
  * reply as the model gave it, before references are expanded.
+ *
+ * **One card in two nodes shares its citations** (C1c 2026-11-17, fixture 5): an annotated section is a prose node plus
+ * the notes node it links with `explained_by` (`sectionKinds.ts`), and the model often cites only one of the two. The
+ * checks already read the pair as one card (`cardViews`), but on the canvas they are two blocks, and the uncited one
+ * would have no chip and sit in Needs review as "no passage cited". So a node that gave no `cites` at all, directly
+ * linked by `explained_by` (either way) to nodes that did, takes their units, and is marked `CITES_SHARED`. Never for
+ * analysis, structure, a block by reference or an explicit empty list; the model check still judges the node against
+ * those units, so a wrong pairing is still caught.
  */
 export function annotateDistil(raw: unknown, reply: DistilReply): unknown {
   if (!isObject(raw) || !Array.isArray(raw.nodes)) return raw;
@@ -60,7 +68,32 @@ export function annotateDistil(raw: unknown, reply: DistilReply): unknown {
     const uncited = n.cites === undefined && !ref && n.origin !== "analysis" && !STRUCTURAL.has(String(n.type));
     return { ...n, ...(cites?.length ? { [CITES]: [...cites] } : {}), ...(byRef ? { [BY_REFERENCE]: true } : {}), ...(uncited && !cites?.length ? { [UNCITED]: true } : {}) };
   });
-  return { ...raw, nodes };
+  return { ...raw, nodes: shareExplainedCites(nodes, raw.relationships) };
+}
+
+/** Marks a node whose citations came from the node it is paired with by `explained_by` (`annotateDistil`). */
+export const CITES_SHARED = "__citesShared";
+
+function shareExplainedCites(nodes: unknown[], relationships: unknown): unknown[] {
+  if (!Array.isArray(relationships)) return nodes;
+  const byId = new Map(nodes.flatMap((n) => (isObject(n) && typeof n.id === "string" ? [[n.id, n] as const] : [])));
+  const partners = new Map<string, string[]>();
+  const pair = (a: string, b: string) => partners.set(a, [...(partners.get(a) ?? []), b]);
+  for (const r of relationships) {
+    if (!isObject(r) || r.type !== "explained_by" || typeof r.from !== "string" || typeof r.to !== "string" || r.from === r.to) continue;
+    pair(r.from, r.to);
+    pair(r.to, r.from);
+  }
+  const citesOf = (n: Record<string, unknown> | undefined): string[] =>
+    n && n.origin !== "analysis" && Array.isArray(n[CITES]) ? (n[CITES] as unknown[]).filter((u): u is string => typeof u === "string") : [];
+  return nodes.map((n) => {
+    if (!isObject(n) || n[UNCITED] !== true || typeof n.id !== "string") return n;
+    const shared = [...new Set((partners.get(n.id) ?? []).flatMap((p) => citesOf(byId.get(p))))];
+    if (!shared.length) return n;
+    const { [UNCITED]: _uncited, ...rest } = n;
+    void _uncited;
+    return { ...rest, [CITES]: shared, [CITES_SHARED]: true };
+  });
 }
 
 /** A node's text besides its title, as the checkers read it (bullets and rows one per line). */

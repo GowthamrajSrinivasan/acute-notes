@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryServices } from "@/persistence/repositories/memory";
 import { createAcuteMcpServer } from "../server";
 import type { BridgeFrame } from "./protocol";
-import { isAllowedHost, isAllowedOrigin, isLoopbackHost, McpRelay, NOT_CONNECTED_MESSAGE, RELAY_ERRORS, REPLY_TIMEOUT_MS, type Caller } from "./relay";
+import { ClientRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import { isAllowedHost, isAllowedOrigin, isLoopbackHost, KNOWN_CLIENT_METHODS, McpRelay, NOT_CONNECTED_MESSAGE, RELAY_ERRORS, REPLY_TIMEOUT_MS, type Caller } from "./relay";
 import { startTabBridge, type BridgeStatus } from "./tabBridge";
 
 const CALLER: Caller = { credentialId: "cred-1", remote: false, scope: "propose" };
@@ -46,16 +47,30 @@ describe("McpRelay", () => {
     expect((await relay.fromClient({ jsonrpc: "2.0", id: 3, method: "tools/list" }, session, CALLER)).status).toBe(404);
   });
 
-  it("answers a stateless server/discover probe (no session, not initialize) with a plain 400, so a newer client falls back to initialize", async () => {
+  it("answers a stateless server/discover probe (no session) with HTTP 200 + JSON-RPC -32601, so a newer client falls back to initialize", async () => {
     const relay = new McpRelay();
     const tab = echoTab(relay);
     const discover = { jsonrpc: "2.0", id: "openai-mcp-discover", method: "server/discover", params: { _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28" } } };
     const res = await relay.fromClient(discover, null, CALLER);
-    expect(res.status).toBe(400);
-    expect(res.body).toMatchObject({ id: "openai-mcp-discover", error: { code: -32600 } });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ jsonrpc: "2.0", id: "openai-mcp-discover", error: { code: -32601, message: "Method not found: server/discover" } });
+    expect(res.headers).toBeUndefined(); // no session is opened
+    // Any other method this server doesn't implement is answered the same way, keeping its id.
+    expect((await relay.fromClient({ jsonrpc: "2.0", id: 7, method: "server/whatever" }, null, CALLER)).body).toMatchObject({ id: 7, error: { code: -32601 } });
     expect(tab.frames.filter((f) => f.type === "message")).toHaveLength(0); // never forwarded
+    // Known methods without a session keep the spec's 400 (initialize first); notifications too.
+    for (const method of ["tools/list", "tools/call", "ping", "resources/read"]) {
+      const r = await relay.fromClient({ jsonrpc: "2.0", id: 3, method }, null, CALLER);
+      expect([method, r.status, r.body]).toMatchObject([method, 400, { id: 3, error: { code: -32600 } }]);
+    }
+    expect((await relay.fromClient({ jsonrpc: "2.0", method: "notifications/initialized" }, null, CALLER)).status).toBe(400);
     // An unknown session id is still the spec's 404.
     expect((await relay.fromClient({ jsonrpc: "2.0", id: 2, method: "tools/list" }, "stale", CALLER)).status).toBe(404);
+  });
+
+  it("KNOWN_CLIENT_METHODS is exactly the SDK's client request methods", () => {
+    const methods = ClientRequestSchema.options.map((o) => (o.shape.method as unknown as { value: string }).value);
+    expect([...KNOWN_CLIENT_METHODS].sort()).toEqual([...methods].sort());
   });
 
   it("passes each session's origin and scope to the tab on every message", async () => {

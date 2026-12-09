@@ -7,9 +7,11 @@
  * regenerates with no unrelated-card conflict → its history survives, marked "Source changed since you studied this",
  * and no other card picks it up → still so after a reload.
  *
- * Fix A (canvas-notes-39, `src/ai/reconcile/update.ts`) regenerates edited sections with the labelled distil prompt, but
- * only while the note model is distil, which resets on reload: so `setNoteModel("distil")` runs before the update.
- * Fix B (citation-lineage matching) isn't built yet; when it is, this spec runs once with it off and once with it on.
+ * Fix A (canvas-notes-39, `src/ai/reconcile/update.ts`) regenerates edited sections with the labelled distil prompt. Its
+ * follow-up derives distil from the canvas (an object of the source stamped noteModel "distil", and a version with source
+ * units), so only the initial Visualize sets the note model; the update after a reload doesn't.
+ * Fix B (citation-lineage matching, `src/ai/reconcile/cardMatch.ts`) is off by default; `STUDY_CITATION_MATCHING=1`
+ * runs the same spec with it on.
  */
 import { expect, test, type Page, type Route } from "@playwright/test";
 import type { AIRequest } from "../../src/ai/types";
@@ -37,6 +39,8 @@ type Dev = {
   setNoteModel(m: string): Promise<string>;
   store: { flush(): Promise<void> };
   reconciliation(id: string): Promise<{ link: { contentSourceVersion: number; sourceUnits?: string[] } | null } | null>;
+  setCitationMatching(on: boolean): Promise<boolean>;
+  citationMatching(): Promise<boolean>;
 };
 const setDistil = (p: Page) => p.evaluate(() => (window as unknown as { __acuteDev: Dev }).__acuteDev.setNoteModel("distil"));
 const linkOf = (p: Page, id: string) =>
@@ -64,10 +68,22 @@ async function connectFakeKey(page: Page) {
   await settings.getByRole("button", { name: "Close" }).click();
 }
 
+/**
+ * Fix B (citation-lineage card matching) is off by default. `STUDY_CITATION_MATCHING=1` runs this spec with it on (Run 2).
+ * The switch is module state, so it is set again after every reload, and read back to prove it took.
+ */
+const MATCHING = process.env.STUDY_CITATION_MATCHING === "1";
+const applyMatching = async (page: Page) => {
+  const now = await page.evaluate((on) => (window as unknown as { __acuteDev: Dev }).__acuteDev.setCitationMatching(on), MATCHING);
+  expect(now, "citation matching switch").toBe(MATCHING);
+  expect(await page.evaluate(() => (window as unknown as { __acuteDev: Dev }).__acuteDev.citationMatching())).toBe(MATCHING);
+};
+
 const reload = async (page: Page) => {
   await page.evaluate(() => (window as unknown as { __acuteDev: Dev }).__acuteDev.store.flush());
   await page.reload();
   await waitForCanvas(page);
+  await applyMatching(page);
 };
 
 async function openStudy(page: Page, kind?: "Weak" | "Flashcards") {
@@ -88,6 +104,7 @@ test.describe("Changed studied card: regenerated, history kept and marked out of
     await answerLocally(page);
     await connectFakeKey(page);
     expect(await setDistil(page)).toBe("distil");
+    await applyMatching(page);
     await page.getByRole("button", { name: "More", exact: true }).click();
     await page.getByRole("menuitem", { name: "Visualize content…" }).click();
     const visualize = page.getByRole("dialog", { name: "Visualize" });
@@ -118,7 +135,7 @@ test.describe("Changed studied card: regenerated, history kept and marked out of
   test("2–4. change its passage, Update from new content: it regenerates with no conflict and no unrelated removal", async () => {
     await reload(page);
     await expect(notes(page)).toBeHidden();
-    expect(await setDistil(page)).toBe("distil"); // Fix A applies under distil, which resets on reload
+    // No setNoteModel here: since the Fix A follow-up, an update on a distil-stamped canvas runs as distil by itself.
     const surface = await openAskAI(page, studied.id);
     await (await action(surface, "Update from new content")).click();
     const update = page.getByRole("dialog", { name: "Update from new content" });

@@ -78,9 +78,9 @@ async function serveWorkspace(workspaceId: string, onSession?: (s: { remote: boo
     workspaceId,
     ownerSecret: OWNER,
     fetch: bridgeFetch(workspaceId),
-    createServer: ({ sessionId, remote, scope }) => {
+    createServer: ({ sessionId, remote, scope, profile }) => {
       onSession?.({ remote, scope });
-      return createAcuteMcpServer({ services: memory, workspaceId, sessionId, remote, repoMap: { services: { store: memory.repoMaps, contentSources: memory.contentSources } }, getCurrentContext: async () => null, toolPolicy: () => ({ allowWrites: scope === "propose" }) });
+      return createAcuteMcpServer({ services: memory, workspaceId, sessionId, remote, ...(profile ? { remoteProfile: profile } : {}), repoMap: { services: { store: memory.repoMaps, contentSources: memory.contentSources } }, getCurrentContext: async () => null, toolPolicy: () => ({ allowWrites: scope === "propose" }) });
     },
     onStatus: (s) => statuses.push(s),
   });
@@ -159,6 +159,92 @@ describe("the SDK's Streamable HTTP client against a secret URL (ChatGPT 'No aut
     await vi.waitFor(() => expect(services.relays.existing("ws_a")?.connected).toBe(false));
     const client = new Client({ name: "chatgpt-like", version: "1.0.0" });
     await expect(client.connect(new StreamableHTTPClientTransport(new URL(`${BASE}/api/mcp/s/${secret.token}`), { fetch: serverFetch() }))).rejects.toThrow(/503|isn't connected/i);
+  });
+});
+
+/** The remote `restricted` inventory, pinned as in `e2e/local/mcpRestricted.local.spec.ts` (RESTRICTED). */
+const RESTRICTED_34 = [
+  "annotate", "create_block", "create_connection", "create_page", "create_project", "create_table", "create_todo", "focus_lens",
+  "get_block", "get_canvas", "get_consistency", "get_decisions", "get_implementation_plan", "get_lens", "get_lens_impact",
+  "get_open_questions", "get_page", "get_project", "get_recent_changes", "get_related_objects", "get_selected_content",
+  "get_session_context", "get_session_history", "get_session_review", "group_blocks", "list_blocks", "list_projects",
+  "log_finding", "move_object", "render_visual_plan", "search_workspace", "suggest_placement", "trace_lens_path", "update_block",
+];
+
+/** Every key used anywhere in a JSON value. */
+function keysIn(value: unknown, into = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) for (const v of value) keysIn(v, into);
+  else if (value && typeof value === "object") for (const [k, v] of Object.entries(value)) keysIn(v, into.add(k));
+  return into;
+}
+
+describe("ChatGPT's connector setup, replayed (first real session, 2026-11-15; test-results/mcp-session-2026-11-15/traffic.json)", () => {
+  // The request bodies and protocol headers exactly as `openai-mcp/1.0.0` sent them (token redacted; tracing headers left out).
+  const CHATGPT_HEADERS = { accept: "application/json, text/event-stream", "accept-encoding": "identity", "content-type": "application/json", "user-agent": "openai-mcp/1.0.0" };
+  const CAPABILITIES = { experimental: { "openai/visibility": { enabled: true } }, extensions: { "io.modelcontextprotocol/ui": { mimeTypes: ["text/html;profile=mcp-app"] } } };
+  const DISCOVER =
+    '{"jsonrpc":"2.0","id":"openai-mcp-discover","method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"openai-mcp","version":"1.0.0"},"io.modelcontextprotocol/clientCapabilities":' +
+    JSON.stringify(CAPABILITIES) +
+    "}}}";
+  const INITIALIZE = JSON.stringify({ jsonrpc: "2.0", method: "initialize", id: 1, params: { protocolVersion: "2025-11-25", clientInfo: { name: "openai-mcp", version: "1.0.0" }, capabilities: CAPABILITIES } });
+
+  const post = (url: string, body: string, headers: Record<string, string> = {}) => serverFetch()(url, { method: "POST", headers: { ...CHATGPT_HEADERS, ...headers }, body });
+
+  it("server/discover gets HTTP 200 + -32601 (same id, no session); initialize, initialized, tools/list then succeed with exactly the restricted 34", async () => {
+    await serveWorkspace("ws_a");
+    const secret = services.credentials.issue("ws_a", { kind: "secret-url", scope: "propose" });
+    const url = `${BASE}/api/mcp/s/${secret.token}`;
+
+    const discover = await post(url, DISCOVER, { "mcp-method": "server/discover", "mcp-protocol-version": "2026-07-28" });
+    expect(discover.status).toBe(200);
+    expect(discover.headers.get("mcp-session-id")).toBeNull();
+    expect(await discover.json()).toEqual({ jsonrpc: "2.0", id: "openai-mcp-discover", error: { code: -32601, message: "Method not found: server/discover" } });
+
+    const init = await post(url, INITIALIZE);
+    expect(init.status).toBe(200);
+    const session = init.headers.get("mcp-session-id")!;
+    expect(session).toBeTruthy();
+    const initBody = (await init.json()) as { id: number; result: { protocolVersion: string; serverInfo: { name: string } } };
+    expect(initBody).toMatchObject({ id: 1, result: { protocolVersion: "2025-11-25", serverInfo: { name: "acute-notes" } } });
+
+    const sessionHeaders = { "mcp-protocol-version": "2025-11-25", "mcp-session-id": session };
+    expect((await post(url, '{"method":"notifications/initialized","jsonrpc":"2.0"}', sessionHeaders)).status).toBe(202);
+    const list = await post(url, '{"method":"tools/list","jsonrpc":"2.0","id":1}', sessionHeaders);
+    expect(list.status).toBe(200);
+    const { tools } = ((await list.json()) as { result: { tools: { name: string; description?: string; inputSchema: unknown; outputSchema?: unknown; annotations?: { destructiveHint?: boolean } }[] } }).result;
+
+    expect(tools.map((t) => t.name).sort()).toEqual(RESTRICTED_34);
+    expect(tools.filter((t) => t.annotations?.destructiveHint).map((t) => t.name)).toEqual(["update_block"]);
+    expect(tools.filter((t) => (t.description ?? "").length > 1024).map((t) => t.name)).toEqual([]);
+    const keys = new Set<string>();
+    for (const t of tools) for (const s of [t.inputSchema, t.outputSchema]) keysIn(s, keys);
+    for (const keyword of ["$schema", "propertyNames", "$ref", "$defs"]) expect(keys.has(keyword), keyword).toBe(false);
+    // Arguments are still validated by the original schemas: a call with a bad argument is refused.
+    const bad = await post(url, JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "create_block", arguments: { markdown: 42 } } }), sessionHeaders);
+    const badBody = (await bad.json()) as { result?: { isError?: boolean; content?: { text: string }[] } };
+    expect(badBody.result?.isError).toBe(true);
+    expect(badBody.result?.content?.[0]?.text).toMatch(/Input validation error/);
+  });
+
+  it("server/discover still needs a valid credential first: a bad token is 401, as before", async () => {
+    await serveWorkspace("ws_a");
+    const res = await post(`${BASE}/api/mcp/s/not-a-real-token`, DISCOVER, { "mcp-method": "server/discover", "mcp-protocol-version": "2026-07-28" });
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({ id: null, error: { code: -32001 } });
+  });
+
+  it("a local bearer session's tools/list is not rewritten (schemas as the SDK publishes them)", async () => {
+    await serveWorkspace("ws_a");
+    const bearer = services.credentials.issue("ws_a", { kind: "bearer", scope: "propose" });
+    const client = new Client({ name: "local", version: "1" });
+    await client.connect(new StreamableHTTPClientTransport(new URL("http://127.0.0.1:3000/api/mcp"), { fetch: serverFetch(), requestInit: { headers: { authorization: `Bearer ${bearer.token}` } } }));
+    try {
+      const { tools } = await client.listTools();
+      expect(tools.map((t) => t.name)).toContain("begin_repo_map");
+      expect(keysIn(tools.map((t) => t.inputSchema)).has("$schema")).toBe(true);
+    } finally {
+      await client.close();
+    }
   });
 });
 

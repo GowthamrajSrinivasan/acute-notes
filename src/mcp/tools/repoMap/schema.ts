@@ -151,7 +151,10 @@ export const SECTION_SHAPE = {
         source: sourceShape,
       }),
     )
-    .describe(`The section's cards: at most ${REPO_MAP_LIMITS.primaryCardsPerCall} primary cards (detail cards linked explained_by from one of them don't count), ${REPO_MAP_LIMITS.nodesPerCall} in all. Put the rest in child sections (section.parent).`),
+    .describe(
+      `Node types: text {markdown}, heading {text}, table {columns, rows}, todo {items}, shape {shape, label}, code {code, language?}; each with key, optional title and source {path (repo-relative), lines: [first, last]}. ` +
+        `The section's cards: at most ${REPO_MAP_LIMITS.primaryCardsPerCall} primary cards (detail cards linked explained_by from one of them don't count), ${REPO_MAP_LIMITS.nodesPerCall} in all. Put the rest in child sections (section.parent).`,
+    ),
   relationships: z
     .array(z.object({ from: z.string(), to: z.string(), type: z.string().describe(`One of ${RELATION_TYPES.join(", ")}.`), label: z.string().optional() }))
     .optional()

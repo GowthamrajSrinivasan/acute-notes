@@ -607,6 +607,16 @@ function SessionCanvas({
             if (model === "preserve" || model === "distil") FIDELITY_CONFIG.noteModel = model;
             return FIDELITY_CONFIG.noteModel;
           }),
+        /**
+         * Citation-aware card matching on "Update from new content" (Fix B, `reconcile/cardMatch.ts`): off by default, a developer
+         * switch for local runs only. Module state for this page: a reload resets it to off. Returns the value now in force.
+         */
+        setCitationMatching: (on: boolean) =>
+          import("@/ai/reconcile/cardMatch").then(({ CITATION_MATCH_CONFIG }) => {
+            CITATION_MATCH_CONFIG.enabled = on === true;
+            return CITATION_MATCH_CONFIG.enabled;
+          }),
+        citationMatching: () => import("@/ai/reconcile/cardMatch").then(({ CITATION_MATCH_CONFIG }) => CITATION_MATCH_CONFIG.enabled),
         /** Content parser + local plan (F28), run in its Web Worker. */
         analyzeContent: (input: string, format?: "markdown" | "plain") =>
           import("@/ai/content/analyze").then((c) => c.analyzeContent(input, format ? { format } : {})),

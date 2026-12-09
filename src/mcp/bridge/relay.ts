@@ -20,6 +20,7 @@
  */
 import { randomUUID } from "node:crypto";
 import type { JSONRPCMessage } from "@modelcontextprotocol/sdk/types.js";
+import { publishedTool } from "../tools/publishedTools";
 import { DEFAULT_REMOTE_PROFILE, remoteToolAllowed, remoteToolRefusal, resolveRemoteProfile, sessionToolAllowed, type RemoteProfile } from "../tools/remoteProfile";
 import type { BridgeFrame, McpScope } from "./protocol";
 
@@ -74,6 +75,31 @@ type Id = string | number;
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const hasId = (m: Record<string, unknown>): m is Record<string, unknown> & { id: Id } => typeof m.id === "string" || typeof m.id === "number";
 const rpcError = (id: Id | null, code: number, message: string) => ({ jsonrpc: "2.0" as const, id, error: { code, message } });
+
+/**
+ * Every request method an MCP client may send to a server in the protocol versions the SDK speaks (its
+ * `ClientRequestSchema`, 2025-11-25; `relay.test.ts` checks the two agree). A session-less request for any *other*
+ * method — e.g. a newer protocol's stateless `server/discover` (2026-07-28) — is one this server doesn't implement.
+ */
+export const KNOWN_CLIENT_METHODS: ReadonlySet<string> = new Set([
+  "initialize",
+  "ping",
+  "completion/complete",
+  "logging/setLevel",
+  "prompts/get",
+  "prompts/list",
+  "resources/list",
+  "resources/templates/list",
+  "resources/read",
+  "resources/subscribe",
+  "resources/unsubscribe",
+  "tools/call",
+  "tools/list",
+  "tasks/get",
+  "tasks/result",
+  "tasks/list",
+  "tasks/cancel",
+]);
 
 export class McpRelay {
   private tab: Tab | null = null;
@@ -138,10 +164,15 @@ export class McpRelay {
       // A remote session's tool profile is fixed when it opens; anything but an explicit "full" is restricted.
       this.sessions.set(sessionId, { credentialId: caller.credentialId, remote: caller.remote, scope: caller.scope, ...(caller.remote ? { profile: caller.profile ? resolveRemoteProfile(caller.profile) : DEFAULT_REMOTE_PROFILE } : {}) });
     } else if (!sessionHeader) {
-      // Not an initialize and no session: a legacy-protocol request can't proceed (HTTP 400 per the Streamable HTTP
-      // spec). Newer clients probe with a stateless \`server/discover\` first and read exactly this plain 400 as "this
-      // server speaks the legacy protocol, fall back to initialize"; a 404 reads as "no such endpoint" (seen in the
-      // real ChatGPT spike).
+      // A session-less *request* for a method this server doesn't implement (a newer protocol's stateless
+      // `server/discover`, sent first by ChatGPT's connector, 2026-11-15): JSON-RPC "Method not found" with HTTP 200 and
+      // the request's own id, so the client falls back to `initialize`. Our earlier HTTP 400 here was followed by
+      // ChatGPT rejecting the connector. Nothing is opened or forwarded, and the caller was already authenticated.
+      if (isRequest && !KNOWN_CLIENT_METHODS.has(body.method as string)) {
+        return { status: 200, body: rpcError(id, -32601, `Method not found: ${String(body.method).slice(0, 100)}`) };
+      }
+      // A known method (or a notification/response) with no session can't proceed: HTTP 400, as the Streamable HTTP
+      // spec says for a server that requires a session id (initialize first). A 404 would read as "no such endpoint".
       return { status: 400, body: rpcError(id, -32600, "Bad Request: send initialize first and include its Mcp-Session-Id header.") };
     } else {
       const session = this.sessions.get(sessionHeader);
@@ -225,11 +256,14 @@ function messageFrame(sessionId: string, message: JSONRPCMessage, session: Sessi
   return { type: "message", sessionId, message, remote: session.remote, scope: session.scope, ...(session.remote ? { profile: session.profile ?? DEFAULT_REMOTE_PROFILE } : {}) };
 }
 
-/** A remote `tools/list` reply with only the tools its profile allows (the tab already leaves the others out). */
+/**
+ * A remote `tools/list` reply with only the tools its profile allows (the tab already leaves the others out), their
+ * advertised schemas without the keywords strict clients refuse (`tools/publishedTools.ts`; validation is unchanged).
+ */
 function listedForProfile(reply: JSONRPCMessage, profile: RemoteProfile | undefined): JSONRPCMessage {
   const result = (reply as { result?: unknown }).result;
   if (!isObject(result) || !Array.isArray(result.tools)) return reply;
-  const tools = result.tools.filter((t: unknown) => isObject(t) && typeof t.name === "string" && remoteToolAllowed(profile, t.name));
+  const tools = result.tools.filter((t: unknown) => isObject(t) && typeof t.name === "string" && remoteToolAllowed(profile, t.name)).map((t) => publishedTool(t));
   return { ...reply, result: { ...result, tools } } as JSONRPCMessage;
 }
 

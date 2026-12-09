@@ -51,6 +51,7 @@ import { provenanceMetadata } from "@/ai/visualize/visualize";
 import { withRenamedIdeas } from "@/ai/visualize/flowRun";
 import { collapseFlowsLike, hasFlowCards } from "@/ai/visual-plan/flowCards";
 import type { ContentSource, ContentSourceVersion } from "@/domain/types";
+import type { NoteModel } from "@/ai/fidelity/contracts";
 import { reconcile, reviewItems, type ExistingObject, type ReconciliationPlan } from "./classify";
 import type { ExistingConnection } from "./existing";
 import { ensureStableKeys, mergeUnitPlans, unitOfKey } from "./keys";
@@ -63,6 +64,7 @@ import { shapeBaseline } from "@/ai/changes/staleTarget";
 import { claimLevelUpdate, editedCardUpdate } from "./claimPlanner";
 import { lockedNotice } from "./updatePolicy";
 import { sectionOfNode } from "./sections";
+import { isUserOwnedKey } from "./tracking";
 import { analysisUnits, headingOnlyReply, normalizeUnitText, type AnalysisUnit } from "./units";
 import { nextPathIds, rekey, rekeyPlan, type PathIds } from "./topicIds";
 import { appendOnly } from "./appendOnly";
@@ -81,6 +83,8 @@ import type { OutlinedResult } from "@/ai/visualize/outlined";
 import { prefixKnowledge } from "@/ai/fidelity/knowledgeCheck";
 import { CITATION_UPDATE_CONFIG } from "./citations";
 import { citationCardsUpdate, nextIdentity, type CardsUpdateResult, type NextIdentity } from "./citationUpdate";
+import { applyCardMatching, CITATION_MATCH_CONFIG, type CardMatchingResult } from "./cardMatch";
+import type { Lineage } from "@/ai/fidelity/contracts";
 
 export interface UpdateInput {
   source: ContentSource;
@@ -145,6 +149,11 @@ export interface UpdateOptions {
    * conflict, as before Stage 1e. Off by default: the source's new facts are merged into the card's current wording as a reviewed patch.
    */
   preserveEditedCards?: boolean;
+  /**
+   * Citation-aware card matching (Fix B, `cardMatch.ts`): overrides `CITATION_MATCH_CONFIG.enabled` (off). On, a distil section that is
+   * regenerated matches its new cards to the old ones by cited units through the lineage instead of by position. Off, keys stay positional.
+   */
+  citationMatching?: boolean;
 }
 
 export interface UpdateResult {
@@ -217,6 +226,8 @@ export interface UpdateResult {
   notices: string[];
   /** A citation-driven update (§6.1, switch on): what was decided per card. Absent when the update took the section path. */
   citations?: CardsUpdateResult["plan"]["counts"];
+  /** Citation-aware card matching (Fix B, switch on): per regenerated distil section, what became of each old card. Absent when it didn't run. */
+  cardMatching?: CardMatchingResult["report"];
 }
 
 function throwIfAborted(signal: AbortSignal | undefined): void {
@@ -254,11 +265,16 @@ export async function updateFromNewContent(original: UpdateInput, runtime: AIRun
   const previousPlan = ungroup(previousGrouped);
   // Knowledge Notes: the units the next version stores and their lineage (as the recording computes them), when the update runs in distil mode
   // (its cards are labelled with them, WP1.10) or with citation-driven updates on (§6.1). Neither on: nothing is computed, as before.
-  const distil = FIDELITY_CONFIG.noteModel === "distil";
+  // The update's note model is the canvas's own (`updateNoteModel`): a distil canvas updates as distil whatever the developer setting is.
+  const noteModel = updateNoteModel(input.existing, original.previous);
+  const distil = noteModel === "distil";
   const citationsOn = options.citationUpdates ?? CITATION_UPDATE_CONFIG.enabled;
   const identity: NextIdentity | null = ai && !options.appendOnly && (distil || citationsOn) ? await nextIdentity(original.previous, original.text, ids.next) : null;
   let cardsMode: CardsUpdateResult | null = null;
   let knowledgeRun: OutlinedUpdate["knowledge"];
+  // Fix B (`cardMatch.ts`, behind its switch): needs the previous version's units and the lineage to the next one.
+  const matching = (options.citationMatching ?? CITATION_MATCH_CONFIG.enabled) && distil && identity?.lineage && original.previous.units?.units.length ? { previous: original.previous.units, lineage: identity.lineage } : undefined;
+  let matched: Pick<CardMatchingResult, "extra" | "report"> | undefined;
 
   let raw: unknown;
   let reanalyzedUnits: string[] = [];
@@ -297,7 +313,7 @@ export async function updateFromNewContent(original: UpdateInput, runtime: AIRun
     }
     if (cardsMode) ({ raw, reanalyzedUnits, reusedUnits, provenance, sections: outlinedSections } = cardsMode);
     else
-      ({ raw, reanalyzedUnits, plainCards: plainCardKeys, plainMissed, economy, planSkips, capacity, reusedUnits, provenance, sections: outlinedSections, knowledge: knowledgeRun } = await updateOutlined(
+      ({ raw, reanalyzedUnits, plainCards: plainCardKeys, plainMissed, economy, planSkips, capacity, reusedUnits, provenance, sections: outlinedSections, knowledge: knowledgeRun, matched } = await updateOutlined(
         input,
         runtime,
         parsed,
@@ -308,6 +324,8 @@ export async function updateFromNewContent(original: UpdateInput, runtime: AIRun
         { ...options, plainSpans: input.text === original.text ? options.plainSpans : undefined },
         organisation,
         distil && identity ? identity.units : undefined,
+        noteModel,
+        matching,
       ));
   } else {
     ({ raw, reanalyzedUnits, reusedUnits, provenance } = await updateUnitKeyedTier(input, original, runtime, parsed, previousParsed, ids, previousPlan, options));
@@ -359,7 +377,7 @@ export async function updateFromNewContent(original: UpdateInput, runtime: AIRun
   const flowRun = flows?.rename.size && knowledgeRun ? { ...knowledgeRun, sections: withRenamedIdeas(knowledgeRun.sections, flows.rename) } : knowledgeRun;
   const knowledge = knowledgeOfUpdate(identity, flowRun, plan, original.source.id, cardsMode);
   const changeSet = await buildChangeSet({ ...original, existing }, plan, grouped, reconciliation, parseMarkdown, provenance, rewirable, ids.next, stored, revisions, organisation, {
-    extra: cardsMode?.extra ?? [],
+    extra: [...(cardsMode?.extra ?? []), ...(matched?.extra ?? [])],
     ...(knowledge ? { knowledge } : {}),
     ...(identity && (knowledge || cardsMode) ? { identity } : {}),
     ...(knowledge || (cardsMode && organisation === "v2") ? { noteModel: "distil" as const } : {}),
@@ -372,7 +390,7 @@ export async function updateFromNewContent(original: UpdateInput, runtime: AIRun
   // Objects the review proposes to remove, each with whether its key comes back as another kind of object (a replacement, not a loss).
   const addedKeys = new Set(reconciliation.items.flatMap((i) => (i.state === "add" && i.node.stableKey ? [i.node.stableKey] : [])));
   const removals = reconciliation.items.flatMap((i) => (i.state === "remove" ? [{ key: i.object.stableNodeKey, replacedBy: addedKeys.has(i.object.stableNodeKey) }] : []));
-  return { changeSet, reconciliation, reanalyzedUnits, plainCards: plainCardKeys, plainMissed, economy, planSkips, ...(capacity ? { capacity: { ...capacity, actualCounted: validated.existingCounted } } : {}), overflow: validated.overflow, removals, reusedUnits, warnings: validated.warnings, notices: [...splitNotices(reconciliation), ...(!changeSet && skippedLocked ? [lockedNotice(skippedLocked)] : [])], ...(cardsMode ? { citations: cardsMode.plan.counts } : {}) };
+  return { changeSet, reconciliation, reanalyzedUnits, plainCards: plainCardKeys, plainMissed, economy, planSkips, ...(capacity ? { capacity: { ...capacity, actualCounted: validated.existingCounted } } : {}), overflow: validated.overflow, removals, reusedUnits, warnings: validated.warnings, notices: [...splitNotices(reconciliation), ...(!changeSet && skippedLocked ? [lockedNotice(skippedLocked)] : [])], ...(cardsMode ? { citations: cardsMode.plan.counts } : {}), ...(matched ? { cardMatching: matched.report } : {}) };
 }
 
 /**
@@ -476,10 +494,23 @@ function knowledgeOfUpdate(identity: NextIdentity | null, run: OutlinedUpdate["k
 
 /**
  * The organisation rules a source's objects were laid out with (organisation-layout plan §3.0): "v2" when any of them was made under the
- * distil note model (`AIMetadata.noteModel`, §6.2), else "v1", today's rules.
+ * distil note model (`AIMetadata.noteModel`, §6.2), else "v1", today's rules. Only objects the source manages count: a pinned note or an
+ * added passage is stamped distil for the Notes view, but it is the user's card, opted out of updates, and must not switch a preserve
+ * canvas's updates to distil (promotion-contract-proposal-2026-11-15 N3). Nor does any other opted-out object (`excluded`).
  */
-export function sourceOrganisation(existing: readonly Pick<ExistingObject, "noteModel">[]): Organisation {
-  return organisationFor(existing.some((o) => o.noteModel === "distil") ? "distil" : "preserve");
+export function sourceOrganisation(existing: readonly (Pick<ExistingObject, "noteModel"> & Partial<Pick<ExistingObject, "excluded" | "stableNodeKey">>)[]): Organisation {
+  return organisationFor(existing.some((o) => o.noteModel === "distil" && !o.excluded && !isUserOwnedKey(o.stableNodeKey)) ? "distil" : "preserve");
+}
+
+/**
+ * The note model an update runs under (Fix A): "distil" when the source was distilled, which a distil run records twice — at least one of the
+ * source's objects carries `noteModel: "distil"` in its stored metadata (`sourceOrganisation` is "v2") AND the version being updated holds
+ * its source units (`ContentSourceVersion.units`, recorded only by a distil run). Otherwise the developer setting `FIDELITY_CONFIG.noteModel`,
+ * as before. Only "distil" is ever stamped, so a preserve canvas (no stamp, no units) keeps today's behaviour — "preserve" by default; so
+ * does a mixed/legacy one with only one of the two marks (stamped objects over a version recorded before units existed, or the reverse).
+ */
+export function updateNoteModel(existing: Parameters<typeof sourceOrganisation>[0], previous: Pick<ContentSourceVersion, "units">): NoteModel {
+  return sourceOrganisation(existing) === "v2" && !!previous.units?.units.length ? "distil" : FIDELITY_CONFIG.noteModel;
 }
 
 /** The units an earlier section's unit `key` is now: itself, its numbered parts once it grew past `MAX_UNIT_CHARS`, or the whole unit again. */
@@ -601,6 +632,8 @@ interface OutlinedUpdate {
   sections: OutlineSection[];
   /** Distil mode: the knowledge of the sections this update generated through `visualizeOutlined`; `partial` when not the whole document. */
   knowledge?: { sections: NonNullable<OutlinedResult["knowledge"]>["sections"]; partial: boolean };
+  /** Fix B (`cardMatch.ts`, switch on): the review marks of cards kept unmatched, and what became of each old card. */
+  matched?: Pick<CardMatchingResult, "extra" | "report">;
 }
 
 /**
@@ -622,6 +655,10 @@ async function updateOutlined(
   organisation: Organisation = "v1",
   /** Distil mode: the next version's units, so the sections generated here cite them (WP1.10). */
   sourceUnits?: UnitSet,
+  /** The update's note model (`updateNoteModel`), so new and re-outlined sections are generated under it, not the developer setting. */
+  noteModel?: NoteModel,
+  /** Fix B (switch on, distil): the previous version's units and the lineage, so regenerated sections' cards are matched by citation. */
+  matching?: { previous: UnitSet; lineage: Lineage },
 ): Promise<OutlinedUpdate> {
   const { signal, onProgress } = options;
   const prefix = `v${input.previous.version + 1}_`;
@@ -668,7 +705,7 @@ async function updateOutlined(
   else signal?.addEventListener("abort", () => addedRun.abort(), { once: true });
   try {
     if (!sameParts && !added.length) {
-      const r = await visualizeOutlined(units, runtime, { signal, idPrefix: prefix, flat: true, onProgress: (label) => onProgress?.({ stage: "analyzing", label }), ...(sourceUnits ? { sourceUnits } : {}) });
+      const r = await visualizeOutlined(units, runtime, { signal, idPrefix: prefix, flat: true, onProgress: (label) => onProgress?.({ stage: "analyzing", label }), ...(noteModel ? { noteModel } : {}), ...(sourceUnits ? { sourceUnits } : {}) });
       failIfIncomplete(r.failed, options);
       return {
         raw: r.raw,
@@ -735,6 +772,7 @@ async function updateOutlined(
     let editedSectionsKnowledge: NonNullable<OutlinedResult["knowledge"]>["sections"] = [];
     /** U8: a regenerated section's takeaway, where the update changed it (`takeaways.ts`); every other section keeps its own. */
     const takeaways = new Map<string, string>();
+    let matched: OutlinedUpdate["matched"];
     // The new parts (G2.3): which are shown as plain cards and which are generated. Worked out from the text alone, before any reply.
     const addedParts = added.length ? splitAdded(added, content, input.text, options) : null;
     // Generating the new parts needs nothing from the changed sections' replies — unless this is an economy merge, which first asks
@@ -742,7 +780,7 @@ async function updateOutlined(
     // (performance audit 2026-11-22: an update that edits one section and adds another waited for both, one after the other).
     const early =
       addedParts?.generated.length && !(options.economy && options.appendOnly)
-        ? visualizeOutlined(addedParts.generated, runtime, { signal: addedRun.signal, idPrefix: `${prefix}n_`, flat: true, onProgress: (label) => onProgress?.({ stage: "analyzing", label }), ...(sourceUnits ? { sourceUnits } : {}) })
+        ? visualizeOutlined(addedParts.generated, runtime, { signal: addedRun.signal, idPrefix: `${prefix}n_`, flat: true, onProgress: (label) => onProgress?.({ stage: "analyzing", label }), ...(noteModel ? { noteModel } : {}), ...(sourceUnits ? { sourceUnits } : {}) })
         : null;
     // Awaited below; a failure before then (the changed sections') aborts it, and must not leave its rejection unhandled.
     early?.catch(() => undefined);
@@ -878,6 +916,12 @@ async function updateOutlined(
         }),
       );
       for (const { key, previous, next } of sectionTakeaways) if (next && next !== previous) takeaways.set(key, next);
+      // Fix B (switch on): the edited distil sections' cards keep their objects by what they cite, not by position (`cardMatch.ts`).
+      if (matching && sourceUnits && editedSectionsKnowledge.length) {
+        const m = applyCardMatching({ nodes: (fresh.nodes ?? []) as VisualNode[], sections: editedSectionsKnowledge, previousPlan, existing: input.existing, previous: matching.previous, next: sourceUnits, lineage: matching.lineage });
+        fresh = { ...fresh, nodes: m.nodes };
+        matched = { extra: m.extra, report: m.report };
+      }
     }
     // The new parts' own sections (G2.3), without that run's document-level nodes (the notes keep their own subtitle).
     let addedSections: OutlineSection[] = [];
@@ -906,7 +950,7 @@ async function updateOutlined(
         addedSections = cards.sections;
         for (const sec of cards.sections) planSkips.push({ section: sec.key, path: "added", units: sec.units.length, cards: 1 });
       } else if (generated.length) {
-        const r = await (early ?? visualizeOutlined(generated, runtime, { signal, idPrefix: `${prefix}n_`, flat: true, onProgress: (label) => onProgress?.({ stage: "analyzing", label }), ...(sourceUnits ? { sourceUnits } : {}) }));
+        const r = await (early ?? visualizeOutlined(generated, runtime, { signal, idPrefix: `${prefix}n_`, flat: true, onProgress: (label) => onProgress?.({ stage: "analyzing", label }), ...(noteModel ? { noteModel } : {}), ...(sourceUnits ? { sourceUnits } : {}) }));
         failIfIncomplete(r.failed, options);
         if (r.knowledge) addedKnowledge = { sections: r.knowledge.sections, partial: true };
         const own = r.raw as { nodes?: VisualNode[]; relationships?: VisualPlan["relationships"] };
@@ -935,6 +979,7 @@ async function updateOutlined(
       sections: [...sections.map((s) => (takeaways.has(s.key) ? { ...s, takeaway: takeaways.get(s.key)! } : s)), ...addedSections, ...plainSections],
       // Distil: the edited sections' knowledge and the new sections', over the units those sections hold (`partial`).
       ...(editedSectionsKnowledge.length || addedKnowledge ? { knowledge: { sections: [...editedSectionsKnowledge, ...(addedKnowledge?.sections ?? [])], partial: true } } : {}),
+      ...(matched ? { matched } : {}),
     };
   } catch (err) {
     // A new-parts generation started early is not left running for an update that failed.
@@ -1186,7 +1231,6 @@ async function placeAdds(
       ...[...matched.values()].filter((o) => o.frameId === frameId && o.box).map((o) => ({ id: o.objectId, box: boxNow(o) })),
       ...(placedIn.get(frameId) ?? []),
     ].reduce<{ id: string; box: Box } | null>((a, m) => (!a || m.box.y + m.box.height > a.box.y + a.box.height ? m : a), null);
-
 
   let g = 0;
   for (const [key, nodes] of groups) {

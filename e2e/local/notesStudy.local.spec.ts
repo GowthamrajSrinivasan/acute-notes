@@ -49,10 +49,19 @@ async function connectFakeKey(page: Page) {
   await settings.getByRole("button", { name: "Close" }).click();
 }
 
+/** Fix B (citation-lineage card matching) is off by default; `STUDY_CITATION_MATCHING=1` turns it on after every reload. */
+const MATCHING = process.env.STUDY_CITATION_MATCHING === "1";
+type MatchDev = { setCitationMatching(on: boolean): Promise<boolean>; citationMatching(): Promise<boolean> };
+const applyMatching = async (page: Page) => {
+  expect(await page.evaluate((on) => (window as unknown as { __acuteDev: MatchDev }).__acuteDev.setCitationMatching(on), MATCHING)).toBe(MATCHING);
+  expect(await page.evaluate(() => (window as unknown as { __acuteDev: MatchDev }).__acuteDev.citationMatching())).toBe(MATCHING);
+};
+
 const reload = async (page: Page) => {
   await page.evaluate(() => (window as unknown as { __acuteDev: { store: { flush(): Promise<void> } } }).__acuteDev.store.flush());
   await page.reload();
   await waitForCanvas(page);
+  await applyMatching(page);
 };
 
 /**
@@ -95,6 +104,7 @@ test.describe("Study history in the Notes view (Phase 3, no AI)", () => {
     await answerLocally(page);
     await connectFakeKey(page);
     expect(await page.evaluate(() => (window as unknown as { __acuteDev: { setNoteModel(m: string): Promise<string> } }).__acuteDev.setNoteModel("distil"))).toBe("distil");
+    await applyMatching(page);
     await page.getByRole("button", { name: "More", exact: true }).click();
     await page.getByRole("menuitem", { name: "Visualize content…" }).click();
     await visualizeDialog(page).getByRole("textbox").fill(DOC);
@@ -162,10 +172,11 @@ test.describe("Study history in the Notes view (Phase 3, no AI)", () => {
     await expect(target.getByTestId("acute-notes-study-badges")).toHaveText("Weak");
     const anchor = (await target.getAttribute("data-note-anchor"))!;
 
-    // Another sentence of the same section changes ("30 minutes"), so the Limits section is regenerated (its other cards
-    // are replaced); this card's own passage doesn't change.
+    // Another sentence of the same section changes ("30 minutes"); this card's own passage doesn't. Before the Fix A
+    // follow-up the Limits section was regenerated (its other cards replaced); since then the engine may update just the
+    // card that cites the changed sentence ("~1 updated"). Either way a neighbour changes and this card's history stays.
     const summary = await updateSource(page, anchor, DOC.replace("30 minutes", "45 minutes"));
-    expect(summary, "the update changed the section's cards").toMatch(/added|removed|changed|needs your input/);
+    expect(summary, "the update changed the section's cards").toMatch(/added|removed|changed|updated|needs your input/);
     await openStudy(page, "Flashcards");
     // Whether the card is kept at v1 or re-linked to v2 is the update engine's choice; either way its passage didn't
     // change, so its concept and history are the same and still count.

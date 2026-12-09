@@ -126,7 +126,8 @@ export function registerRepoMapTools(server: McpServer, deps: RepoMapDeps): MapS
       title: "Upsert map section",
       description:
         `Sends one module of the repo as one section (one frame) of the map: its cards (nodes) and links. Idempotent by key: re-sending a key updates that card, never duplicates it; an identical re-send is "unchanged". ` +
-        `Node types: text {markdown}, heading {text}, table {columns, rows}, todo {items}, shape {shape, label}, code {code, language?}; each with key, optional title and source {path (repo-relative), lines: [first, last]}. ` +
+        // Node types are described on `nodes` (SECTION_SHAPE): a tool description must fit in 1,024 characters (ChatGPT connector compatibility, 2026-11-15).
+        `Node types and fields: see nodes in the input schema. ` +
         `Limits per call: ≤ ${L.nodesPerCall} nodes, ≤ ${L.textPerNode} characters of text per node, code ≤ ${L.codeLines} lines, ≤ ${L.relationshipsPerCall} relationships, ≤ ${L.requestBytes / 1024} KB. Per map: ≤ ${L.sectionsPerMap} sections, ≤ ${L.nodesPerMap} nodes (else map_full). ` +
         `A call over a limit, with an unknown node or relation type, a duplicate key or anything that looks like a secret is rejected whole, naming the reason. ` +
         `Cards the user edited are never overwritten (they come back as conflicts for the user, and as corrections in get_map_status). ${REVIEW_NOTE}`,

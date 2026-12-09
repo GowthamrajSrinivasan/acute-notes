@@ -50,12 +50,15 @@ async function connectFakeKey(page: Page) {
 }
 
 /** Ask AI → Update from new content on the "500" card with `text`; returns the review bar's text (left open). */
-async function proposeUpdate(page: Page, text: string): Promise<string> {
+async function proposeUpdate(page: Page, text: string, matching: boolean): Promise<string> {
   await page.evaluate(() => (window as unknown as { __acuteDev: { store: { flush(): Promise<void> } } }).__acuteDev.store.flush());
   await page.reload();
   await waitForCanvas(page);
-  // The note model is a per-page developer setting (`FIDELITY_CONFIG.noteModel`), lost on reload; an update reads it, not the canvas's.
-  expect(await page.evaluate(() => (window as unknown as { __acuteDev: { setNoteModel(m: string): Promise<string> } }).__acuteDev.setNoteModel("distil"))).toBe("distil");
+  // Fix B's switch (`reconcile/cardMatch.ts`, off by default) is module state: a reload resets it, so it is set after the reload.
+  expect(await page.evaluate(() => (window as unknown as { __acuteDev: { citationMatching(): Promise<boolean> } }).__acuteDev.citationMatching())).toBe(false);
+  if (matching) expect(await page.evaluate(() => (window as unknown as { __acuteDev: { setCitationMatching(on: boolean): Promise<boolean> } }).__acuteDev.setCitationMatching(true))).toBe(true);
+  // No `setNoteModel("distil")` here: the developer setting is back to "preserve" after the reload, and the update must take the
+  // canvas's own note model from its objects (`updateNoteModel` in `update.ts`).
   // The "500" card: the object whose reconciliation link names the Limits section's first text node.
   const card = await page.evaluate(async () => {
     const dev = (window as unknown as { __acuteDev: { api: { getSceneElements(): { id: string; isDeleted?: boolean }[] }; reconciliation(id: string): Promise<{ link: { stableNodeKey: string } | null } | null> } }).__acuteDev;
@@ -76,7 +79,7 @@ async function proposeUpdate(page: Page, text: string): Promise<string> {
   return (await reviewBar(page).textContent()) ?? "";
 }
 
-test.describe("Update from new content: one passage of a distil section (no AI)", () => {
+for (const matching of [false, true]) test.describe(`Update from new content: one passage of a distil section (no AI) — citation matching ${matching ? "on (A+B)" : "off (A only)"}`, () => {
   test.describe.configure({ mode: "serial" });
   let page: Page;
 
@@ -99,7 +102,7 @@ test.describe("Update from new content: one passage of a distil section (no AI)"
   });
 
   test("only the edited passage's card changes; the “500” card is left alone", async () => {
-    const summary = await proposeUpdate(page, DOC.replace("30 minutes", "45 minutes"));
+    const summary = await proposeUpdate(page, DOC.replace("30 minutes", "45 minutes"), matching);
     expect(summary).not.toMatch(/removed/);
     expect(summary).not.toMatch(/needs your input/);
     await expect(reviewBar(page)).not.toContainText("Analysis · What it means");

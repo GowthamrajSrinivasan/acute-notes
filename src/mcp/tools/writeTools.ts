@@ -423,18 +423,30 @@ export function registerWriteTools(server: McpServer, deps: WriteToolDeps): void
       title: "Render visual plan",
       description:
         `Renders a VisualPlan onto the open canvas with Acute-Notes' own layout: you describe content and relationships, Acute-Notes decides ids, positions, sizes and styling. ` +
-        `Templates: ${VISUAL_TEMPLATES.join(", ")}. Node: { id, type, content, role?, title?, importance?, parent? } where type/content is ` +
-        `heading {text} | text {markdown} | todo {items:[{text,checked}]} | table {columns,rows} | code {language?,source} | page {title,markdown} | ` +
-        `shape {shape: rectangle|diamond|ellipse or a diagram shape: ${COMPOSITE_SHAPES_DESCRIBED}; label} | group {label, arrangement} (sectioned template only; members name it as parent). ` +
-        `Relationship: { from, to, type, label? } with type one of ${RELATION_TYPES.join(", ")}. At most ${MAX_PLAN_NODES} nodes. ` +
+        `Templates: ${VISUAL_TEMPLATES.join(", ")}. At most ${MAX_PLAN_NODES} nodes. ` +
+        // The node and relationship formats live on `plan.nodes` / `plan.relationships` (ChatGPT connector compatibility,
+        // 2026-11-15: a tool description must fit in 1,024 characters).
+        `The node and relationship formats are described on plan.nodes and plan.relationships in the input schema. ` +
         `Invalid nodes or relationships are dropped and reported as warnings; the plan fails only when nothing usable is left.`,
     },
     {
       plan: z.object({
         version: z.literal(1),
         template: z.enum(VISUAL_TEMPLATES),
-        nodes: z.array(z.record(z.string(), z.unknown())).min(1).max(1000),
-        relationships: z.array(z.record(z.string(), z.unknown())).max(1000).optional(),
+        nodes: z
+          .array(z.record(z.string(), z.unknown()))
+          .min(1)
+          .max(1000)
+          .describe(
+            `Node: { id, type, content, role?, title?, importance?, parent? } where type/content is ` +
+              `heading {text} | text {markdown} | todo {items:[{text,checked}]} | table {columns,rows} | code {language?,source} | page {title,markdown} | ` +
+              `shape {shape: rectangle|diamond|ellipse or a diagram shape: ${COMPOSITE_SHAPES_DESCRIBED}; label} | group {label, arrangement} (sectioned template only; members name it as parent).`,
+          ),
+        relationships: z
+          .array(z.record(z.string(), z.unknown()))
+          .max(1000)
+          .optional()
+          .describe(`Relationship: { from, to, type, label? } with type one of ${RELATION_TYPES.join(", ")}.`),
         metadata: z.object({ title: z.string().max(TEXT_LIMITS.planTitle).optional(), summary: z.string().max(TEXT_LIMITS.planSummary).optional() }).optional(),
       }),
       canvasId: canvasIdArg,
