@@ -1,0 +1,16 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+next-env.d.ts
+
+# firebase
+.firebase/
+
+# env
+.env*.local
+
+# macOS
+.DS_Store
