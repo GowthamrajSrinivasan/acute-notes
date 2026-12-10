@@ -12,7 +12,7 @@ const config = [
       ],
     },
   },
-  { ignores: [".next/**", ".next-prod/**", "node_modules/**", "next-env.d.ts", "public/**", "dist-desktop/**", "electron/**", "scripts/**/*.cjs"] },
+  { ignores: [".next/**", ".next-prod/**", "node_modules/**", "next-env.d.ts", "public/**", "dist-desktop/**", "electron/**", "scripts/**/*.cjs", "landing/**"] },
 ];
 
 export default config;
