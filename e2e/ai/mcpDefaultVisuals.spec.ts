@@ -8,7 +8,8 @@
  * history (Timeline), a choice between options (DecisionCard), a comparison (ComparisonTable) and a caveat (Callout).
  * Whatever the client does comes only from what the MCP server tells it (instructions, tool descriptions, grammar).
  *
- * Setup is the favourable one: an AI-managed canvas, MCP access on, "Allow intelligent UI" ticked. The spec plays the
+ * Setup: an AI-managed canvas, MCP access on, "Allow intelligent UI" left at its default (on since 2026-12-15; the spec
+ * checks it starts ticked and doesn't tick it), auto-accept at its default (on). The spec plays the
  * user and accepts anything left for review. It records which tools were called, which components each layout used and
  * what landed on the canvas (`report.json`), then asserts the target: the grammar was read, and at least 5 of the 6
  * components were used.
@@ -127,7 +128,8 @@ test.describe("A real MCP client, asked neutrally, makes intelligent-UI cards by
     await dialog.getByRole("radio", { name: "On" }).click();
     await expect(dialog.getByRole("status")).toContainText("Ready");
     await dialog.getByRole("radio", { name: "Read and propose changes" }).click();
-    await dialog.getByRole("checkbox", { name: /^Allow intelligent UI/ }).check();
+    // On by default (2026-12-15): left as a new workspace has it, not ticked by the spec.
+    await expect(dialog.getByRole("checkbox", { name: /^Allow intelligent UI/ })).toBeChecked();
     await dialog.getByRole("button", { name: "Show" }).click();
     const token = (await dialog.getByLabel("Token", { exact: true }).textContent())!.trim();
     await dialog.getByRole("button", { name: "Done" }).click();

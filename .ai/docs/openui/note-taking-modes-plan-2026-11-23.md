@@ -579,8 +579,13 @@ canvas") naming no tool or layout. The notes hold six shapes: key idea, process,
   src/components/shell`). Free local spec `e2e/local/mcpLayoutNoSpend.local.spec.ts` 7/7 on a loopback dev server: it
   now asserts the box is ticked in a fresh workspace, and unticks "Auto-accept agent changes" in setup, because it tests
   the review flow and has expected `proposed` since before auto-accept went default-on (122c94b; it got `applied`).
+- **Re-run with the switch at its default (owner-approved, 2026-12-15, after `1a644d0`): 6/6 again.** The spec now
+  asserts the box starts ticked instead of ticking it; auto-accept also at its default (on). Same path: `ToolSearch` →
+  `get_layout_grammar` → `get_canvas` → 6 × `create_layout_card` (IdeaCard+Callout, FlowDiagram, Timeline, DecisionCard,
+  ComparisonTable, IdeaCard+Callout); none refused; all 6 auto-accepted (none waited for review); 0 in-app AI requests,
+  0 model calls, 0 console errors. $0.46 CLI-reported, 38 s, 10 turns, CLI default model.
 - **Open:** edits under `src/mcp` re-stale the MCP launch-gate fingerprint: rerun `-Verify` before any remote session.
-  The paid neutral-prompt spec ran once per condition (n = 1), with the box ticked by hand; not re-run after default-on.
+  Still n = 1 per condition (3 runs in all), one client (Claude Code CLI); ChatGPT and other clients untested.
 
 ## 7. Out of scope here
 
