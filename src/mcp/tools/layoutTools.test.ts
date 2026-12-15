@@ -13,18 +13,18 @@ import { AUTO_ACCEPT_TOOLS } from "@/ai/changes/autoAccept";
 import type { ChangeSet } from "@/ai/changes/changeSet";
 import { cardContentHash, layoutFor } from "@/ai/openui/cardLayout";
 import { checkLayout, layoutReviewLines } from "@/ai/openui/layoutCheck";
-import { LAYOUT_EXAMPLES, layoutGrammar } from "@/ai/openui/layoutGrammar";
+import { LAYOUT_EXAMPLES, layoutGrammar, ROOT_LAYOUTS } from "@/ai/openui/layoutGrammar";
 import type { SceneElement } from "@/domain/canvas/adapter";
 import type { DocumentRecord, RichContent } from "@/domain/types";
 import { createMemoryServices } from "@/persistence/repositories/memory";
 import { canvasDocId } from "@/sync/docIds";
 import { context, parse } from "@/testUtils/reconcileHarness";
-import { createAcuteMcpServer, type AcuteMcpServerDeps } from "../server";
+import { createAcuteMcpServer, WRITE_CARDS_INTO_ACUTE, type AcuteMcpServerDeps } from "../server";
 import type { ToolPolicy } from "./common";
 import { availableToolNames } from "./index";
 import { LAYOUT_MESSAGES, LAYOUT_TOOL_NAMES, layoutBoxHeight, type LayoutToolOptions } from "./layoutTools";
 import type { LiveCanvasActions } from "./liveCanvas";
-import { MESSAGES } from "./writeTools";
+import { CARDS_FIRST, MESSAGES } from "./writeTools";
 
 const WS = "ws_1";
 const CV = "cv_1";
@@ -56,7 +56,7 @@ function fakeLive(docs: Map<string, DocumentRecord>, elements: SceneElement[] = 
   return { live, proposed };
 }
 
-const options = (services: ReturnType<typeof createMemoryServices>, allowed: () => boolean): LayoutToolOptions => ({
+const options = (services: ReturnType<typeof createMemoryServices>, allowed: LayoutToolOptions["allowed"]): LayoutToolOptions => ({
   allowed,
   contentSources: services.contentSources,
   check: async (input) => {
@@ -66,7 +66,7 @@ const options = (services: ReturnType<typeof createMemoryServices>, allowed: () 
   grammar: async () => ({ grammar: layoutGrammar(), examples: LAYOUT_EXAMPLES }),
 });
 
-async function connect(opts: { allowed?: boolean; policy?: ToolPolicy; extra?: Partial<AcuteMcpServerDeps>; docs?: Map<string, DocumentRecord>; elements?: SceneElement[]; layout?: false } = {}) {
+async function connect(opts: { allowed?: boolean; allowedLater?: LayoutToolOptions["allowed"]; policy?: ToolPolicy; extra?: Partial<AcuteMcpServerDeps>; docs?: Map<string, DocumentRecord>; elements?: SceneElement[]; layout?: false } = {}) {
   const services = createMemoryServices();
   await services.workspaces.put({ id: WS, name: "Team", canvasIds: [CV], createdAt: 1, updatedAt: 2 });
   await services.canvases.put({ id: CV, workspaceId: WS, title: "Notes", createdAt: 1, updatedAt: 1 });
@@ -86,7 +86,7 @@ async function connect(opts: { allowed?: boolean; policy?: ToolPolicy; extra?: P
     getLiveCanvas: () => live,
     parseMarkdown: parse,
     ...(opts.policy ? { toolPolicy: opts.policy } : {}),
-    ...(opts.layout === false ? {} : { layout: options(services, () => opts.allowed ?? true) }),
+    ...(opts.layout === false ? {} : { layout: options(services, opts.allowedLater ?? (() => opts.allowed ?? true)) }),
     ...opts.extra,
   });
   const client = new Client({ name: "Test Client", version: "1.0.0" });
@@ -131,17 +131,27 @@ describe("which sessions get the tools", () => {
 });
 
 describe("the gate (D6) and the plan-limit hook (D49)", () => {
-  it("off until the user allows it: a refusal that says where, and nothing proposed", async () => {
-    const { client, proposed } = await connect({ allowed: false });
-    for (const [tool, args] of [
-      ["get_layout_grammar", {}],
-      ["create_layout_card", { markdown: "Retry policy", lang: LANG }],
-    ] as const) {
-      const r = await call(client, tool, args);
-      expect(r.isError).toBe(true);
-      expect(text(r)).toBe(LAYOUT_MESSAGES.off);
+  it("turned off by the user: a refusal that says where, and nothing proposed (also when the choice loads after the call)", async () => {
+    for (const session of [{ allowed: false }, { allowedLater: () => new Promise<boolean>((r) => setTimeout(() => r(false), 5)) }]) {
+      const { client, proposed } = await connect(session);
+      for (const [tool, args] of [
+        ["get_layout_grammar", {}],
+        ["create_layout_card", { markdown: "Retry policy", lang: LANG }],
+      ] as const) {
+        const r = await call(client, tool, args);
+        expect(r.isError).toBe(true);
+        expect(text(r)).toBe(LAYOUT_MESSAGES.off);
+      }
+      expect(proposed).toEqual([]);
     }
-    expect(proposed).toEqual([]);
+  });
+
+  it("on by default: a choice that loads after the call and says on lets the card through", async () => {
+    const { client, proposed } = await connect({ allowedLater: () => Promise.resolve(true) });
+    expect((await call(client, "get_layout_grammar")).isError).toBeFalsy();
+    const r = await call(client, "create_layout_card", { markdown: "Retry policy\n\nJobs retry 5 times, then give up after 30 seconds.", lang: LANG });
+    expect(r.isError, text(r)).toBeFalsy();
+    expect(proposed).toHaveLength(1);
   });
 
   it("a policy's entitlement refusal comes back as entitlement_required (nothing gates it in this build)", async () => {
@@ -161,8 +171,78 @@ describe("get_layout_grammar", () => {
     expect(s.grammar).toContain("IdeaCard(");
     expect(s.grammar).toContain("Static only");
     expect(s.grammar).toMatch(/not that the layout is right/);
-    expect(s.examples.map((e) => e.layout)).toEqual(["IdeaCard", "Timeline", "FlowDiagram", "DecisionCard", "ComparisonTable"]);
+    expect(s.examples.map((e) => e.layout)).toEqual(["IdeaCard", "IdeaCard with a Callout", "Callout", "Timeline", "FlowDiagram", "DecisionCard", "ComparisonTable"]);
     for (const e of s.examples) expect(checkLayout({ lang: e.lang }).errors, e.layout).toEqual([]);
+  });
+
+  // A client that read "every program must define `root = IdeaCard(...)`" (the library prompt's single-root wording)
+  // couldn't know the other layouts may be a card's root (2026-12-15).
+  it("says which layout suits which content, lets any layout be the root, and shows an example rooted on each", async () => {
+    const { grammar, examples } = structured(await call((await connect()).client, "get_layout_grammar")) as { grammar: string; examples: { lang: string }[] };
+    expect(grammar).toContain("## Choosing a layout");
+    expect(grammar.indexOf("## Choosing a layout")).toBeLessThan(grammar.indexOf("## Component Signatures"));
+    for (const layout of ROOT_LAYOUTS) {
+      expect(grammar, layout).toMatch(new RegExp(`→ ${layout}\\b`));
+      expect(examples.some((e) => e.lang.startsWith(`root = ${layout}(`)), layout).toBe(true);
+    }
+    expect(grammar).not.toMatch(/root = IdeaCard\(\.\.\.\)/);
+    expect(grammar).toContain("every program must define `root = <Layout>(...)`");
+    expect(grammar).not.toMatch(/charts for trends|forms for input/);
+  });
+});
+
+describe("what a client is told about notes as cards", () => {
+  const LAYOUTS = ["IdeaCard", "FlowDiagram", "Timeline", "DecisionCard", "ComparisonTable", "Callout"];
+  const told = async (opts: Parameters<typeof connect>[0] = {}) => {
+    const { client } = await connect(opts);
+    const { tools } = await client.listTools();
+    const description = (name: string) => tools.find((t) => t.name === name)?.description ?? "";
+    return { instructions: client.getInstructions() ?? "", description };
+  };
+
+  // Asked neutrally to "turn these notes into notes on the canvas", a real client followed the old instructions'
+  // "render_visual_plan for … several cards" and drew no card (e2e/ai/mcpDefaultVisuals.spec.ts, 2026-12-15).
+  it("a local session with the card tools: the instructions make cards the default and name the layout for each kind of content", async () => {
+    const { instructions, description } = await told();
+    expect(instructions).toContain(WRITE_CARDS_INTO_ACUTE);
+    expect(instructions).toContain("Notes are designed cards by default");
+    for (const name of ["get_layout_grammar", "create_layout_card", "create_page", "create_todo", "render_visual_plan", "create_block"]) expect(instructions, name).toContain(name);
+    for (const layout of LAYOUTS) expect(instructions, layout).toContain(`→ ${layout}`);
+    expect(instructions).not.toContain("render_visual_plan for a diagram or several cards");
+    expect(instructions).toContain("Allow intelligent UI");
+    expect(description("create_block")).toContain(CARDS_FIRST.create_block);
+    expect(description("render_visual_plan")).toContain(CARDS_FIRST.render_visual_plan);
+    expect(description("create_layout_card")).toMatch(/^The default way to write notes into Acute/);
+    for (const layout of LAYOUTS) expect(description("create_layout_card"), layout).toContain(layout);
+    expect(description("get_layout_grammar")).toMatch(/^Read this before writing notes/);
+  });
+
+  it("the instructions don't depend on the user's switch (the tool's refusal says how to turn it on and what to use meanwhile)", async () => {
+    expect((await told({ allowed: false })).instructions).toBe((await told({ allowed: true })).instructions);
+    expect(LAYOUT_MESSAGES.off).toMatch(/Allow intelligent UI.*render_visual_plan/);
+  });
+
+  it("a session that can't call the card tools is never pointed at them: no app grammar, read-only, or a remote profile", async () => {
+    const sessions: NonNullable<Parameters<typeof connect>[0]>[] = [
+      { layout: false },
+      { policy: { allowWrites: false } },
+      { extra: { remote: true, remoteProfile: "restricted" } },
+      { extra: { remote: true, remoteProfile: "full" } },
+    ];
+    for (const opts of sessions) {
+      const { instructions, description } = await told(opts);
+      const label = JSON.stringify(opts);
+      expect(instructions, label).not.toContain("create_layout_card");
+      expect(instructions, label).not.toContain("designed cards");
+      expect(description("create_block"), label).not.toContain("create_layout_card");
+      expect(description("render_visual_plan"), label).not.toContain("create_layout_card");
+    }
+  });
+
+  it("every description still fits a connector's 1,024 characters with the card pointers", async () => {
+    const { client } = await connect();
+    const tooLong = (await client.listTools()).tools.filter((t) => (t.description ?? "").length > 1024).map((t) => `${t.name} (${t.description!.length})`);
+    expect(tooLong).toEqual([]);
   });
 });
 

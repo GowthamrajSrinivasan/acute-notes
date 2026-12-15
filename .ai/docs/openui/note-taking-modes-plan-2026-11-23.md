@@ -256,7 +256,8 @@ Unit timing failures seen once under load (`layoutDReuse`, `updateOwnPassage`, `
 - **MCP tools** (`src/mcp/tools/layoutTools.ts`): `get_layout_grammar` (read), `create_layout_card`, `update_layout_card`.
   No model call anywhere. React/OpenUI stay out of `src/mcp`: the app passes the check and grammar in
   (`LayoutToolOptions`, loaded lazily in `McpBridgeHost`).
-  - **Gate (D6):** off per workspace until ⋮ → MCP access → **"Allow intelligent UI"** (`state/mcpIntelligentUi.ts`,
+  - **Gate (D6):** on by default since 2026-12-15 (§6k; was off until allowed); the user can turn off ⋮ → MCP access →
+    **"Allow intelligent UI"** per workspace (`state/mcpIntelligentUi.ts`,
     device-local like "Allow AI imports"); free. `ToolPolicy.entitlement("intelligent_ui")` is checked first, so a plan
     limit attaches later without changing a tool (returns `entitlement_required`; nothing sets it in this build).
   - **create_layout_card:** Markdown (the card's text) + Lang; renders the card through the same path as `create_block`,
@@ -542,6 +543,44 @@ needed".
   launch gate re-verified on loopback (restricted: 13 e2e, 158/158; fingerprint `2e60fc96…`).
 - **Known limits left:** an update never resizes a card (an IdeaCard changed to a Callout keeps its taller box); the
   trailing arrow after the last step of a wrapped row; flow details show on click only.
+
+## 6k. Cards as the default way MCP clients make notes (2026-12-15; owner asked "test it", then "make it on by default")
+
+Step 8 named each tool and layout in its prompt, so it proved the tools work, not that a client picks them. New paid spec
+`e2e/ai/mcpDefaultVisuals.spec.ts`: the Claude Code CLI (CLI default model, empty folder, `--strict-mcp-config`) on an
+AI-managed canvas with "Allow intelligent UI" on gets a NEUTRAL prompt ("turn these meeting notes into notes on the
+canvas") naming no tool or layout. The notes hold six shapes: key idea, process, history, choice, comparison, caveat.
+
+- **Before (HEAD 9b3947e): 0/6.** The client found `create_layout_card` by tool search, said it would read the grammar,
+  then followed the server instructions' "render_visual_plan for a diagram or several cards": 6 native sections, hexagon
+  shapes, plain text and tables; never called `get_layout_grammar`. $0.70 CLI-reported, 73 s, 4 turns.
+- **Causes found by a free audit of every channel a client reads:** the connect-time instructions never named the card
+  tools; `create_block` / `render_visual_plan` didn't point to them; `create_layout_card` said how, not when; the grammar
+  repeated the library prompt's single-root wording ("every program must define `root = IdeaCard(...)`") and its generic
+  "charts for trends, forms for input" hint; no Callout example; the setup block listed the card tools under "Other"
+  (and `create_layout_card` without "(write)", so a read-only setup text still named it).
+- **Fix:** `server.ts` `WRITE_CARDS_INTO_ACUTE` — when a session is served the card tools (app grammar, writes allowed,
+  not hidden by a remote profile) the instructions make designed cards the default and map content → layout; they don't
+  depend on the switch (read lazily; a refusal now says how to turn it on and to use `render_visual_plan` meanwhile).
+  `writeTools.ts` `CARDS_FIRST` pointers on `create_block` / `render_visual_plan` (same condition). `create_layout_card`
+  / `get_layout_grammar` descriptions say when. `layoutGrammar.ts`: "Choosing a layout" first, any-root wording
+  (`anyRoot`), Callout and IdeaCard+Callout examples. Setup block: "Cards" group, cards-first line in "Write into Acute",
+  `LAYOUT_WRITE_TOOLS` in `ALL_WRITE_TOOLS`. Remote sessions' text is unchanged (the card tools aren't on their allowlist).
+- **After: 6/6.** `get_layout_grammar` once, then 6 × `create_layout_card` (IdeaCard+Callout, FlowDiagram, Timeline,
+  DecisionCard, ComparisonTable, IdeaCard+Callout), none refused, 0 in-app AI requests, 0 console errors. $0.49, 42 s.
+- **Checks:** `npx vitest run src/mcp src/ai/openui` 471 passed (new tests in `layoutTools.test.ts`,
+  `setup/instructions.test.ts`); tsc and eslint clean on the changed files. n = 1 run per condition.
+- **"Allow intelligent UI" on by default (owner, 2026-12-15).** `state/mcpIntelligentUi.ts` now stores opt-OUTs under
+  `mcp.intelligentUi.off` (as `mcpAutoAccept.ts`); the old opt-in key `mcp.intelligentUi` isn't read, so every workspace
+  starts on once. The tools wait for the stored choice before answering (`allowed()` may return a promise;
+  `McpBridgeHost` passes `mcpIntelligentUiLoaded().then(...)`), so a workspace the user turned off is never guessed on
+  right after a reload. Tests: `state/mcpIntelligentUi.test.ts` (default on, opt-out survives reload, failed load stays
+  on), async gate tests in `layoutTools.test.ts`; 506 unit tests pass (`src/mcp src/ai/openui src/state
+  src/components/shell`). Free local spec `e2e/local/mcpLayoutNoSpend.local.spec.ts` 7/7 on a loopback dev server: it
+  now asserts the box is ticked in a fresh workspace, and unticks "Auto-accept agent changes" in setup, because it tests
+  the review flow and has expected `proposed` since before auto-accept went default-on (122c94b; it got `applied`).
+- **Open:** edits under `src/mcp` re-stale the MCP launch-gate fingerprint: rerun `-Verify` before any remote session.
+  The paid neutral-prompt spec ran once per condition (n = 1), with the box ticked by hand; not re-run after default-on.
 
 ## 7. Out of scope here
 

@@ -7,7 +7,7 @@
  *   update_layout_card   a card's text, its layout, or both — or removes its layout; aimed at one object id
  *
  * The rules (P1–P5 of the plan):
- * - Gated (D6): off until the user turns on ⋮ → MCP access → "Allow intelligent UI" for the workspace; free in this build.
+ * - Gated (D6): on by default (2026-12-15); the user can turn off ⋮ → MCP access → "Allow intelligent UI" per workspace; free.
  *   `ToolPolicy.entitlement("intelligent_ui")` is checked too, so a later plan limit attaches without changing a tool.
  * - Rich text stays the source of truth (P2): the card's Markdown is stored as its content; the layout rides beside it.
  * - Checked, never trusted (P5, D3): every layout goes through `checkLayout` (structure, static, limits, citations that
@@ -46,8 +46,8 @@ export const INTELLIGENT_UI_FEATURE = "intelligent_ui";
 
 /** What the app supplies (the tools themselves import no React, OpenUI or storage). */
 export interface LayoutToolOptions {
-  /** Whether the user allowed intelligent UI over MCP for this workspace; read on every call. */
-  allowed(): boolean;
+  /** Whether the user allows intelligent UI over MCP for this workspace (on unless turned off); read on every call. */
+  allowed(): boolean | Promise<boolean>;
   /** The canvas's content sources, for the passages a card may cite. */
   contentSources: ContentSourceRepository;
   /** `layoutCheck.ts` `checkLayout`, with its review lines (`layoutReviewLines`). */
@@ -61,7 +61,7 @@ export interface LayoutToolDeps extends WriteToolDeps {
 }
 
 export const LAYOUT_MESSAGES = {
-  off: 'Intelligent UI is turned off for this workspace. Ask the user to turn on ⋮ → MCP access → "Allow intelligent UI" (it is free: your own model composes the layout).',
+  off: 'Intelligent UI is turned off for this workspace. Tell the user they can turn on ⋮ → MCP access → "Allow intelligent UI" (it is free: your own model composes the layout); meanwhile write the notes with render_visual_plan or create_block.',
   refused: "The layout was refused; nothing was proposed.",
 } as const;
 
@@ -111,7 +111,7 @@ export function registerLayoutTools(server: McpServer, deps: LayoutToolDeps): vo
     const refusal = deps.policy().entitlement?.(INTELLIGENT_UI_FEATURE);
     if (refusal) return entitlementResult(refusal);
     return guarded(async () => {
-      if (!deps.layout.allowed()) throw new ToolFailure(LAYOUT_MESSAGES.off);
+      if (!(await deps.layout.allowed())) throw new ToolFailure(LAYOUT_MESSAGES.off);
       return run(args);
     });
   };
@@ -139,7 +139,7 @@ export function registerLayoutTools(server: McpServer, deps: LayoutToolDeps): vo
     {
       title: "Get layout grammar",
       description:
-        "How to compose a card's layout (OpenUI Lang) for create_layout_card and update_layout_card: the components and their arguments, the limits and rules the canvas checks, and one example per layout. Read it once per session.",
+        "Read this before writing notes into Acute. It says which card layout suits which content (IdeaCard, FlowDiagram, Timeline, DecisionCard, ComparisonTable, Callout), how to compose a layout (OpenUI Lang) for create_layout_card and update_layout_card, the limits and rules the canvas checks, and one example per layout. Read it once per session.",
       inputSchema: {},
       outputSchema: { grammar: z.string(), examples: z.array(z.object({ layout: z.string(), use: z.string(), lang: z.string() })) },
       annotations: READ_ANNOTATIONS,
@@ -156,7 +156,7 @@ export function registerLayoutTools(server: McpServer, deps: LayoutToolDeps): vo
     {
       title: "Create layout card",
       description:
-        "Adds a text card to the open canvas with its Markdown (the card's text, which search, export and study read) and an OpenUI layout (how the Cards view draws it). The canvas checks the layout (structure, limits, citations, numbers) and proposes the card for the user's review; nothing changes until they accept. Read get_layout_grammar first." + AUTO_ACCEPT_NOTE + WRITE_HERE_NOTE,
+        "The default way to write notes into Acute: one designed card per idea or topic, drawn with the layout that fits its content (IdeaCard for an idea, FlowDiagram for steps, Timeline for dated events, DecisionCard for a choice, ComparisonTable for a comparison, Callout for a warning); a set of notes normally mixes several. Each card has its Markdown (the text search, export and study read) and an OpenUI layout (how the Cards view draws it). The canvas checks the layout (structure, limits, citations, numbers) and proposes the card for the user's review; nothing changes until they accept. Read get_layout_grammar first." + AUTO_ACCEPT_NOTE + WRITE_HERE_NOTE,
       inputSchema: { markdown: markdown.describe("The card's text, GFM Markdown."), lang: langArg, title: z.string().trim().min(1).max(TEXT_LIMITS.title).optional(), sourceId: sourceIdArg, canvasId: canvasIdArg },
       outputSchema: { ...PROPOSED_SHAPE, layoutCheck: layoutCheckShape.optional() },
       annotations: WRITE_ANNOTATIONS,

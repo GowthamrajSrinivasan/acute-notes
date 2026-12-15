@@ -14,7 +14,7 @@ import { getPersistence } from "@/persistence";
 import { hierarchy } from "@/state/hierarchy";
 import { getMcpAllowIngest } from "@/state/mcpIngest";
 import { getMcpAutoAccept, loadMcpAutoAccept } from "@/state/mcpAutoAccept";
-import { getMcpAllowIntelligentUi } from "@/state/mcpIntelligentUi";
+import { getMcpAllowIntelligentUi, mcpIntelligentUiLoaded } from "@/state/mcpIntelligentUi";
 import { createCanvas } from "@/workspaces/hierarchy";
 import { canvasPath } from "@/workspaces/paths";
 
@@ -105,8 +105,10 @@ export function McpBridgeHost({ workspaceId }: { workspaceId: string }) {
       };
       running = entry;
       setStatus("connecting");
-      // The user's auto-accept choice is read on every tool call: load it now, so it is known before the first one.
+      // The user's auto-accept and intelligent UI choices are read on every tool call: load them now, so they are known
+      // before the first one.
       loadMcpAutoAccept();
+      void mcpIntelligentUiLoaded();
       void Promise.all([import("@/mcp/bridge/tabBridge"), import("@/mcp/server"), getMcpOwnerSecret(), import("@/ai/changes/pendingPersistence")]).then(([{ startTabBridge }, { createAcuteMcpServer }, ownerSecret, { restorePendingProposals }]) => {
         if (cancelled) return;
         const services = getPersistence();
@@ -135,9 +137,10 @@ export function McpBridgeHost({ workspaceId }: { workspaceId: string }) {
               // Content imports (AI, the user's credit): served to local sessions, and only while the user allows them for this workspace.
               ingest: { runtime: AIRuntime, contentSources: services.contentSources, allowed: () => getMcpAllowIngest(workspaceId) },
               // Intelligent UI (note-taking modes, D6): the client's model composes card layouts; checked here, no model
-              // call, free; only while the user allows it for this workspace. The check and grammar load on first use.
+              // call, free; on unless the user turned it off for this workspace (waits for that stored choice). The check
+              // and grammar load on first use.
               layout: {
-                allowed: () => getMcpAllowIntelligentUi(workspaceId),
+                allowed: () => mcpIntelligentUiLoaded().then(() => getMcpAllowIntelligentUi(workspaceId)),
                 contentSources: services.contentSources,
                 check: (input) => import("@/ai/openui/layoutCheck").then((m) => { const check = m.checkLayout(input); return { check, lines: m.layoutReviewLines(check) }; }),
                 grammar: () => import("@/ai/openui/layoutGrammar").then((m) => ({ grammar: m.layoutGrammar(), examples: m.LAYOUT_EXAMPLES })),

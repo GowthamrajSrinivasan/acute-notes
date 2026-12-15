@@ -66,6 +66,24 @@ describe("setup artifact (MC11, setup plan §A4)", () => {
     expect(c).not.toContain("upsert_map_section");
   });
 
+  // Notes as designed cards (2026-12-15): served card tools are named the default for notes, in their own group.
+  it("with the card tools served, notes are designed cards by default; without them, or with writes off, nothing about cards", () => {
+    const cards: SetupRegistry = { ...registry, tools: [...registry.tools, "get_layout_grammar", "create_layout_card", "update_layout_card"], writeTools: [...WRITES, "create_layout_card", "update_layout_card"] };
+    for (const client of SETUP_CLIENTS) {
+      const c = buildSetupInstructions(client, { registry: cards, writesAllowed: true }).content;
+      const where = c.split("### Write into Acute, not into files")[1]!.split("###")[0]!;
+      expect(where).toContain("Notes are designed cards by default");
+      for (const t of ["get_layout_grammar", "create_layout_card"]) expect(where).toContain(`\`${t}\``);
+      for (const layout of ["IdeaCard", "FlowDiagram", "Timeline", "DecisionCard", "ComparisonTable", "Callout"]) expect(where).toContain(layout);
+      expect(c).toMatch(/- Cards: `get_layout_grammar` — read first[^\n]*`create_layout_card` \(write\) — the default for notes/);
+      expect(c.length).toBeLessThanOrEqual(SETUP_LIMITS.chars);
+      const readOnly = buildSetupInstructions(client, { registry: cards, writesAllowed: false }).content;
+      expect(readOnly).not.toContain("create_layout_card");
+      expect(readOnly).not.toContain("designed cards");
+    }
+    expect(buildSetupInstructions("claude", { registry, writesAllowed: true }).content).not.toContain("designed cards");
+  });
+
   it("the project's style adds its one level-convention line", () => {
     expect(buildSetupInstructions("claude", { registry, writesAllowed: true, style: "service" }).content).toContain("L1 = services");
   });

@@ -85,6 +85,7 @@ const GROUPS: { name: string; items: [string, string?][] }[] = [
     name: "Canvas",
     items: [["create_block"], ["create_page"], ["create_table"], ["create_todo"], ["create_connection"], ["update_connection"], ["delete_connection"], ["move_object"], ["update_block"], ["render_visual_plan"], ["delete_object"], ["group_blocks"]],
   },
+  { name: "Cards", items: [["get_layout_grammar", "read first: which layout suits which content"], ["create_layout_card", "the default for notes"], ["update_layout_card"]] },
   { name: "Repo map", items: [["begin_repo_map"], ["upsert_map_section"], ["link_map_nodes"], ["get_map_status"], ["remove_map_nodes"], ["tidy_map_section"]] },
 ];
 
@@ -126,6 +127,9 @@ const CORE_WRITE = `
 Write what the user asks for into Acute ({{tool:create_page}} for long write-ups, {{tool:create_block}},
 {{tool:create_todo}}, {{tool:render_visual_plan}} for diagrams). Do not create Markdown or other files for it, even as
 drafts, unless they ask for a file. If a write is refused, tell the user.
+{{if:tool:create_layout_card}}Notes are designed cards by default: read {{tool:get_layout_grammar}} once, then one {{tool:create_layout_card}}
+per idea, with the layout that fits it (IdeaCard, FlowDiagram, Timeline, DecisionCard, ComparisonTable, Callout).
+{{/if}}
 
 ### What to record (and what not to)
 Record durable knowledge only:

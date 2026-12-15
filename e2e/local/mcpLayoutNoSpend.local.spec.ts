@@ -124,7 +124,10 @@ test.describe("MCP clients compose layout cards; the canvas spends no AI (note-t
     await dialog.getByRole("radio", { name: "On" }).click();
     await expect(dialog.getByRole("status")).toContainText("Ready");
     await dialog.getByRole("radio", { name: "Read and propose changes" }).click();
-    await dialog.getByRole("checkbox", { name: /^Allow intelligent UI/ }).check();
+    // This spec checks the review flow, so new cards must wait for review (auto-accept is on by default since 122c94b).
+    await dialog.getByRole("checkbox", { name: /^Auto-accept agent changes/ }).uncheck();
+    // On by default (2026-12-15): a fresh workspace has it ticked already.
+    await expect(dialog.getByRole("checkbox", { name: /^Allow intelligent UI/ })).toBeChecked();
     await dialog.getByRole("button", { name: "Show" }).click();
     const token = (await dialog.getByLabel("Token", { exact: true }).textContent())!.trim();
     await dialog.getByRole("button", { name: "Done" }).click();

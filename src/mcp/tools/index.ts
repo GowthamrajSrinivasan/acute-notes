@@ -6,7 +6,7 @@
  *   Write  create_block, create_page, create_table, create_todo, create_connection, move_object, update_block, render_visual_plan
  *
  * Plus, when the app provides them, the intelligent UI tools (`./layoutTools`: get_layout_grammar, create_layout_card,
- * update_layout_card), off until the user allows them for the workspace, free, and never calling a model.
+ * update_layout_card), on unless the user turns them off for the workspace, free, and never calling a model.
  *
  * Plus, when the app provides a repo-map store, F43's repo-map tools and the
  * `map_repo` prompt (`./repoMap`).
@@ -68,6 +68,8 @@ export interface AcuteToolDeps {
   ingest?: IngestToolOptions;
   /** The intelligent UI tools are served only with the app's layout check and grammar (note-taking modes, D6). */
   layout?: LayoutToolOptions;
+  /** This session can call the card tools (`layout` given, not hidden by a remote profile): plain tools point to them. */
+  cardsServed?: boolean;
   /** This connection's MCP session id; one is made when not given (D40, D32). */
   sessionId?: string;
   /** Agent State (D31): the change log and session records the Phase 7B tools read and `sync_session` writes. */
@@ -146,6 +148,7 @@ export function registerAcuteTools(server: McpServer, deps: AcuteToolDeps): void
     clientName: () => server.server.getClientVersion()?.name,
     sessionId: () => sessionId,
     ...(deps.parseMarkdown ? { parseMarkdown: deps.parseMarkdown } : {}),
+    ...(deps.cardsServed && deps.layout ? { cardsServed: true } : {}),
   });
   if (deps.ingest) {
     registerIngestTools(server, {
@@ -208,7 +211,7 @@ export function registerAcuteTools(server: McpServer, deps: AcuteToolDeps): void
 }
 
 /** Every write tool name across the groups (left out of a read-only artifact, S3). */
-export const ALL_WRITE_TOOLS: readonly string[] = [...WRITE_TOOL_NAMES, ...REPO_MAP_TOOL_NAMES.filter((t) => !(REPO_MAP_READ_TOOLS as readonly string[]).includes(t)), ...PROJECT_WRITE_TOOLS, ...OBJECT_WRITE_TOOLS, ...LENS_WRITE_TOOLS];
+export const ALL_WRITE_TOOLS: readonly string[] = [...WRITE_TOOL_NAMES, ...REPO_MAP_TOOL_NAMES.filter((t) => !(REPO_MAP_READ_TOOLS as readonly string[]).includes(t)), ...PROJECT_WRITE_TOOLS, ...OBJECT_WRITE_TOOLS, ...LENS_WRITE_TOOLS, ...LAYOUT_WRITE_TOOLS];
 
 /**
  * What this server actually serves, for the setup artifact (S2): its registered tools and prompts (read from the SDK's

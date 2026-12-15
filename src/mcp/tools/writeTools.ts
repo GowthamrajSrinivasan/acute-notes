@@ -81,7 +81,18 @@ export interface WriteToolDeps {
   sessionId?(): string;
   /** The tools auto-accept may write for (D44); defaults to `AUTO_ACCEPT_TOOLS` (tests inject their own). */
   autoAcceptTools?: ReadonlySet<string>;
+  /**
+   * This session is served the designed-card tools (create_layout_card): the plain tools' descriptions then point to
+   * them for notes (`CARDS_FIRST`). False for a session that can't call them (a remote profile, no app grammar).
+   */
+  cardsServed?: boolean;
 }
+
+/** Where create_block and render_visual_plan send a client that is writing notes, when the card tools are served. */
+export const CARDS_FIRST = {
+  create_block: " For notes, a designed card (create_layout_card) is the default; use this for plain text the user asked for.",
+  render_visual_plan: " For notes, designed cards (create_layout_card, one per idea) are the default; use this for a diagram of connected parts.",
+} as const;
 
 /** A client name fit for the review bar: control/format characters stripped, whitespace collapsed, at most 40 characters; undefined when empty. */
 export function sanitizeClientName(raw: unknown): string | undefined {
@@ -273,7 +284,7 @@ export function registerWriteTools(server: McpServer, deps: WriteToolDeps): void
       name,
       {
         title: meta.title,
-        description: `${meta.description} Proposes a change for the user's review; nothing changes until they accept it. Fails while other changes are under review.${meta.destructive ? "" : AUTO_ACCEPT_NOTE}${WRITES_CONTENT.has(name) ? WRITE_HERE_NOTE : ""}`,
+        description: `${meta.description}${deps.cardsServed && name in CARDS_FIRST ? CARDS_FIRST[name as keyof typeof CARDS_FIRST] : ""} Proposes a change for the user's review; nothing changes until they accept it. Fails while other changes are under review.${meta.destructive ? "" : AUTO_ACCEPT_NOTE}${WRITES_CONTENT.has(name) ? WRITE_HERE_NOTE : ""}`,
         inputSchema,
         outputSchema: proposedShape,
         annotations: meta.destructive ? DESTRUCTIVE_ANNOTATIONS : WRITE_ANNOTATIONS,

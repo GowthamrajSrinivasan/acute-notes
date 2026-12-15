@@ -135,6 +135,10 @@ function restrictToProfile(server: McpServer, profile: RemoteProfile): void {
   };
 }
 
+const NO_FILES =
+  "Never write it to a Markdown or other file on disk instead (no notes, drafts or summaries as files, and no file as a staging step before writing here) " +
+  "unless the user asks for a file by name. If a write is refused, tell the user; don't save the content to a file. ";
+
 /**
  * Where an agent's write-ups go. A connected coding agent asked to write something for the user wrote it to a local
  * Markdown file instead of the canvas (reported 2026-12-09); this says so up front, for every client. Every remote
@@ -143,8 +147,29 @@ function restrictToProfile(server: McpServer, profile: RemoteProfile): void {
 const WRITE_INTO_ACUTE =
   "Acute is where the user wants this work: when they ask you to write, note, document, plan, summarise or draw something, put it in Acute " +
   "with the write tools (create_page for a long write-up, create_block or create_todo for a short one, render_visual_plan for a diagram or several cards). " +
-  "Never write it to a Markdown or other file on disk instead (no notes, drafts or summaries as files, and no file as a staging step before writing here) " +
-  "unless the user asks for a file by name. If a write is refused, tell the user; don't save the content to a file. ";
+  NO_FILES;
+
+/**
+ * Notes as designed cards (intelligent UI), for a session that serves the card tools. Asked neutrally to "turn these
+ * notes into notes on the canvas", a real client read WRITE_INTO_ACUTE's "render_visual_plan for … several cards" and
+ * drew native shapes and plain text, never opening the card library (2026-12-15, `e2e/ai/mcpDefaultVisuals.spec.ts`).
+ * So when the session serves the card tools, they are named as the default, with the layout for each shape of content.
+ * The text doesn't depend on the user's "Allow intelligent UI" switch (read lazily from storage, and changeable mid-
+ * session): when it is off, create_layout_card's refusal says so and the client falls back to the plain tools.
+ */
+export const WRITE_CARDS_INTO_ACUTE =
+  "Acute is where the user wants this work: when they ask you to write, note, document, plan, summarise or draw something, put it in Acute " +
+  "with the write tools. Notes are designed cards by default: call get_layout_grammar once, then create one create_layout_card per idea or topic, " +
+  "with the layout that fits its content, so a set of notes normally mixes several: a key idea or rule → IdeaCard; steps in order → FlowDiagram; " +
+  "dated or ordered events → Timeline; a choice between options → DecisionCard; a few things compared by the same attributes → ComparisonTable; " +
+  "a warning or caveat → Callout. Use create_page for a long write-up, create_todo for tasks, render_visual_plan for a diagram of connected parts " +
+  "(architecture, concept map), and create_block or create_table only when the user wants plain text or a plain table. " +
+  "If create_layout_card says intelligent UI is off, tell the user they can turn on ⋮ → MCP access → Allow intelligent UI, and use render_visual_plan meanwhile. " +
+  NO_FILES;
+
+function writeIntoAcute(cardsServed: boolean): string {
+  return cardsServed ? WRITE_CARDS_INTO_ACUTE : WRITE_INTO_ACUTE;
+}
 
 const SESSION_LOOP_FULL =
   "Session loop: before significant work call get_session_context with your task and honour its warnings (constraints and enforced decisions); " +
@@ -156,6 +181,8 @@ const SESSION_LOOP_RESTRICTED =
 export function createAcuteMcpServer(deps: AcuteMcpServerDeps): McpServer {
   if (deps.remote && deps.sessionId) sessionAutoAccept.markRemote(deps.sessionId);
   const profile: RemoteProfile | null = deps.remote ? resolveRemoteProfile(deps.remoteProfile) : null;
+  // Whether this session is served the card tools: the app's grammar, writes allowed, not hidden by a remote profile.
+  const cardsServed = !!deps.layout && resolvePolicy(deps.toolPolicy).allowWrites && (!profile || remoteToolAllowed(profile, "create_layout_card"));
   const repoMap = deps.remote ? undefined : deps.repoMap;
   const ingest = deps.remote ? undefined : deps.ingest;
   const reader = new ResourceReader(deps.services, deps.workspaceId);
@@ -175,7 +202,7 @@ export function createAcuteMcpServer(deps: AcuteMcpServerDeps): McpServer {
         (deps.remote
           ? ""
           : "When the user has turned on auto-accept, a change that only adds or arranges is applied at once and returns \"applied\" (they can undo or revert it); removals and rewrites always wait for review. ") +
-        WRITE_INTO_ACUTE +
+        writeIntoAcute(cardsServed) +
         (profile === "restricted" ? SESSION_LOOP_RESTRICTED : SESSION_LOOP_FULL) +
         "Acute is the documented understanding of the project, not a substitute for the source code: when they disagree, the code wins — record the divergence. " +
         "Never fabricate project state. For a project file with these instructions, read acute://setup/instructions/{claude|codex|cursor}.",
@@ -254,6 +281,7 @@ export function createAcuteMcpServer(deps: AcuteMcpServerDeps): McpServer {
     ...(repoMap ? { repoMap } : {}),
     ...(ingest ? { ingest } : {}),
     ...(deps.layout ? { layout: deps.layout } : {}),
+    ...(cardsServed ? { cardsServed: true } : {}),
     ...(deps.sessionId ? { sessionId: deps.sessionId } : {}),
     ...(deps.onToolCall ? { onToolCall: deps.onToolCall } : {}),
     ...(deps.agentState ? { agentState: deps.agentState } : {}),
