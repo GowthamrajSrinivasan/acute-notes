@@ -182,10 +182,26 @@ other sessions build on them.
   Fixture 8 after: 28.2 s, G1 0% (0/5). Its before run was refused: the OpenRouter **key's own $10 limit** was
   reached (HTTP 402).
 - **Spend:** $0.53 of the approved $1 (probe $0.11, three runs $0.42).
+- **Reasoning "low" for `generate_visual_plan`** (the probe: 8.4 → 5.4 s): set 2026-12-09 (the user's decision),
+  committed `adb8f8e` and pushed. **Live check 2026-12-15 on AICredits** `google/gemini-3.5-flash` (the reply's model
+  field: `gemini-3.5-flash`). Distil, fixture 7, one run each. Both sides are HEAD `9b3947e`; "before" has only that
+  one setting removed.
+
+  | | Before | After (`low`) |
+  |---|---|---|
+  | AI stage (analyze) | 39.5 s | **14.7 s** |
+  | Section generation | 13.4 / 11.8 / 16.0 s | 4.3 / 4.1 / 3.6 s |
+  | Full regenerations | 2 | 1 |
+  | Calls (plan + check) | 5 + 5 | 4 + 4 |
+  | G1 cards in Needs review | 10% (1/10) | **10% (1/10)** |
+  | G3 / G4 | met / met | met / met |
+  | Cards longer than their source | 8 | 5 |
+
+  Quality held: G1 is under its 15% gate on both sides, with the same unit counts. The time gain is larger than the
+  probe's; with one run each, part of it is retry luck and provider variance. AICredits spend ₹24 (ping ₹1.85,
+  after ₹4.85, before ₹17.30), read from `/v1/credits` (`credits_inr`). Other sessions share that account, so a
+  run's figure may include their calls.
 - **Still open:**
-  - `reasoningEffort: "low"` for `generate_visual_plan` (the probe: 8.4 → 5.4 s): **set 2026-12-09, the user's
-    decision; committed and pushed the same day.** Tested offline only (unit, golden). Its G1 run is still owed: the OpenRouter key's $10
-    limit has $0.38 left.
   - Phase 1's deferred three.
   - The analysis-retry rate on today's model, which needs more runs than the key allowed.
 
